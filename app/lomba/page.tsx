@@ -9,7 +9,7 @@ import RegistrationModal from '@/components/RegistrationModal';
 import { Competition, COMPETITIONS_DATA } from '@/lib/competitions-data';
 import Link from 'next/link';
 import { Trophy, MapPin } from 'lucide-react';
-import { SheriffBadgeIcon, HorseshoeIcon } from '@/components/WesternSvg';
+import { AdventureBadgeIcon, JungleLeafIcon } from '@/components/AdventureSvg';
 
 export default function LombaPage() {
   const [selectedCompForDetail, setSelectedCompForDetail] = useState<Competition | null>(null);
@@ -37,42 +37,42 @@ export default function LombaPage() {
   };
 
   return (
-    <div className="relative min-h-screen text-[#28150d] flex flex-col font-sans selection:bg-[#be592e] selection:text-white">
+    <div className="relative min-h-screen text-[#f4ede0] bg-[#081c12] flex flex-col font-sans selection:bg-[#f5b324] selection:text-[#081c12]">
       {/* Floating Navbar */}
       <Navbar onRegisterClick={() => handleOpenRegister()} />
 
       <main className="flex-1 pt-24 pb-16">
-        {/* Western Sub-Hero Banner (Tombol Back Dihapus Sesuai Permintaan) */}
+        {/* Adventure Sub-Hero Banner */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-          <div className="relative wanted-card p-6 sm:p-8 rounded-2xl border-4 border-[#be592e] shadow-2xl overflow-hidden bg-[#fbf5ea]">
+          <div className="relative expedition-card p-6 sm:p-8 rounded-2xl border-2 border-[#d49b28] shadow-2xl overflow-hidden bg-gradient-to-r from-[#0a2618] via-[#164e2d] to-[#0a2618] text-[#fff8ea]">
             <div className="brass-pin pin-tl" />
             <div className="brass-pin pin-tr" />
             <div className="brass-pin pin-bl" />
             <div className="brass-pin pin-br" />
 
-            <div className="rope-border p-6 bg-[#f5ecdd] rounded-xl relative">
+            <div className="p-6 bg-[#081c12]/80 border border-[#d49b28]/50 rounded-xl relative">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div>
-                  <div className="inline-block cowboy-stamp text-[10px] font-cowboy mb-2 bg-[#fbf5ea] border-2 border-[#be592e] text-[#be592e]">
+                  <div className="inline-block text-[10px] font-adventure mb-2 px-3 py-1 rounded-full bg-[#164e2d] border border-[#f5b324] text-[#fef08a]">
                     <span className="flex items-center gap-1.5 font-bold">
-                      <SheriffBadgeIcon className="w-3.5 h-3.5 text-[#be592e]" />
-                      <span>HALAMAN RESMI PAPAN SAYEMBARA • 4 CABANG LOMBA</span>
+                      <AdventureBadgeIcon className="w-3.5 h-3.5 text-[#f5b324]" />
+                      <span>HALAMAN RESMI KOMPETISI • 4 CABANG LOMBA EKSPEDISI</span>
                     </span>
                   </div>
 
-                  <h1 className="font-cowboy text-2xl sm:text-4xl text-[#28150d] mb-2 leading-tight">
-                    POSTER BURONAN & ARENA DUEL
+                  <h1 className="font-adventure text-2xl sm:text-4xl text-[#fff8ea] font-black mb-2 leading-tight">
+                    ARENA SAYEMBARA EKSPEDISI
                   </h1>
 
-                  <p className="text-xs sm:text-sm text-[#5c3a21] max-w-2xl leading-relaxed font-medium">
-                    Pilih dari 4 cabang perlombaan pilihan: <strong className="text-[#be592e]">2 Cabang Akademik</strong> (UI/UX Cartographer & Data Prospector) serta <strong className="text-[#be592e]">2 Cabang E-Sport</strong> (Mobile Legends & Valorant). Baca traktat aturan, unduh official guidebook, dan daftarkan pasukan timmu sebelum kuota penuh.
+                  <p className="text-xs sm:text-sm text-[#cbdad0] max-w-2xl leading-relaxed font-medium">
+                    Pilih dari 4 cabang perlombaan bergengsi: <strong className="text-[#f5b324]">2 Cabang Akademik</strong> (UI/UX Cartographer & Data Prospector) serta <strong className="text-[#f5b324]">2 Cabang E-Sport</strong> (Mobile Legends & Valorant). Baca aturan lomba, unduh guidebook resmi, dan daftarkan tim Anda sebelum kuota penuh.
                   </p>
                 </div>
 
                 {/* Right Bounty Box */}
-                <div className="wood-board p-4 rounded-xl border-2 border-[#be592e] text-center shrink-0 w-full md:w-auto bg-[#fbf5ea] shadow-md">
+                <div className="p-4 rounded-xl border-2 border-[#d49b28] text-center shrink-0 w-full md:w-auto bg-[#0a2618] shadow-md">
                   <div className="flex items-center justify-center gap-2 mb-1">
-                    <Trophy className="w-5 h-5 text-[#be592e]" />
+                    <Trophy className="w-5 h-5 text-[#f5b324]" />
                     <span className="font-cowboy text-lg sm:text-xl text-[#28150d]">
                       RP 21 JUTA+
                     </span>
@@ -92,7 +92,7 @@ export default function LombaPage() {
               {/* Decorative bottom line */}
               <div className="mt-4 pt-3 border-t-2 border-[#be592e]/30 flex items-center justify-between text-[11px] text-[#5c3a21] font-semibold">
                 <div className="flex items-center gap-2">
-                  <HorseshoeIcon className="w-3.5 h-3.5 text-[#be592e]" />
+                  <JungleLeafIcon className="w-3.5 h-3.5 text-[#164e2d]" />
                   <span>Sertifikat Nasional Berpredikat dari Universitas Multimedia Nusantara</span>
                 </div>
                 <Link href="/#linimasa" className="hover:text-[#be592e] font-cowboy hidden sm:inline-flex items-center gap-1 transition-colors">

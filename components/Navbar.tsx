@@ -2,12 +2,34 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Compass, Scroll, HelpCircle, Users } from 'lucide-react';
-import { CowboyHatIcon } from './WesternSvg';
+import { Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   onRegisterClick?: () => void;
+}
+
+function JungleLeafMarker({ className = 'w-3.5 h-3.5', flip = false }: { className?: string; flip?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={`${className} ${flip ? '-scale-x-100' : ''}`}
+      aria-hidden="true"
+    >
+      <path d="M19.5 3.5C13 3.5 7.5 6.5 5 12c-1 2.2-1.2 4.6-.8 6.8l-1.7 1.7a1 1 0 1 0 1.4 1.4l1.7-1.7c2.2.4 4.6.2 6.8-.8 5.5-2.5 8.5-8 8.5-14.5 0-.8-.6-1.4-1.4-1.4Zm-9 13.3c-1.5.7-3 .8-4.3.5.7-1.9 2.3-4.1 4.6-6 2.1-1.7 4.4-2.8 6.4-3.3-.6 3.7-2.8 7-6.7 8.8Z" />
+    </svg>
+  );
+}
+
+function CompassMarker({ className = 'w-3.5 h-3.5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" />
+      <polygon points="15.8 8.2 13.8 13.8 8.2 15.8 10.2 10.2 15.8 8.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
 }
 
 export default function Navbar({ onRegisterClick }: NavbarProps) {
@@ -17,91 +39,89 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 25);
+      setIsScrolled(window.scrollY > 20);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Rute dibuang dari navbar sesuai permintaan user
   const navLinks = [
-    { name: 'Pintu Gerbang', href: '/', icon: Compass, isActive: pathname === '/' },
-    { name: 'Papan Sayembara', href: '/lomba', icon: Scroll, isActive: pathname === '/lomba' },
-    { name: 'Balai FAQ & Telegraf', href: '/faq', icon: HelpCircle, isActive: pathname === '/faq' },
+    { name: 'HOME', href: '/', isActive: pathname === '/' },
+    { name: 'TENTANG', href: '/tentang', isActive: pathname === '/tentang' },
+    { name: 'LOMBA', href: '/lomba', isActive: pathname.startsWith('/lomba') },
+    { name: 'DIVISI', href: '/divisi', isActive: pathname === '/divisi' },
   ];
 
   return (
-    <div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 sm:px-4 pointer-events-none">
+    <div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 sm:px-6 pointer-events-none">
       <header
-        className={`pointer-events-auto w-full max-w-5xl rounded-2xl sm:rounded-full transition-all duration-300 border-2 border-[#be592e] shadow-[0_14px_36px_rgba(0,0,0,0.65)] overflow-hidden ${
+        className={`pointer-events-auto w-full max-w-6xl rounded-2xl md:rounded-full transition-all duration-300 border shadow-[0_12px_36px_rgba(4,16,9,0.75)] backdrop-blur-md ${
           isScrolled
-            ? 'bg-[#28150d]/98 backdrop-blur-md py-2 px-3 sm:px-5'
-            : 'bg-[#28150d]/90 backdrop-blur-sm py-2.5 px-3 sm:px-5'
+            ? 'bg-[#06180f]/95 border-[#f5b324]/55 py-2 px-4 sm:px-6'
+            : 'bg-[#082014]/82 border-[#d49b28]/40 py-2.5 px-4 sm:px-6'
         }`}
       >
-        <div className="flex items-center justify-between gap-2">
-          {/* Brand Logo with Western Cowboy Hat */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
-            <div className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-full bg-gradient-to-br from-[#c75e2f] to-[#28150d] border-2 border-[#d99951] text-[#fbf5eb] shadow-md group-hover:rotate-6 transition-transform">
-              <CowboyHatIcon className="w-5 h-5 text-[#fde047]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-cowboy text-base sm:text-lg text-[#fbf5eb] tracking-wider group-hover:text-[#d99951] transition-colors leading-none">
-                  ISFEST
-                </span>
-                <span className="font-cowboy text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded bg-[#be592e] text-[#fffbf5] border border-[#fde047]/50">
-                  2027
-                </span>
-              </div>
-              <p className="text-[9px] sm:text-[10px] text-[#d99951] font-semibold tracking-wide hidden xs:block">
-                Wild West Frontier
-              </p>
+        <div className="flex items-center justify-between gap-4">
+          {/* Left: Cat Explorer Mascot Logo */}
+          <Link href="/" className="flex items-center shrink-0 group" aria-label="ISFEST 2027 Home">
+            <div className="relative w-10 h-10 flex items-center justify-center rounded-full bg-[#123d25]/70 border border-[#d49b28]/50 p-0.5 group-hover:scale-105 group-hover:border-[#fde047] transition-all">
+              <Image
+                src="/assets/adventure/cat-mascot.png"
+                alt="ISFEST 2027 Logo"
+                width={36}
+                height={36}
+                className="object-contain drop-shadow-[0_2px_8px_rgba(245,179,36,0.35)]"
+                priority
+              />
             </div>
           </Link>
 
-          {/* Desktop Nav: ALWAYS VISIBLE ON DESKTOP & TABLET */}
-          <nav className="hidden md:flex items-center gap-1 bg-[#170a04] p-1 rounded-full border border-[#be592e]/50 shrink-0">
-            {navLinks.map((link) => {
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap ${
-                    link.isActive
-                      ? 'text-[#fffbf5] bg-[#be592e] border border-[#fde047] shadow-sm font-bold'
-                      : 'text-[#f0e4cf] hover:text-[#d99951] hover:bg-white/5 border border-transparent'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 text-[#d99951] shrink-0" />
-                  <span>{link.name}</span>
-                </Link>
-              );
-            })}
+          {/* Center: Clean Uppercase Links (HOME, TENTANG, LOMBA, DIVISI) */}
+          <nav className="hidden md:flex items-center gap-7 lg:gap-10">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className={`inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase transition-all whitespace-nowrap ${
+                  link.isActive
+                    ? 'text-[#fde047] font-extrabold drop-shadow-[0_0_10px_rgba(253,224,71,0.55)]'
+                    : 'text-[#a6c2ab] hover:text-[#f4ede0] font-bold'
+                }`}
+              >
+                {link.isActive && <JungleLeafMarker className="w-3.5 h-3.5 text-[#fde047] shrink-0" flip />}
+                <span>{link.name}</span>
+                {link.isActive && <JungleLeafMarker className="w-3.5 h-3.5 text-[#fde047] shrink-0" />}
+              </Link>
+            ))}
           </nav>
 
-          {/* Action CTA Button */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Right: MASUK & DAFTAR ✦ */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Link
+              href="/admin/login"
+              className="hidden sm:inline-flex items-center justify-center px-5 py-2 rounded-xl border border-[#d49b28]/45 hover:border-[#fde047] text-xs font-bold tracking-[0.14em] uppercase text-[#d8eadb] hover:text-[#fde047] hover:bg-[#164e2d]/40 transition-all whitespace-nowrap"
+            >
+              MASUK
+            </Link>
+
             <button
               onClick={() => {
                 if (onRegisterClick) {
                   onRegisterClick();
                 } else {
-                  window.location.href = '/lomba';
+                  window.location.href = '/daftar';
                 }
               }}
-              className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-cowboy text-[#fff4e0] btn-leather rounded-full cursor-pointer shadow-md hover:scale-105 transition-transform shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-[#fde047] to-[#f5b324] hover:from-[#fef08a] hover:to-[#facc15] text-[#06180e] text-xs font-black tracking-[0.14em] uppercase shadow-[0_0_20px_rgba(245,179,36,0.45)] hover:scale-105 transition-all cursor-pointer whitespace-nowrap"
             >
-              <Users className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline whitespace-nowrap">DAFTAR POSSE GENG</span>
-              <span className="sm:hidden">DAFTAR</span>
+              <span>DAFTAR</span>
+              <CompassMarker className="w-3.5 h-3.5 text-[#06180e] shrink-0" />
             </button>
 
-            {/* Mobile-only menu toggle (only on very small mobile screens < 768px) */}
+            {/* Mobile menu toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl bg-[#2a1408] border border-[#5a3014] text-[#fde047] hover:bg-[#381c0c]"
+              className="md:hidden p-2 rounded-xl bg-[#0e2e1d] border border-[#d49b28]/40 text-[#fde047] hover:bg-[#164e2d]"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -109,28 +129,32 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
           </div>
         </div>
 
-        {/* Mobile Dropdown Menu (only below md screens) */}
+        {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden mt-3 pt-3 border-t border-[#4a2610] animate-in slide-in-from-top-2 duration-150">
+          <div className="md:hidden mt-3 pt-3 border-t border-[#d49b28]/25 animate-in slide-in-from-top-2 duration-150">
             <nav className="flex flex-col gap-1.5 pb-1">
-              {navLinks.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-semibold rounded-xl transition-colors ${
-                      link.isActive
-                        ? 'text-[#fde047] bg-[#381c0c] border border-[#ca8a04]/70'
-                        : 'text-[#eed9b3] hover:text-[#fde047] hover:bg-white/5'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 text-[#d97706]" />
-                    <span>{link.name}</span>
-                  </Link>
-                );
-              })}
+              {navLinks.map((link) => (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-3.5 py-2.5 text-xs tracking-[0.14em] uppercase rounded-xl transition-colors ${
+                    link.isActive
+                      ? 'text-[#fde047] bg-[#164e2d] font-extrabold border border-[#d49b28]/50'
+                      : 'text-[#d8eadb] hover:text-[#fde047] hover:bg-[#164e2d]/40 font-bold'
+                  }`}
+                >
+                  <span>{link.name}</span>
+                  {link.isActive && <JungleLeafMarker className="w-3.5 h-3.5 text-[#fde047]" />}
+                </Link>
+              ))}
+              <Link
+                href="/admin/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="sm:hidden flex items-center justify-center px-3.5 py-2.5 mt-1 text-xs font-bold tracking-[0.14em] uppercase rounded-xl border border-[#d49b28]/45 text-[#d8eadb] hover:text-[#fde047]"
+              >
+                MASUK
+              </Link>
             </nav>
           </div>
         )}

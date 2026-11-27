@@ -406,12 +406,12 @@ export const FAQS_DATA = [
     a: 'Technical Meeting serentak diadakan pada 1 September 2027. Batas pengumpulan karya akademik adalah 25 September 2027, pengumuman finalis pada 28 September 2027, dan Grand Final pada 1 Oktober 2027 bertempat di Universitas Multimedia Nusantara.',
   },
   {
-    q: 'Bagaimana metode pembayaran upeti pendaftaran lomba?',
-    a: 'Pembayaran resmi dilakukan melalui transfer bank digital blu by BCA (No. Rekening: 008620636951 a.n. FELICIA JESSLYN GUNAWAN). Bukti transfer resmi diunggah langsung melalui formulir pendaftaran di situs ini.',
+    q: 'Bagaimana metode pembayaran biaya pendaftaran lomba?',
+    a: 'Pembayaran resmi dilakukan melalui transfer bank BCA / blu by BCA (No. Rekening: 008620636951 a.n. FELICIA JESSLYN GUNAWAN). Bukti transfer resmi diunggah langsung melalui formulir pendaftaran di situs ini.',
   },
   {
     q: 'Siapa yang dapat dihubungi untuk pertanyaan teknis lomba?',
-    a: 'Informasi narahubung resmi panitia (Contact Person) akan segera diumumkan (Coming Soon). Pantau terus balai telegraf dan akun Instagram resmi @isfest_umn.',
+    a: 'Informasi narahubung resmi panitia (Contact Person) akan segera diumumkan. Pantau terus akun Instagram resmi @himsi_umn atau email isfest@umn.ac.id.',
   },
   {
     q: 'Apakah seluruh peserta yang berpartisipasi akan memperoleh sertifikat?',
@@ -419,6 +419,6 @@ export const FAQS_DATA = [
   },
   {
     q: 'Apakah anggota dalam satu tim boleh berasal dari kampus atau sekolah berbeda?',
-    a: 'Tentu diperbolehkan! Anda dapat membentuk geng kolaborasi lintas universitas, sekolah, maupun lintas daerah se-Indonesia.',
+    a: 'Tentu diperbolehkan! Anda dapat membentuk tim kolaborasi lintas universitas, sekolah, maupun lintas daerah se-Indonesia.',
   },
 ];

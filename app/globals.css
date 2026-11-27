@@ -2,17 +2,23 @@
 
 @layer base {
   :root {
-    /* Southwestern Vintage Retro Western Palette (Reference Image 2) */
-    --howdy-cream: #fbf5eb;
-    --howdy-sand: #f0e4cf;
-    --howdy-espresso: #28150d;
-    --howdy-terracotta: #be592e;
-    --howdy-terracotta-dark: #963e1a;
-    --howdy-ochre: #d99951;
-    --howdy-wall: #3d2014;
-    --howdy-wall-dark: #29140b;
-    --background: #341b10;
-    --foreground: #fcf6ec;
+    /* Adventure & Jumanji Jungle Expedition Palette */
+    --jungle-deep: #081c12;
+    --jungle-dark: #0f2c1f;
+    --jungle-emerald: #164e2d;
+    --jungle-canopy: #23653b;
+    --jungle-moss: #388450;
+    
+    --adventure-gold: #d49b28;
+    --adventure-gold-light: #f5b324;
+    --adventure-amber: #b45309;
+    
+    --parchment-cream: #fbf8f0;
+    --parchment-sand: #f2ead7;
+    --parchment-dark: #221a0f;
+    
+    --background: #081c12;
+    --foreground: #f4ede0;
   }
 
   * {
@@ -21,115 +27,130 @@
   }
 
   body {
-    background-color: #d89f55;
+    background-color: #081c12;
     background-image: 
-      /* Vertical Wood Planks seams & subtle shadow */
-      repeating-linear-gradient(
-        90deg,
-        rgba(40, 21, 13, 0.32) 0px,
-        rgba(40, 21, 13, 0.32) 2px,
-        rgba(255, 255, 255, 0.14) 3px,
-        transparent 3px,
-        transparent 156px,
-        rgba(40, 21, 13, 0.12) 157px,
-        rgba(40, 21, 13, 0.32) 158px
-      ),
-      /* Warm Saloon Honey Wood Grain Gradient */
+      /* Subtle organic jungle canopy lighting */
+      radial-gradient(circle at 50% 15%, rgba(26, 84, 50, 0.45) 0%, transparent 60%),
+      radial-gradient(circle at 10% 70%, rgba(212, 155, 40, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 90% 85%, rgba(22, 78, 45, 0.3) 0%, transparent 50%),
+      /* Deep tropical forest ambient base */
       linear-gradient(
         180deg, 
-        #dfa863 0%, 
-        #d1974f 25%, 
-        #c68740 50%, 
-        #ba7a35 75%, 
-        #a86727 100%
+        #0a2317 0%, 
+        #081c12 35%, 
+        #06140d 70%, 
+        #040e09 100%
       );
     background-attachment: fixed;
-    color: #28150d;
+    color: #f4ede0;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden;
   }
 
+  .font-adventure {
+    font-family: 'Cinzel', 'Times New Roman', Georgia, serif;
+    letter-spacing: 0.06em;
+  }
+
+  /* Backwards compatibility */
   .font-cowboy {
-    font-family: 'Rye', serif, cursive;
-    letter-spacing: 0.05em;
+    font-family: 'Cinzel', 'Times New Roman', Georgia, serif;
+    letter-spacing: 0.06em;
   }
 }
 
-/* ─── RETRO SOUTHWESTERN & COWBOY STYLING ─── */
+/* ─── ADVENTURE & JUNGLE EXPEDITION STYLING ─── */
 
-/* Vintage Poster Parchment Card (Warm Cream Canvas like Image 2) */
-.wanted-card {
-  background: #fbf5ea;
-  color: #28150d;
-  border: 4px solid #be592e;
+/* Expedition Parchment & Stone Slate Card */
+.expedition-card, .wanted-card {
+  background: #fbf7ee;
+  color: #1a2218;
+  border: 3px solid #1c5535;
   border-radius: 18px;
   box-shadow: 
-    0 14px 32px -4px rgba(0, 0, 0, 0.55),
-    0 0 0 2px #28150d,
-    inset 0 0 20px rgba(190, 89, 46, 0.08);
+    0 16px 36px -6px rgba(0, 0, 0, 0.6),
+    0 0 0 2px #d49b28,
+    inset 0 0 25px rgba(212, 155, 40, 0.08);
   position: relative;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.wanted-card:hover {
-  border-color: #d99951;
+.expedition-card:hover, .wanted-card:hover {
+  border-color: #277949;
   transform: translateY(-4px);
   box-shadow: 
-    0 20px 42px -6px rgba(0, 0, 0, 0.65),
-    0 0 0 2px #be592e,
-    0 0 25px rgba(217, 153, 81, 0.3);
+    0 22px 48px -8px rgba(0, 0, 0, 0.75),
+    0 0 0 2px #f5b324,
+    0 0 25px rgba(245, 179, 36, 0.25);
 }
 
-/* Terracotta / Saloon Wood Planks */
-.wood-board {
+/* Ancient Jungle Explorer Board */
+.jungle-board, .wood-board {
   background: 
-    linear-gradient(rgba(251, 245, 234, 0.96), rgba(245, 236, 221, 0.98)),
+    linear-gradient(rgba(251, 248, 240, 0.97), rgba(244, 237, 224, 0.98)),
     repeating-linear-gradient(
       0deg,
       transparent,
       transparent 32px,
-      rgba(190, 89, 46, 0.12) 33px,
-      rgba(40, 21, 13, 0.08) 34px
+      rgba(28, 85, 53, 0.08) 33px,
+      rgba(15, 44, 31, 0.05) 34px
     );
-  background-color: #fbf5ea;
-  border: 3px solid #be592e;
+  background-color: #fbf7ee;
+  border: 2px solid #1c5535;
   border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(40, 21, 13, 0.25);
-  color: #28150d;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  color: #162419;
 }
 
-/* Inner Frame Double-Line (Southwestern Border) */
-.rope-border {
-  border: 2px solid #28150d;
-  outline: 2px dashed #be592e;
+/* Ancient Golden Inset Frame */
+.ancient-border, .rope-border {
+  border: 2px solid #164e2d;
+  outline: 2px dashed #d49b28;
   outline-offset: 4px;
 }
 
-/* Terracotta Primary Button */
-.btn-leather {
-  background: linear-gradient(180deg, #c75e2f 0%, #9e431a 100%);
-  border: 1.5px solid #f6d19e;
-  color: #fdfaf4;
+/* Expedition Primary Button (Emerald Forest & Gold) */
+.btn-expedition, .btn-leather {
+  background: linear-gradient(180deg, #1f6b3e 0%, #114225 100%);
+  border: 1.5px solid #d49b28;
+  color: #fffdf5;
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.25);
   transition: all 0.2s ease;
 }
 
-.btn-leather:hover {
-  background: linear-gradient(180deg, #d86935 0%, #b04b1d 100%);
-  border-color: #ffffff;
+.btn-expedition:hover, .btn-leather:hover {
+  background: linear-gradient(180deg, #28834c 0%, #165630 100%);
+  border-color: #f5b324;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 15px rgba(217, 153, 81, 0.4);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 0 16px rgba(212, 155, 40, 0.45);
 }
 
-/* Brass Screw/Corner Nails */
+/* Gold Accent Button */
+.btn-gold {
+  background: linear-gradient(180deg, #e5a72e 0%, #b87c12 100%);
+  border: 1.5px solid #fef08a;
+  color: #171105;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  transition: all 0.2s ease;
+}
+
+.btn-gold:hover {
+  background: linear-gradient(180deg, #f5b324 0%, #c98816 100%);
+  border-color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 18px rgba(245, 179, 36, 0.5);
+}
+
+/* Ancient Gem / Brass Screws */
 .brass-pin {
   position: absolute;
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #f6d19e, #d99951 50%, #78350f 85%);
-  border: 1px solid #28150d;
+  background: radial-gradient(circle at 35% 35%, #fef08a, #d49b28 50%, #78350f 85%);
+  border: 1px solid #14281a;
   box-shadow: 0 1px 3px rgba(0,0,0,0.6);
   z-index: 10;
 }
@@ -138,40 +159,68 @@
 .pin-bl { bottom: 8px; left: 8px; }
 .pin-br { bottom: 8px; right: 8px; }
 
-/* Western Stamp */
-.cowboy-stamp {
-  font-family: 'Rye', serif, cursive;
+/* Expedition Stamp */
+.expedition-stamp, .cowboy-stamp {
+  font-family: 'Cinzel', serif;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   transform: rotate(-1.5deg);
-  border: 2px dashed #be592e;
-  color: #be592e;
-  background: rgba(190, 89, 46, 0.12);
+  border: 2px dashed #164e2d;
+  color: #164e2d;
+  background: rgba(22, 78, 45, 0.1);
   display: inline-block;
-  padding: 3px 10px;
 }
 
-/* Desert Canyon Sunset / Warm Amber Daylight */
-.bg-canyon-twilight {
-  background: 
-    linear-gradient(180deg, #deb16e 0%, #d1974f 35%, #be6d30 70%, #9e5223 100%);
+/* ── Jungle Ambient Scrollytelling Animations ── */
+@keyframes fireflyFloat {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(0.9);
+    opacity: 0.25;
+  }
+  35% {
+    transform: translate(12px, -22px) scale(1.25);
+    opacity: 0.9;
+  }
+  70% {
+    transform: translate(-10px, -12px) scale(1);
+    opacity: 0.55;
+  }
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
+@keyframes leafSway {
+  0%, 100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: #25120a;
+@keyframes waterShimmer {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translateX(-3%) scaleY(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: translateX(3%) scaleY(1.04);
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: #8e3e1b;
-  border-radius: 5px;
+.animate-firefly {
+  animation: fireflyFloat var(--ff-duration, 6s) ease-in-out infinite;
+  animation-delay: var(--ff-delay, 0s);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #be592e;
+.animate-mist {
+  animation: mistDrift 9s ease-in-out infinite;
+}
+
+.animate-leaf-sway {
+  animation: leafSway 6.5s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.animate-water-shimmer {
+  animation: waterShimmer 5s ease-in-out infinite;
 }

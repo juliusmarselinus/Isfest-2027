@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { COMPETITIONS_DATA, Competition } from '@/lib/competitions-data';
 import CompetitionCard from './CompetitionCard';
 import { Search, Layers, Compass, Crosshair, Radio } from 'lucide-react';
-import { SheriffBadgeIcon } from './WesternSvg';
+import { AdventureBadgeIcon } from './AdventureSvg';
 
 interface CompetitionSectionProps {
   onViewDetail: (comp: Competition) => void;
@@ -133,39 +133,34 @@ export default function CompetitionSection({ onViewDetail, onRegister }: Competi
         </div>
       )}
 
-      {/* Telegraph Banner (Warm Cream & Terracotta) */}
-      <div className="mt-14 max-w-5xl mx-auto wanted-card p-6 sm:p-8 rounded-2xl border-4 border-[#be592e] flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden bg-[#fbf5ea]">
-        <div className="brass-pin pin-tl" />
-        <div className="brass-pin pin-tr" />
-        <div className="brass-pin pin-bl" />
-        <div className="brass-pin pin-br" />
-
+      {/* Contact Banner - Adventure Theme */}
+      <div className="mt-14 max-w-5xl mx-auto p-6 sm:p-8 rounded-2xl border-2 border-[#d49b28]/60 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden bg-gradient-to-br from-[#0d2b1d] to-[#081c12]">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#f0e4cf] border-2 border-[#be592e] flex items-center justify-center text-xl shrink-0 text-[#be592e] shadow-inner p-1">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/cowboy/cowboy-sitting.png" alt="Cowboy Operator" className="w-10 h-auto object-contain" />
+          <div className="w-14 h-14 rounded-2xl bg-[#164e2d] border-2 border-[#d49b28] flex items-center justify-center shrink-0 shadow-inner">
+            <Compass className="w-7 h-7 text-[#f5b324]" />
           </div>
           <div>
-            <div className="cowboy-stamp text-[9px] font-bold text-[#be592e] mb-1 inline-block">
-              ★ SALURAN TELEGRAF RESMI ★
+            <div className="text-[9px] font-bold text-[#f5b324] mb-1 uppercase tracking-widest">
+              ★ POS KOMUNIKASI EKSPEDISI ★
             </div>
-            <h4 className="font-cowboy text-base sm:text-lg text-[#28150d] mb-0.5">
-              KANTOR TELEGRAF BIRO PANITIA
+            <h4 className="font-adventure text-base sm:text-lg text-[#fef3c7] mb-0.5">
+              HUBUNGI PANITIA ISFEST 2027
             </h4>
-            <p className="text-xs text-[#5c3a21] font-medium leading-relaxed">
-              Butuh panduan teknis, rulebook resmi, atau ingin bertanya mengenai pendaftaran tim posse?
-              Kirim kawat telegraf langsung ke narahubung panitia ISFEST 2027.
+            <p className="text-xs text-[#a4c8b2] font-medium leading-relaxed">
+              Butuh panduan teknis, rulebook resmi, atau ingin bertanya mengenai pendaftaran tim?
+              Hubungi langsung narahubung panitia ISFEST 2027.
             </p>
           </div>
         </div>
 
         <a
-          href="https://wa.me/6282110683255?text=Halo%20Panitia%20ISFEST%202027,%20saya%20ingin%20tanya%20seputar%20sayembara%20lomba"
+          href="https://wa.me/6282110683255?text=Halo%20Panitia%20ISFEST%202027,%20saya%20ingin%20tanya%20seputar%20lomba"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center px-6 py-3 rounded-xl text-xs font-cowboy text-[#fffbf5] btn-leather transition-all shrink-0 cursor-pointer shadow-lg hover:scale-105"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs font-adventure font-black text-[#081c12] bg-[#f5b324] hover:bg-[#fcd34d] transition-all shrink-0 cursor-pointer shadow-lg hover:scale-105"
         >
-          KIRIM KAWAT TELEGRAF (WHATSAPP)
+          <Radio className="w-4 h-4" />
+          HUBUNGI VIA WHATSAPP
         </a>
       </div>
     </section>

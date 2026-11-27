@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Competition } from '@/lib/competitions-data';
 import CompetitionIcon from './CompetitionIcon';
-import { CowboyHatIcon } from './WesternSvg';
+import { CompassIcon, AdventureBadgeIcon } from './AdventureSvg';
 import { X, Award, Trophy, Calendar, FileText, Download, ArrowRight, Users, CheckCircle2, Scroll, Radio } from 'lucide-react';
 
 interface CompetitionDetailModalProps {
@@ -28,9 +28,9 @@ export default function CompetitionDetailModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-3xl wood-board rounded-2xl border-2 border-[#be592e] shadow-[0_20px_60px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-3xl rounded-2xl border-2 border-[#d49b28] shadow-[0_20px_60px_rgba(0,0,0,0.95)] overflow-hidden flex flex-col max-h-[90vh]"
         style={{
-          background: 'linear-gradient(180deg, #2e170d 0%, #23120a 50%, #180b06 100%)',
+          background: 'linear-gradient(180deg, #0d2b1d 0%, #081c12 50%, #05130b 100%)',
         }}
       >
         <div className="brass-pin pin-tl" />
@@ -381,10 +381,10 @@ export default function CompetitionDetailModal({
                 onClose();
                 onRegister(competition);
               }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-lg text-xs font-cowboy text-[#fff4e0] btn-leather cursor-pointer shadow-md"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full text-xs font-adventure text-[#081c12] bg-[#f5b324] hover:bg-[#fcd34d] border border-white cursor-pointer shadow-md font-black"
             >
-              <CowboyHatIcon className="w-3.5 h-3.5" />
-              <span>DAFTARKAN POSSE SEKARANG</span>
+              <CompassIcon className="w-3.5 h-3.5 text-[#081c12]" />
+              <span>DAFTAR LOMBA SEKARANG</span>
             </button>
           </div>
         </div>

@@ -1,0 +1,46 @@
+import { NextRequest } from 'next/server';
+import { cookies } from 'next/headers';
+import { getSupabaseAdmin } from '@/lib/supabase';
+import { createSessionToken, makeSessionCookie } from '@/lib/session';
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const username: string = (body.username || '').toLowerCase().trim();
+    const password: string = body.password || '';
+
+    if (!username || !password) {
+      return Response.json({ error: 'Username dan password wajib diisi' }, { status: 400 });
+    }
+
+    const admin = getSupabaseAdmin();
+    if (!admin) {
+      return Response.json({ error: 'Server tidak terkonfigurasi' }, { status: 500 });
+    }
+
+    const { data, error } = await admin.rpc('verify_login', {
+      p_username: username,
+      p_password: password,
+    });
+
+    if (error) {
+      console.error('[Login] RPC error:', error.message);
+      return Response.json({ error: 'Terjadi kesalahan server' }, { status: 500 });
+    }
+
+    if (!data || data.length === 0) {
+      return Response.json({ error: 'Username atau password salah' }, { status: 401 });
+    }
+
+    const user = data[0] as { id: string; username: string; role: string };
+    const token = createSessionToken({ id: user.id, username: user.username, role: user.role });
+
+    const cookieStore = await cookies();
+    cookieStore.set(makeSessionCookie(token));
+
+    return Response.json({ success: true, role: user.role, username: user.username });
+  } catch (err) {
+    console.error('[Login] Unexpected error:', err);
+    return Response.json({ error: 'Terjadi kesalahan server' }, { status: 500 });
+  }
+}

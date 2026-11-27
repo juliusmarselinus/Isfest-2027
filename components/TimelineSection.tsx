@@ -3,7 +3,7 @@
 import React from 'react';
 import { FESTIVAL_TIMELINE } from '@/lib/competitions-data';
 import { Calendar } from 'lucide-react';
-import { SheriffBadgeIcon } from './WesternSvg';
+import { AdventureBadgeIcon } from './AdventureSvg';
 
 export default function TimelineSection() {
   return (
@@ -11,17 +11,17 @@ export default function TimelineSection() {
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto mb-14">
         <div className="inline-block mb-3">
-          <span className="cowboy-stamp text-xs font-semibold px-3.5 py-1 rounded flex items-center gap-1.5 bg-[#fbf5ea] border-2 border-[#be592e] text-[#be592e] shadow-md">
-            <SheriffBadgeIcon className="w-3.5 h-3.5 text-[#be592e]" />
-            <span className="font-bold tracking-wider">PETA EKSPEDISI FRONTIER 1887-2027</span>
+          <span className="text-xs font-semibold px-3.5 py-1 rounded-full flex items-center gap-1.5 bg-[#0a2317] border border-[#d49b28] text-[#f5b324] shadow-md">
+            <AdventureBadgeIcon className="w-3.5 h-3.5 text-[#f5b324]" />
+            <span className="font-bold tracking-wider uppercase">JADWAL & PETA EKSPEDISI 2027</span>
           </span>
         </div>
-        <h2 className="font-cowboy text-3xl sm:text-5xl text-[#28150d] tracking-wide mb-3 drop-shadow-sm" style={{ textShadow: '2px 2px 0 rgba(251,245,235,0.6)' }}>
-          RUTE EKSPEDISI ISFEST 2027
+        <h2 className="font-adventure text-3xl sm:text-5xl text-[#fff8ea] font-black tracking-wide mb-3 drop-shadow-sm">
+          LINIMASA EKSPEDISI ISFEST 2027
         </h2>
-        <p className="text-[#4a2816] font-medium text-sm sm:text-base leading-relaxed">
-          Catat pos-pos penting dalam perjalanan kafilah teknologimu. Jangan sampai timmu tertinggal
-          pada babak krusial pertempuran.
+        <p className="text-[#cbdad0] font-medium text-sm sm:text-base leading-relaxed">
+          Catat pos-pos penting dalam perjalanan penjelajahan teknologi Anda. Jangan sampai tim Anda tertinggal
+          pada babak krusial kompetisi.
         </p>
       </div>
 
@@ -77,8 +77,8 @@ export default function TimelineSection() {
                 </div>
 
                 {/* Central Pin Horseshoe / Badge with Sheriff Badge SVG */}
-                <div className="hidden md:flex w-10 h-10 rounded-full bg-[#fbf5ea] border-2 border-[#be592e] items-center justify-center text-[#be592e] shadow-xl z-10">
-                  <SheriffBadgeIcon className="w-5 h-5" />
+                <div className="hidden md:flex w-10 h-10 rounded-full bg-[#081c12] border-2 border-[#d49b28] items-center justify-center text-[#f5b324] shadow-xl z-10">
+                  <AdventureBadgeIcon className="w-5 h-5" />
                 </div>
 
                 {/* Spacer */}

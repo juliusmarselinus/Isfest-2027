@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ISFEST 2027 | The Wild West Digital Frontier - UMN",
+  title: "ISFEST 2027 | The Great Digital Expedition - HIMSI UMN",
   description:
-    "Portal resmi kompetisi Information Systems Festival (ISFEST) 2027 Universitas Multimedia Nusantara. Bertema Wild West Digital Frontier, ikuti kompetisi UI/UX, Data Science, Web Dev, Mobile Legends, dan Valorant.",
+    "Portal resmi kompetisi Information Systems Festival (ISFEST) 2027 Universitas Multimedia Nusantara. Bertema The Great Digital Expedition, ikuti kompetisi UI/UX, Data Science, Mobile Legends, dan Valorant.",
   keywords: [
     "ISFEST 2027",
     "ISFEST UMN",
-    "Wild West Frontier",
-    "Lomba Cowboy UMN",
+    "Digital Expedition",
+    "Jumanji Jungle Adventure",
     "UI/UX Competition",
     "Data Science Competition",
     "Valorant Tournament",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Panitia ISFEST UMN 2027" }],
   icons: {
-    icon: "/logo-isfest.png",
+    icon: "/assets/adventure/cat-mascot.png",
   },
 };
 
@@ -32,11 +32,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Rye&family=Outfit:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col text-[#28150d] relative overflow-x-hidden selection:bg-[#be592e] selection:text-white">
+      <body className="min-h-full flex flex-col text-[#f4ede0] relative overflow-x-hidden selection:bg-[#f5b324] selection:text-[#081c12]">
         {children}
       </body>
     </html>
