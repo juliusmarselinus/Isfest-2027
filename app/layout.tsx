@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -39,6 +40,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col text-[#f4ede0] relative overflow-x-hidden selection:bg-[#f5b324] selection:text-[#081c12]">
         {children}
+        <SpeedInsights />
       </body>
     </html>
   );
