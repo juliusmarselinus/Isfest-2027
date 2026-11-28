@@ -34,7 +34,7 @@ export default function Footer() {
             </div>
 
             <p className="text-[#cbdad0] max-w-sm leading-relaxed font-medium text-xs sm:text-sm">
-              Information Systems Festival (ISFEST) 2027: The Great Digital Expedition. 
+              Information Systems Festival (ISFEST) 2027: The Nine Trails Adventure. 
               Persembahan resmi tahunan Himpunan Mahasiswa Sistem Informasi (HIMSI) 
               Universitas Multimedia Nusantara, Gading Serpong, Tangerang.
             </p>
@@ -48,7 +48,7 @@ export default function Footer() {
           {/* Navigasi Utama */}
           <div className="space-y-3">
             <h5 className="font-adventure text-xs font-bold text-[#f5b324] uppercase tracking-wider border-b border-[#164e2d] pb-1.5">
-              Jelajahi Ekspedisi
+              Jelajahi Sembilan Trail
             </h5>
             <ul className="space-y-2 text-[#cfdfd2]">
               <li>
@@ -78,7 +78,7 @@ export default function Footer() {
               <li>
                 <Link href="/daftar" className="text-[#fef08a] font-bold hover:underline flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#f5b324]" />
-                  <span>Daftar Ekspedisi</span>
+                  <span>Daftar & Ikuti Trail</span>
                 </Link>
               </li>
             </ul>
@@ -113,7 +113,7 @@ export default function Footer() {
               <li className="pt-2">
                 <span className="text-[11px] text-[#8ea394] block mb-1 font-semibold">TEMA FESTIVAL:</span>
                 <span className="px-2.5 py-1 rounded-md bg-[#164e2d]/60 border border-[#d49b28]/40 text-[#fef08a] text-[10px] font-bold">
-                  The Great Digital Expedition
+                  The Nine Trails Adventure
                 </span>
               </li>
             </ul>
@@ -126,7 +126,7 @@ export default function Footer() {
             © 2027 ISFEST UMN • Himpunan Mahasiswa Sistem Informasi UMN. All rights reserved.
           </div>
           <div className="text-[#fef08a] font-medium font-adventure">
-            The Great Digital Expedition • Ekspedisi Nasional Mahasiswa & Pelajar
+            The Nine Trails Adventure • Chase the Unknown, Beyond the Ordinary
           </div>
         </div>
       </div>

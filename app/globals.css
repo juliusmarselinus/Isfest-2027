@@ -224,3 +224,126 @@
 .animate-water-shimmer {
   animation: waterShimmer 5s ease-in-out infinite;
 }
+
+@keyframes waterfallFlow {
+  0% {
+    transform: translateY(-50%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+@keyframes waterfallMist {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96) translateY(0px);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.06) translateY(-4px);
+  }
+}
+
+.animate-waterfall-flow {
+  animation: waterfallFlow 1.35s linear infinite;
+}
+
+.animate-waterfall-flow-slow {
+  animation: waterfallFlow 2.1s linear infinite;
+}
+
+.animate-waterfall-mist {
+  animation: waterfallMist 3.2s ease-in-out infinite;
+}
+
+@keyframes mistDriftLeft {
+  0% {
+    transform: translateX(0%) scaleX(1);
+  }
+  50% {
+    transform: translateX(-8%) scaleX(1.05);
+  }
+  100% {
+    transform: translateX(0%) scaleX(1);
+  }
+}
+
+@keyframes mistDriftRight {
+  0% {
+    transform: translateX(-6%) scaleX(1.05);
+  }
+  50% {
+    transform: translateX(6%) scaleX(1);
+  }
+  100% {
+    transform: translateX(-6%) scaleX(1.05);
+  }
+}
+
+@keyframes foliageSway {
+  0%, 100% {
+    transform: scale(1.045) rotate(-0.65deg) translateY(0px);
+  }
+  50% {
+    transform: scale(1.045) rotate(0.65deg) translateY(-2px);
+  }
+}
+
+.animate-mist-left {
+  animation: mistDriftLeft 20s ease-in-out infinite;
+}
+
+.animate-mist-right {
+  animation: mistDriftRight 26s ease-in-out infinite;
+}
+
+.animate-foliage-sway {
+  animation: foliageSway 7.5s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes catOrbit {
+  0% {
+    transform: rotate(0deg) translateX(62px) rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg) translateX(62px) rotate(-360deg);
+  }
+}
+
+@keyframes catHop {
+  0%, 100% {
+    transform: translateY(0px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+
+@keyframes pawFade {
+  0%, 100% {
+    opacity: 0.12;
+    transform: scale(0.85);
+  }
+  20% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+  55% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+}
+
+.animate-cat-orbit {
+  animation: catOrbit 3.2s linear infinite;
+}
+
+.animate-cat-hop {
+  animation: catHop 0.42s ease-in-out infinite;
+}
+
+.animate-paw-fade {
+  animation: pawFade 3.2s ease-in-out infinite;
+}

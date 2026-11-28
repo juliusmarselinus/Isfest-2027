@@ -111,7 +111,7 @@ export default function HeroSection({ onRegisterClick }: HeroSectionProps) {
         </h1>
 
         <p className="mt-3 text-xs sm:text-sm font-semibold tracking-[0.22em] text-[#e2ebd8]/90 uppercase drop-shadow-md">
-          The Great Digital Expedition • HIMSI UMN
+          The Great Digital Expedition
         </p>
       </div>
 

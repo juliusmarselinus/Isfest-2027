@@ -5,6 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { CompassIcon } from './AdventureSvg';
 import { ChevronDown } from 'lucide-react';
+import WaterfallEffect from './WaterfallEffect';
+import WaterfallAudio from './WaterfallAudio';
 
 interface ParallaxHeroProps {
   onRegisterClick: () => void;
@@ -29,10 +31,14 @@ const FIREFLIES = [
 
 export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const baseSceneRef = useRef<HTMLDivElement>(null);
+  const layer1Ref = useRef<HTMLDivElement>(null);
+  const layer2Ref = useRef<HTMLDivElement>(null);
+  const layer3Ref = useRef<HTMLDivElement>(null);
+  const mistRef = useRef<HTMLDivElement>(null);
+  const layer4Ref = useRef<HTMLDivElement>(null);
+  const layer5Ref = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const leafLeftRef = useRef<HTMLDivElement>(null);
-  const leafRightRef = useRef<HTMLDivElement>(null);
+  const midCopyRef = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
 
@@ -51,57 +57,76 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
     };
 
     const applyTransforms = (p: number) => {
-      // Smooth cubic ease
       const easeP = p * p * (3 - 2 * p);
 
-      // 1. Base HD Waterfall Scene: smooth cinematic zoom-in toward waterfall
-      if (baseSceneRef.current) {
-        const scale = 1.0 + easeP * 0.28; // 1.0 -> 1.28
-        const ty = easeP * 14;
-        baseSceneRef.current.style.transform = `scale(${scale}) translate3d(0, ${ty}px, 0)`;
+      // Multi-depth zoom scales across the 5 layers (gentler, zoomed-out feel)
+      if (layer1Ref.current) {
+        const s = 1.0 + easeP * 0.06;
+        layer1Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
       }
 
-      // 2. Hero Title & Mascot: gently floats up & fades out cleanly
+      if (layer2Ref.current) {
+        const s = 1.0 + easeP * 0.22;
+        layer2Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
+      }
+
+      if (layer3Ref.current) {
+        const s = 1.0 + easeP * 0.22;
+        layer3Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 10}px), 0) scale(${s})`;
+      }
+
+      // Drifting Mist: scales slightly faster than waterfall, then fades out before dark curtain
+      if (mistRef.current) {
+        const s = 1.0 + easeP * 0.28;
+        const mistFade = p < 0.42 ? 1 : Math.max(0, 1 - (p - 0.42) / 0.2);
+        mistRef.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 10}px), 0) scale(${s})`;
+        mistRef.current.style.opacity = String(mistFade);
+      }
+
+      if (layer5Ref.current) {
+        const s = 1.0 + easeP * 0.34;
+        layer5Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
+      }
+
+      if (layer4Ref.current) {
+        const s = 1.0 + easeP * 0.4;
+        layer4Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 14}px), 0) scale(${s})`;
+      }
+
+      // 1. Faster Hero Title & CTA fade-out + upward drift so it clears the bright waterfall early
       if (contentRef.current) {
-        const textP = Math.min(1, p / 0.48);
+        const textP = Math.min(1, p / 0.28);
         const textEase = textP * textP * (3 - 2 * textP);
-        contentRef.current.style.transform = `translate3d(0, ${textEase * -55}px, 0) scale(${1 - textEase * 0.05})`;
+        contentRef.current.style.transform = `translate3d(0, ${textEase * -75}px, 0) scale(${1 - textEase * 0.06})`;
         contentRef.current.style.opacity = String(Math.max(0, 1 - textEase * 1.15));
       }
 
-      // 4. Foreground Wipe Leaves: smoothly pull inward & scale up in second half of scroll
-      const wipeP = Math.max(0, Math.min(1, (p - 0.35) / 0.58));
-      const wipeEase = wipeP * wipeP * (3 - 2 * wipeP);
-
-      if (leafLeftRef.current) {
-        const tx = wipeEase * 28;
-        const s = 1 + wipeEase * 1.05;
-        leafLeftRef.current.style.transform = `translate3d(${tx}%, ${wipeEase * -6}%, 0) scale(${s})`;
-      }
-      if (leafRightRef.current) {
-        const tx = -wipeEase * 28;
-        const s = 1 + wipeEase * 1.05;
-        leafRightRef.current.style.transform = `translate3d(${tx}%, ${wipeEase * -6}%, 0) scale(${s})`;
+      // 2. Mid-scroll micro-copy: fades in gently after hero text clears, fades out before curtain
+      if (midCopyRef.current) {
+        const fadeIn = Math.max(0, Math.min(1, (p - 0.24) / 0.16));
+        const fadeOut = Math.max(0, Math.min(1, (0.66 - p) / 0.16));
+        const alpha = Math.min(fadeIn, fadeOut);
+        midCopyRef.current.style.opacity = String(alpha);
+        midCopyRef.current.style.transform = `translate3d(0, ${(1 - fadeIn) * 20}px, 0)`;
       }
 
-      // 5. Scroll hint fades out quickly
+      // 3. Scroll hint fades out quickly
       if (scrollHintRef.current) {
-        scrollHintRef.current.style.opacity = String(Math.max(0, 1 - p * 7));
+        scrollHintRef.current.style.opacity = String(Math.max(0, 1 - p * 8));
       }
 
-      // 6. Dark jungle curtain smoothly bridges into #081c12 section below
+      // 4. Faster dark jungle curtain transition into #081c12 section below
       if (curtainRef.current) {
-        const curtainP = Math.max(0, Math.min(1, (p - 0.62) / 0.35));
+        const curtainP = Math.max(0, Math.min(1, (p - 0.52) / 0.36));
         const curtainEase = curtainP * curtainP * (3 - 2 * curtainP);
         curtainRef.current.style.opacity = String(curtainEase);
       }
     };
 
     const tick = () => {
-      // Exponential lerp damping -> fluid & cinematic, never stiff
       const diff = targetP - currentP;
       if (Math.abs(diff) > 0.0004) {
-        currentP += diff * 0.085;
+        currentP += diff * 0.095;
         applyTransforms(currentP);
         rafId = requestAnimationFrame(tick);
       } else if (currentP !== targetP) {
@@ -135,39 +160,166 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
     <section
       ref={containerRef}
       className="relative w-full"
-      style={{ height: '210vh' }}
+      style={{ height: '220vh' }}
     >
       {/* Sticky Scrollytelling Viewport */}
       <div
         className="sticky top-0 w-full overflow-hidden bg-[#081c12]"
         style={{ height: '100svh', minHeight: 600 }}
       >
-        {/* ── BASE LAYER: Full HD Waterfall Illustration (2048x1536, tajam penuh tanpa blur tepi) ── */}
+        {/* ── LAYER 1: Sky & Jungle Canopy Background ── */}
         <div
-          ref={baseSceneRef}
-          className="absolute inset-0 will-change-transform origin-center pointer-events-none"
+          ref={layer1Ref}
+          className="absolute left-1/2 top-1/2 min-w-full min-h-full aspect-[16/10] will-change-transform origin-center pointer-events-none z-0"
+          style={{ transform: 'translate3d(-50%, -50%, 0)' }}
         >
           <Image
-            src="/assets/adventure/jungle-waterfall-v3.jpg"
-            alt="ISFEST 2027 Jungle Waterfall"
+            src="/assets/adventure/layers/layer-1-bg.jpg"
+            alt="ISFEST 2027 Jungle Canopy"
             fill
             priority
-            quality={95}
-            className="object-cover object-[50%_42%]"
+            unoptimized
+            className="object-fill"
             sizes="100vw"
           />
-          {/* Subtle top/bottom vignette for readability & depth */}
+
+          {/* Volumetric Jungle Sunbeams (God Rays) filling the misty left clearing */}
           <div
-            className="absolute inset-0"
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
             style={{
-              background:
-                'linear-gradient(180deg, rgba(8,28,18,0.16) 0%, rgba(8,28,18,0.0) 35%, rgba(8,28,18,0.08) 72%, rgba(8,28,18,0.65) 100%)',
+              mixBlendMode: 'screen',
+              background: `
+                linear-gradient(122deg, transparent 14%, rgba(254, 249, 195, 0.16) 22%, rgba(207, 250, 254, 0.08) 28%, transparent 36%),
+                linear-gradient(126deg, transparent 26%, rgba(254, 243, 199, 0.14) 33%, transparent 42%),
+                radial-gradient(ellipse 32% 38% at 28% 36%, rgba(254, 249, 195, 0.15) 0%, transparent 72%)
+              `,
+              filter: 'blur(6px)',
             }}
           />
         </div>
 
+        {/* ── LAYER 2: Waterfall Cliff + Organic Canvas Flow & Ripples ── */}
+        <div
+          ref={layer2Ref}
+          className="absolute left-1/2 top-1/2 min-w-full min-h-full aspect-[16/10] will-change-transform pointer-events-none z-[5]"
+          style={{ transform: 'translate3d(-50%, -50%, 0)', transformOrigin: '52% 45%' }}
+        >
+          <Image
+            src="/assets/adventure/layers/layer-2-waterfall.png"
+            alt="Waterfall Cliff"
+            fill
+            priority
+            unoptimized
+            className="object-fill"
+            sizes="100vw"
+          />
+          <WaterfallEffect />
+        </div>
+
+        {/* ── LAYER 3: River Water & Grassy Banks ── */}
+        <div
+          ref={layer3Ref}
+          className="absolute left-1/2 top-1/2 min-w-full min-h-full aspect-[16/10] will-change-transform origin-center pointer-events-none z-[10]"
+          style={{ transform: 'translate3d(-50%, -50%, 0)' }}
+        >
+          <Image
+            src="/assets/adventure/layers/layer-3-water.png"
+            alt="Jungle River"
+            fill
+            priority
+            unoptimized
+            className="object-fill"
+            sizes="100vw"
+          />
+        </div>
+
+        {/* ── DRIFTING MIST (z-12: above waterfall & river, BELOW foreground trees/bushes) ── */}
+        <div
+          ref={mistRef}
+          aria-hidden="true"
+          className="absolute left-1/2 top-1/2 min-w-full min-h-full aspect-[16/10] will-change-transform origin-center pointer-events-none z-[12] overflow-hidden"
+          style={{ transform: 'translate3d(-50%, -50%, 0)' }}
+        >
+          {/* Mist Layer 1: Left-to-right slow drift */}
+          <div
+            className="absolute animate-mist-left"
+            style={{
+              left: '16%',
+              top: '56%',
+              width: '72%',
+              height: '24%',
+              opacity: 0.36,
+              filter: 'blur(14px)',
+              mixBlendMode: 'screen',
+              background:
+                'radial-gradient(ellipse 65% 55% at 45% 55%, rgba(236,254,255,0.85) 0%, rgba(207,250,254,0.45) 45%, transparent 78%)',
+            }}
+          />
+          {/* Mist Layer 2: Right-to-left counter drift */}
+          <div
+            className="absolute animate-mist-right"
+            style={{
+              left: '22%',
+              top: '61%',
+              width: '66%',
+              height: '22%',
+              opacity: 0.3,
+              filter: 'blur(16px)',
+              mixBlendMode: 'screen',
+              background:
+                'radial-gradient(ellipse 60% 50% at 55% 50%, rgba(255,255,255,0.8) 0%, rgba(224,242,254,0.4) 50%, transparent 80%)',
+            }}
+          />
+        </div>
+
+        {/* ── LAYER 5: Framing Tree Trunks, Palms & Vines (with gentle idle sway) ── */}
+        <div
+          ref={layer5Ref}
+          className="absolute left-1/2 top-1/2 min-w-full min-h-full aspect-[16/10] will-change-transform origin-center pointer-events-none z-[15]"
+          style={{ transform: 'translate3d(-50%, -50%, 0)' }}
+        >
+          <div className="relative w-full h-full animate-foliage-sway">
+            <Image
+              src="/assets/adventure/layers/layer-5-trees.png"
+              alt="Foreground Jungle Trees"
+              fill
+              priority
+              unoptimized
+              className="object-fill"
+              sizes="100vw"
+            />
+          </div>
+        </div>
+
+        {/* ── LAYER 4: Foreground Tropical Bushes (frontmost framing) ── */}
+        <div
+          ref={layer4Ref}
+          className="absolute left-1/2 top-1/2 min-w-full min-h-full aspect-[16/10] will-change-transform origin-center pointer-events-none z-[20]"
+          style={{ transform: 'translate3d(-50%, -50%, 0)' }}
+        >
+          <Image
+            src="/assets/adventure/layers/layer-4-foreground.png"
+            alt="Foreground Bushes"
+            fill
+            priority
+            unoptimized
+            className="object-fill"
+            sizes="100vw"
+          />
+        </div>
+
+        {/* Subtle top/bottom vignette for readability & depth */}
+        <div
+          className="absolute inset-0 pointer-events-none z-[22]"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(8,28,18,0.22) 0%, rgba(8,28,18,0.04) 38%, rgba(8,28,18,0.14) 72%, rgba(8,28,18,0.72) 100%)',
+          }}
+        />
+
         {/* ── AMBIENT: Firefly Light Particles ── */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-[25]">
           {FIREFLIES.map((ff, idx) => (
             <span
               key={idx}
@@ -188,7 +340,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           ))}
         </div>
 
-        {/* ── HERO UI & TITLE (z-30: always clear in front of framing, never blocked by leaves) ── */}
+        {/* ── HERO UI & TITLE (z-30: clears quickly on scroll) ── */}
         <div
           ref={contentRef}
           className="absolute inset-0 flex flex-col items-center justify-start pt-24 sm:pt-28 px-4 will-change-transform z-30"
@@ -209,7 +361,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
               className="font-adventure text-xs sm:text-sm tracking-[0.42em] text-[#fef3c7] font-bold mb-1"
               style={{ textShadow: '0 2px 12px rgba(8,28,18,0.85)' }}
             >
-              WELCOME TO
+              WELCOME TO THE
             </p>
             <h1
               className="font-adventure font-black text-4xl sm:text-6xl md:text-7xl leading-none mb-2.5"
@@ -223,7 +375,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
               ISFEST 2027
             </h1>
             <p className="font-adventure text-[11px] sm:text-xs tracking-[0.28em] text-[#fef3c7] font-semibold mb-5 px-4 py-1 rounded-full bg-[#081c12]/55 backdrop-blur-md border border-[#d49b28]/40 shadow-md">
-              THE GREAT DIGITAL EXPEDITION • HIMSI UMN
+              THE NINE TRAILS ADVENTURE
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -244,35 +396,19 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           </div>
         </div>
 
-        {/* ── FOREGROUND WIPE BUSHES (HD & defringed, pull inward on scroll) ── */}
+        {/* ── MID-SCROLL MICRO-COPY ── */}
         <div
-          ref={leafLeftRef}
-          className="absolute -bottom-3 -left-3 w-[34%] sm:w-[25%] h-[28%] sm:h-[32%] will-change-transform origin-bottom-left pointer-events-none z-40"
+          ref={midCopyRef}
+          className="absolute inset-0 flex items-center justify-center px-6 pointer-events-none z-30"
+          style={{ opacity: 0 }}
         >
-          <div className="relative w-full h-full animate-leaf-sway">
-            <Image
-              src="/assets/adventure/layers/layer-5-left.png"
-              alt="Rumpun Daun Kiri"
-              fill
-              priority
-              className="object-contain object-bottom-left"
-              sizes="30vw"
-            />
-          </div>
-        </div>
-        <div
-          ref={leafRightRef}
-          className="absolute -bottom-3 -right-3 w-[34%] sm:w-[25%] h-[28%] sm:h-[32%] will-change-transform origin-bottom-right pointer-events-none z-40"
-        >
-          <div className="relative w-full h-full animate-leaf-sway">
-            <Image
-              src="/assets/adventure/layers/layer-5-right.png"
-              alt="Rumpun Daun Kanan"
-              fill
-              priority
-              className="object-contain object-bottom-right"
-              sizes="40vw"
-            />
+          <div className="text-center max-w-lg px-6 py-4 rounded-2xl bg-[#081c12]/55 backdrop-blur-md border border-[#d49b28]/40 shadow-2xl">
+            <p className="font-adventure text-[11px] tracking-[0.35em] text-[#f5b324] font-bold mb-1">
+              MULAI PERJALANANMU
+            </p>
+            <p className="text-sm sm:text-base text-[#fef3c7] font-medium">
+              Ambil langkah pertamamu. Sembilan jalur menanti — setiap trail membuka peluang baru di ISFEST 2027.
+            </p>
           </div>
         </div>
 
@@ -282,7 +418,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           className="absolute inset-0 pointer-events-none z-50"
           style={{
             opacity: 0,
-            background: 'linear-gradient(180deg, rgba(8,28,18,0.88) 0%, #081c12 85%)',
+            background: 'linear-gradient(180deg, rgba(8,28,18,0.9) 0%, #081c12 82%)',
           }}
         />
         <div
@@ -297,10 +433,12 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           ref={scrollHintRef}
           className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-[#fef3c7] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] animate-bounce pointer-events-none z-50"
         >
-          <span className="font-adventure text-[10px] tracking-[0.25em] font-bold">SCROLL UNTUK JELAJAH</span>
+          <span className="font-adventure text-[10px] tracking-[0.25em] font-bold">IKUTI JEJAKNYA</span>
           <ChevronDown className="w-4 h-4" />
         </div>
       </div>
+
+      <WaterfallAudio />
     </section>
   );
 }

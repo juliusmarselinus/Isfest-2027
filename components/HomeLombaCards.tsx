@@ -13,14 +13,14 @@ export default function HomeLombaCards() {
       <div className="text-center mb-12">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#164e2d]/60 border border-[#d49b28]/40 mb-4">
           <Trophy className="w-3.5 h-3.5 text-[#f5b324]" />
-          <span className="font-adventure text-xs text-[#f5b324] tracking-widest">ARENA EKSPEDISI</span>
+          <span className="font-adventure text-xs text-[#f5b324] tracking-widest">ARENA PETUALANGAN</span>
         </div>
         <h2 className="font-adventure font-black text-3xl sm:text-4xl text-[#fef3c7] mb-3"
           style={{ textShadow: '0 2px 20px rgba(0,0,0,0.6)' }}>
           CABANG LOMBA
         </h2>
         <p className="text-[#a4c8b2] text-sm max-w-xl mx-auto leading-relaxed">
-          Empat jalur ekspedisi digital yang menguji kemampuan terbaikmu. Pilih arenaму dan ukir namamu dalam sejarah ISFEST 2027.
+          Empat jalur trail yang menguji kemampuan terbaikmu. Pilih pathmu, ikuti tantangannya, dan ukir namamu dalam The Nine Trails Adventure ISFEST 2027.
         </p>
       </div>
 

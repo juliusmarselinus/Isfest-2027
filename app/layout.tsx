@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ISFEST 2027 | The Great Digital Expedition - HIMSI UMN",
+  title: "ISFEST 2027 | The Nine Trails Adventure",
   description:
-    "Portal resmi kompetisi Information Systems Festival (ISFEST) 2027 Universitas Multimedia Nusantara. Bertema The Great Digital Expedition, ikuti kompetisi UI/UX, Data Science, Mobile Legends, dan Valorant.",
+    "Portal resmi kompetisi Information Systems Festival (ISFEST) 2027 Universitas Multimedia Nusantara. Bertema The Nine Trails Adventure — Chase the Unknown, Beyond the Ordinary. Ikuti kompetisi UI/UX, Data Science, Mobile Legends, dan Valorant.",
   keywords: [
     "ISFEST 2027",
     "ISFEST UMN",
-    "Digital Expedition",
-    "Jumanji Jungle Adventure",
+    "Nine Trails Adventure",
+    "Chase the Unknown",
     "UI/UX Competition",
     "Data Science Competition",
     "Valorant Tournament",
     "Mobile Legends Tournament",
+    "Nine Trails Adventure",
   ],
   authors: [{ name: "Panitia ISFEST UMN 2027" }],
   icons: {
