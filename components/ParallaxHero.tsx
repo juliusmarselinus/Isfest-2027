@@ -43,7 +43,6 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
   const layer4Ref = useRef<HTMLDivElement>(null);
   const layer5Ref = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const midCopyRef = useRef<HTMLDivElement>(null);
   const leaf1Ref = useRef<HTMLDivElement>(null);
   const leaf2Ref = useRef<HTMLDivElement>(null);
   const leaf3Ref = useRef<HTMLDivElement>(null);
@@ -113,16 +112,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         contentRef.current.style.opacity = String(Math.max(0, 1 - textEase * 1.15));
       }
 
-      // 2. Mid-scroll micro-copy ("MULAI PERJALANANMU"): clears right before Layer 4 leaves cover screen
-      if (midCopyRef.current) {
-        const fadeIn = Math.max(0, Math.min(1, (p - 0.22) / 0.14));
-        const fadeOut = Math.max(0, Math.min(1, (0.56 - p) / 0.14));
-        const alpha = Math.min(fadeIn, fadeOut);
-        midCopyRef.current.style.opacity = String(alpha);
-        midCopyRef.current.style.transform = `translate3d(0, ${(1 - fadeIn) * 20}px, 0)`;
-      }
-
-      // 3. Scroll hint fades out quickly
+      // 2. Scroll hint fades out quickly
       if (scrollHintRef.current) {
         scrollHintRef.current.style.opacity = String(Math.max(0, 1 - p * 8));
       }
@@ -490,22 +480,6 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           </div>
         </div>
 
-        {/* ── MID-SCROLL MICRO-COPY ── */}
-        <div
-          ref={midCopyRef}
-          className="absolute inset-0 flex items-center justify-center px-6 pointer-events-none z-30"
-          style={{ opacity: 0 }}
-        >
-          <div className="text-center max-w-lg px-6 py-4 rounded-2xl bg-[#081c12]/55 backdrop-blur-md border border-[#d49b28]/40 shadow-2xl">
-            <p className="font-adventure text-[11px] tracking-[0.35em] text-[#f5b324] font-bold mb-1">
-              MULAI PERJALANANMU
-            </p>
-            <p className="text-sm sm:text-base text-[#fef3c7] font-medium">
-              Ambil langkah pertamamu. Sembilan jalur menanti — setiap trail membuka peluang baru di ISFEST 2027.
-            </p>
-          </div>
-        </div>
-
         {/* Close heroSceneRef before Stage 2 + leaf wipe */}
         </div>
 
@@ -515,15 +489,15 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           className="absolute inset-0 z-[38] flex items-center justify-center overflow-y-auto sm:overflow-hidden"
           style={{ opacity: 0, pointerEvents: 'none' }}
         >
-          {/* Painted Campsite Valley Background */}
-          <Image
-            src="/assets/adventure/valley-camp-top.jpg"
-            alt="Campsite Valley Background"
-            fill
-            priority
-            unoptimized
-            sizes="100vw"
-            className="object-cover object-center"
+          {/* Painted Campsite Valley Background — fixed, doesn't scroll */}
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: 'url(/assets/adventure/valley-camp-top.jpg)',
+              backgroundSize: 'cover',
+              backgroundPosition: 'top center',
+              backgroundAttachment: 'fixed',
+            }}
           />
           {/* Balanced twilight gradient for card readability + smooth bottom blend to SponsorSection */}
           <div
