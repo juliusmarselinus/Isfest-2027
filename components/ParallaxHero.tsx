@@ -7,6 +7,8 @@ import { CompassIcon } from './AdventureSvg';
 import { ChevronDown } from 'lucide-react';
 import WaterfallEffect from './WaterfallEffect';
 import WaterfallAudio from './WaterfallAudio';
+import TropicalLeafSvg from './TropicalLeafSvg';
+import HomeLombaCards from './HomeLombaCards';
 
 interface ParallaxHeroProps {
   onRegisterClick: () => void;
@@ -31,6 +33,9 @@ const FIREFLIES = [
 
 export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const heroBgRef = useRef<HTMLDivElement>(null);
+  const heroSceneRef = useRef<HTMLDivElement>(null);
+  const campSceneRef = useRef<HTMLDivElement>(null);
   const layer1Ref = useRef<HTMLDivElement>(null);
   const layer2Ref = useRef<HTMLDivElement>(null);
   const layer3Ref = useRef<HTMLDivElement>(null);
@@ -39,6 +44,10 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
   const layer5Ref = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const midCopyRef = useRef<HTMLDivElement>(null);
+  const leaf1Ref = useRef<HTMLDivElement>(null);
+  const leaf2Ref = useRef<HTMLDivElement>(null);
+  const leaf3Ref = useRef<HTMLDivElement>(null);
+  const leaf4Ref = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
 
@@ -59,52 +68,55 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
     const applyTransforms = (p: number) => {
       const easeP = p * p * (3 - 2 * p);
 
-      // Multi-depth zoom scales across the 5 layers (gentler, zoomed-out feel)
+      // Multi-depth zoom scales across the 5 layers
       if (layer1Ref.current) {
-        const s = 1.0 + easeP * 0.06;
+        const s = 1.0 + easeP * 0.14;
         layer1Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
       }
 
       if (layer2Ref.current) {
-        const s = 1.0 + easeP * 0.22;
+        const s = 1.0 + easeP * 0.34;
         layer2Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
       }
 
       if (layer3Ref.current) {
-        const s = 1.0 + easeP * 0.22;
-        layer3Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 10}px), 0) scale(${s})`;
+        const s = 1.0 + easeP * 0.34;
+        layer3Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 12}px), 0) scale(${s})`;
       }
 
-      // Drifting Mist: scales slightly faster than waterfall, then fades out before dark curtain
+      // Drifting Mist: fades out gently as leaves close in
       if (mistRef.current) {
-        const s = 1.0 + easeP * 0.28;
-        const mistFade = p < 0.42 ? 1 : Math.max(0, 1 - (p - 0.42) / 0.2);
+        const s = 1.0 + easeP * 0.38;
+        const mistFade = p < 0.48 ? 1 : Math.max(0, 1 - (p - 0.48) / 0.25);
         mistRef.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 10}px), 0) scale(${s})`;
         mistRef.current.style.opacity = String(mistFade);
       }
 
       if (layer5Ref.current) {
-        const s = 1.0 + easeP * 0.34;
+        const s = 1.0 + easeP * 0.45;
         layer5Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
       }
 
+      // Layer 4 foreground leaves: zoom in strongly right as "MULAI PERJALANANMU" clears
       if (layer4Ref.current) {
-        const s = 1.0 + easeP * 0.4;
-        layer4Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 14}px), 0) scale(${s})`;
+        const wipeP = Math.max(0, Math.min(1, (p - 0.46) / 0.42));
+        const wipeEase = wipeP * wipeP * (3 - 2 * wipeP);
+        const s = 1.0 + easeP * 0.42 + wipeEase * 1.15;
+        layer4Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 14 - wipeEase * 18}px), 0) scale(${s})`;
       }
 
       // 1. Faster Hero Title & CTA fade-out + upward drift so it clears the bright waterfall early
       if (contentRef.current) {
-        const textP = Math.min(1, p / 0.28);
+        const textP = Math.min(1, p / 0.26);
         const textEase = textP * textP * (3 - 2 * textP);
         contentRef.current.style.transform = `translate3d(0, ${textEase * -75}px, 0) scale(${1 - textEase * 0.06})`;
         contentRef.current.style.opacity = String(Math.max(0, 1 - textEase * 1.15));
       }
 
-      // 2. Mid-scroll micro-copy: fades in gently after hero text clears, fades out before curtain
+      // 2. Mid-scroll micro-copy ("MULAI PERJALANANMU"): clears right before Layer 4 leaves cover screen
       if (midCopyRef.current) {
-        const fadeIn = Math.max(0, Math.min(1, (p - 0.24) / 0.16));
-        const fadeOut = Math.max(0, Math.min(1, (0.66 - p) / 0.16));
+        const fadeIn = Math.max(0, Math.min(1, (p - 0.22) / 0.14));
+        const fadeOut = Math.max(0, Math.min(1, (0.56 - p) / 0.14));
         const alpha = Math.min(fadeIn, fadeOut);
         midCopyRef.current.style.opacity = String(alpha);
         midCopyRef.current.style.transform = `translate3d(0, ${(1 - fadeIn) * 20}px, 0)`;
@@ -115,11 +127,85 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         scrollHintRef.current.style.opacity = String(Math.max(0, 1 - p * 8));
       }
 
-      // 4. Faster dark jungle curtain transition into #081c12 section below
+      // 4. Smooth 4-Leaf Tropical Wipe:
+      //    Phase 1 (p: 0.40 -> 0.66): 4 leaves glide IN smoothly to cover the screen
+      //    Phase 2 (p: 0.56 -> 0.74): Smooth crossfade from Hero Waterfall -> New Campsite Background + Lomba Cards
+      //    Phase 3 (p: 0.70 -> 0.96): 4 leaves glide BACK OUT smoothly, revealing Campsite + Lomba Cards
+      let leafAmount = 0;
+      if (p < 0.66) {
+        const t = Math.max(0, Math.min(1, (p - 0.40) / 0.26));
+        leafAmount = t * t * (3 - 2 * t);
+      } else if (p <= 0.72) {
+        leafAmount = 1;
+      } else {
+        const t = Math.max(0, Math.min(1, (p - 0.72) / 0.24));
+        leafAmount = 1 - t * t * (3 - 2 * t);
+      }
+
+      // Continuous smoothstep crossfade (no harsh snap)
+      const swapT = Math.max(0, Math.min(1, (p - 0.56) / 0.18));
+      const swapEase = swapT * swapT * (3 - 2 * swapT);
+
+      if (heroSceneRef.current) {
+        heroSceneRef.current.style.opacity = String(1 - swapEase);
+        heroSceneRef.current.style.pointerEvents = p < 0.45 ? 'auto' : 'none';
+      }
+      if (heroBgRef.current) {
+        heroBgRef.current.style.opacity = String(1 - swapEase);
+      }
+      if (campSceneRef.current) {
+        campSceneRef.current.style.opacity = String(swapEase);
+        campSceneRef.current.style.pointerEvents = p >= 0.72 ? 'auto' : 'none';
+      }
+
+      const leafAlpha = String(Math.min(1, leafAmount * 2.4));
+
+      // Leaf 1: Sweeps in from bottom-left PAST center
+      if (leaf1Ref.current) {
+        const x = -60 + leafAmount * 70;
+        const y = 48 - leafAmount * 52;
+        const r = -22 + leafAmount * 18;
+        const s = 0.95 + leafAmount * 0.6;
+        leaf1Ref.current.style.opacity = leafAlpha;
+        leaf1Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
+      }
+
+      // Leaf 2: Sweeps in from bottom-right PAST center (mirrored)
+      if (leaf2Ref.current) {
+        const x = 60 - leafAmount * 70;
+        const y = 48 - leafAmount * 52;
+        const r = 24 - leafAmount * 18;
+        const s = 0.95 + leafAmount * 0.62;
+        leaf2Ref.current.style.opacity = leafAlpha;
+        leaf2Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s}) scaleX(-1)`;
+      }
+
+      // Leaf 3: Sweeps in from top-left
+      if (leaf3Ref.current) {
+        const x = -64 + leafAmount * 70;
+        const y = -44 + leafAmount * 50;
+        const r = 115 + leafAmount * 18;
+        const s = 0.9 + leafAmount * 0.64;
+        leaf3Ref.current.style.opacity = leafAlpha;
+        leaf3Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
+      }
+
+      // Leaf 4: Sweeps in from top-right (mirrored)
+      if (leaf4Ref.current) {
+        const x = 64 - leafAmount * 70;
+        const y = -44 + leafAmount * 50;
+        const r = -118 - leafAmount * 16;
+        const s = 0.9 + leafAmount * 0.66;
+        leaf4Ref.current.style.opacity = leafAlpha;
+        leaf4Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s}) scaleX(-1)`;
+      }
+
+      // Soft emerald mist cushion behind leaves at peak closure (smooth curve, never abrupt)
       if (curtainRef.current) {
-        const curtainP = Math.max(0, Math.min(1, (p - 0.52) / 0.36));
-        const curtainEase = curtainP * curtainP * (3 - 2 * curtainP);
-        curtainRef.current.style.opacity = String(curtainEase);
+        const inPeak = Math.max(0, Math.min(1, (p - 0.58) / 0.10));
+        const outPeak = Math.max(0, Math.min(1, (0.80 - p) / 0.10));
+        const peak = Math.min(inPeak, outPeak);
+        curtainRef.current.style.opacity = String(peak * peak * (3 - 2 * peak) * 0.85);
       }
     };
 
@@ -159,15 +245,20 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
   return (
     <section
       ref={containerRef}
-      className="relative w-full"
-      style={{ height: '220vh' }}
+      className="relative w-full z-20"
+      style={{ height: '210vh' }}
     >
       {/* Sticky Scrollytelling Viewport */}
       <div
         className="sticky top-0 w-full overflow-hidden bg-[#081c12]"
         style={{ height: '100svh', minHeight: 600 }}
       >
-        {/* ── LAYER 1: Sky & Jungle Canopy Background ── */}
+        {/* Solid hero backdrop */}
+        <div ref={heroBgRef} className="absolute inset-0 bg-[#081c12]" />
+
+        {/* Old hero layers wrapper */}
+        <div ref={heroSceneRef} className="absolute inset-0">
+          {/* ── LAYER 1: Sky & Jungle Canopy Background ── */}
         <div
           ref={layer1Ref}
           className="absolute left-1/2 top-1/2 min-w-full min-h-full aspect-[16/10] will-change-transform origin-center pointer-events-none z-0"
@@ -378,7 +469,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
               THE NINE TRAILS ADVENTURE
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pointer-events-auto">
               <button
                 onClick={onRegisterClick}
                 className="inline-flex items-center gap-2 px-7 py-2.5 rounded-full font-adventure font-black text-xs sm:text-sm text-[#081c12] bg-[#f5b324] hover:bg-[#fcd34d] transition-all shadow-[0_6px_24px_rgba(8,28,18,0.55)] hover:scale-105 cursor-pointer border border-[#fef08a]"
@@ -412,21 +503,78 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           </div>
         </div>
 
-        {/* ── SEAMLESS TRANSITION CURTAIN TO #081c12 ── */}
+        {/* Close heroSceneRef before Stage 2 + leaf wipe */}
+        </div>
+
+        {/* ── STAGE 2: NEW CAMPSITE VALLEY BACKGROUND + CABANG LOMBA CARDS ── */}
+        <div
+          ref={campSceneRef}
+          className="absolute inset-0 z-[38] flex items-center justify-center overflow-y-auto sm:overflow-hidden"
+          style={{ opacity: 0, pointerEvents: 'none' }}
+        >
+          {/* Painted Campsite Valley Background */}
+          <Image
+            src="/assets/adventure/valley-camp-bg.jpg"
+            alt="Campsite Valley Background"
+            fill
+            priority
+            unoptimized
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+          {/* Balanced twilight gradient for card readability + smooth bottom blend to SponsorSection */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(8,28,18,0.62) 0%, rgba(8,28,18,0.28) 38%, rgba(8,28,18,0.45) 75%, #081c12 100%)',
+            }}
+          />
+          {/* Cabang Lomba Cards */}
+          <div className="relative z-10 w-full my-auto">
+            <HomeLombaCards />
+          </div>
+        </div>
+
+        {/* ── LEAF-GAP SAFETY BACKING (only visible during full leaf closure) ── */}
         <div
           ref={curtainRef}
-          className="absolute inset-0 pointer-events-none z-50"
+          className="absolute inset-0 pointer-events-none z-[41]"
           style={{
             opacity: 0,
-            background: 'linear-gradient(180deg, rgba(8,28,18,0.9) 0%, #081c12 82%)',
+            background: '#081c12',
           }}
         />
+
+        {/* ── 4-LEAF TROPICAL WIPE (4 daun pisang menutup layar lalu membuka ke background baru) ── */}
         <div
-          className="absolute inset-x-0 bottom-0 h-16 pointer-events-none z-40"
-          style={{
-            background: 'linear-gradient(180deg, rgba(8,28,18,0) 0%, rgba(8,28,18,0.75) 100%)',
-          }}
-        />
+          ref={leaf1Ref}
+          className="absolute -bottom-[12%] -left-[8%] w-[85vw] sm:w-[68vw] max-w-[920px] pointer-events-none will-change-transform z-[42]"
+          style={{ opacity: 0 }}
+        >
+          <TropicalLeafSvg variant="sunlit" className="w-full h-auto" />
+        </div>
+        <div
+          ref={leaf2Ref}
+          className="absolute -bottom-[10%] -right-[8%] w-[85vw] sm:w-[68vw] max-w-[920px] pointer-events-none will-change-transform z-[43]"
+          style={{ opacity: 0 }}
+        >
+          <TropicalLeafSvg variant="mid" className="w-full h-auto" />
+        </div>
+        <div
+          ref={leaf3Ref}
+          className="absolute -top-[16%] -left-[6%] w-[82vw] sm:w-[64vw] max-w-[880px] pointer-events-none will-change-transform z-[44]"
+          style={{ opacity: 0 }}
+        >
+          <TropicalLeafSvg variant="deep" className="w-full h-auto" />
+        </div>
+        <div
+          ref={leaf4Ref}
+          className="absolute -top-[14%] -right-[6%] w-[84vw] sm:w-[66vw] max-w-[900px] pointer-events-none will-change-transform z-[45]"
+          style={{ opacity: 0 }}
+        >
+          <TropicalLeafSvg variant="sunlit" className="w-full h-auto" />
+        </div>
 
         {/* Scroll Indicator */}
         <div
@@ -438,7 +586,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         </div>
       </div>
 
-      <WaterfallAudio />
+      <div className="pointer-events-auto">
+        <WaterfallAudio />
+      </div>
     </section>
   );
 }

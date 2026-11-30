@@ -3,8 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from '@/components/Navbar';
 import ParallaxHero from '@/components/ParallaxHero';
-import HomeLombaCards from '@/components/HomeLombaCards';
-import JungleTransition from '@/components/JungleTransition';
 import SponsorSection from '@/components/SponsorSection';
 import Footer from '@/components/Footer';
 import RegistrationModal from '@/components/RegistrationModal';
@@ -40,18 +38,10 @@ export default function HomePage() {
 
       {/* Main Content */}
       <main className="flex-1">
-        {/* 1. 5-Layer 3D Scrollytelling Hero */}
+        {/* 1. 5-Layer Hero -> 4-Leaf Wipe -> Campsite Valley + Cabang Lomba */}
         <ParallaxHero onRegisterClick={() => handleOpenRegister()} />
 
-        {/* 2. Jungle floor divider -- organic SVG roots + mist bridge hero to cards */}
-        <JungleTransition />
-
-        {/* 3. Lomba Summary Cards */}
-        <div className="relative bg-[#081c12]">
-          <HomeLombaCards />
-        </div>
-
-        {/* 4. Sponsor & Media Partner */}
+        {/* 2. Sponsor & Media Partner */}
         <SponsorSection />
       </main>
 
