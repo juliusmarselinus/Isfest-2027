@@ -514,7 +514,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         >
           {/* Painted Campsite Valley Background */}
           <Image
-            src="/assets/adventure/valley-camp-bg.jpg"
+            src="/assets/adventure/valley-camp-top.jpg"
             alt="Campsite Valley Background"
             fill
             priority

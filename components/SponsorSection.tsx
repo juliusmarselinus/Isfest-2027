@@ -56,7 +56,7 @@ export default function SponsorSection() {
       <div
         className="absolute inset-0"
         style={{
-          backgroundImage: 'url(/assets/adventure/valley-camp-bg.jpg)',
+          backgroundImage: 'url(/assets/adventure/valley-river-bottom.jpg)',
           backgroundSize: 'cover',
           backgroundPosition: 'top center',
           backgroundAttachment: 'fixed',
