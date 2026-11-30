@@ -52,28 +52,24 @@ function LogoPlaceholder({ name, size = 'md' }: { name: string; size?: 'sm' | 'm
 export default function SponsorSection() {
   return (
     <section className="relative py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
-      {/* Campsite Valley Background — fixed attachment so it visually continues from the Lomba cards above */}
+      {/* River & Bridge Background — static, anchored to top so it continues from valley-camp-top */}
       <div
         className="absolute inset-0"
         style={{
           backgroundImage: 'url(/assets/adventure/valley-river-bottom.jpg)',
           backgroundSize: 'cover',
           backgroundPosition: 'top center',
-          backgroundAttachment: 'fixed',
         }}
       />
 
-      {/* Dark gradient overlay — top starts from hero fade-in, bottom stays dark */}
+      {/* Dark gradient overlay — seamless top blend from campScene, darker toward footer */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'linear-gradient(180deg, rgba(8,28,18,0.35) 0%, rgba(8,28,18,0.60) 22%, rgba(8,28,18,0.68) 70%, rgba(8,28,18,0.92) 100%)',
+            'linear-gradient(180deg, rgba(8,28,18,0.45) 0%, rgba(8,28,18,0.55) 22%, rgba(8,28,18,0.68) 70%, rgba(8,28,18,0.92) 100%)',
         }}
       />
-
-      {/* Top separator border replaced by gradient blend */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#164e2d]/60 to-transparent" />
 
       {/* Content */}
       <div className="relative z-10 max-w-6xl mx-auto">

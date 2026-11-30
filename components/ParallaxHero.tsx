@@ -489,14 +489,13 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           className="absolute inset-0 z-[38] flex items-center justify-center overflow-y-auto sm:overflow-hidden"
           style={{ opacity: 0, pointerEvents: 'none' }}
         >
-          {/* Painted Campsite Valley Background — fixed, doesn't scroll */}
+          {/* Painted Campsite Valley Background — static, anchored to bottom so it meets SponsorSection cleanly */}
           <div
             className="absolute inset-0"
             style={{
               backgroundImage: 'url(/assets/adventure/valley-camp-top.jpg)',
               backgroundSize: 'cover',
-              backgroundPosition: 'top center',
-              backgroundAttachment: 'fixed',
+              backgroundPosition: 'bottom center',
             }}
           />
           {/* Balanced twilight gradient for card readability + smooth bottom blend to SponsorSection */}
@@ -504,7 +503,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                'linear-gradient(180deg, rgba(8,28,18,0.62) 0%, rgba(8,28,18,0.18) 38%, rgba(8,28,18,0.32) 72%, rgba(8,28,18,0.55) 100%)',
+                'linear-gradient(180deg, rgba(8,28,18,0.62) 0%, rgba(8,28,18,0.18) 38%, rgba(8,28,18,0.28) 72%, rgba(8,28,18,0.45) 100%)',
             }}
           />
           {/* Cabang Lomba Cards */}
