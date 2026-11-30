@@ -68,7 +68,7 @@ export default function SponsorSection() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'linear-gradient(180deg, #081c12 0%, rgba(8,28,18,0.72) 18%, rgba(8,28,18,0.68) 70%, rgba(8,28,18,0.90) 100%)',
+            'linear-gradient(180deg, rgba(8,28,18,0.35) 0%, rgba(8,28,18,0.60) 22%, rgba(8,28,18,0.68) 70%, rgba(8,28,18,0.92) 100%)',
         }}
       />
 

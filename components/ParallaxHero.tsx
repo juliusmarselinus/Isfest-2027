@@ -138,7 +138,8 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
       } else if (p <= 0.72) {
         leafAmount = 1;
       } else {
-        const t = Math.max(0, Math.min(1, (p - 0.72) / 0.24));
+        // Phase 3: wider range (0.28 vs 0.24) so leaves exit more slowly when scrolling up
+        const t = Math.max(0, Math.min(1, (p - 0.72) / 0.28));
         leafAmount = 1 - t * t * (3 - 2 * t);
       }
 
@@ -212,7 +213,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
     const tick = () => {
       const diff = targetP - currentP;
       if (Math.abs(diff) > 0.0004) {
-        currentP += diff * 0.095;
+        // Scroll-up is slower/smoother so leaf reverse feels less abrupt
+        const lerpFactor = diff < 0 ? 0.065 : 0.095;
+        currentP += diff * lerpFactor;
         applyTransforms(currentP);
         rafId = requestAnimationFrame(tick);
       } else if (currentP !== targetP) {
@@ -527,7 +530,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                'linear-gradient(180deg, rgba(8,28,18,0.62) 0%, rgba(8,28,18,0.28) 38%, rgba(8,28,18,0.45) 75%, #081c12 100%)',
+                'linear-gradient(180deg, rgba(8,28,18,0.62) 0%, rgba(8,28,18,0.18) 38%, rgba(8,28,18,0.32) 72%, rgba(8,28,18,0.55) 100%)',
             }}
           />
           {/* Cabang Lomba Cards */}
