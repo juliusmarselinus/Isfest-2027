@@ -9,6 +9,7 @@ import WaterfallEffect from './WaterfallEffect';
 import WaterfallAudio from './WaterfallAudio';
 import TropicalLeafSvg from './TropicalLeafSvg';
 import HomeLombaCards from './HomeLombaCards';
+import RiverFlowEffect from './RiverFlowEffect';
 
 interface ParallaxHeroProps {
   onRegisterClick: () => void;
@@ -501,6 +502,8 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
               backgroundPosition: 'bottom center',
             }}
           />
+          {/* Animated river flow */}
+          <RiverFlowEffect variant="top" />
           {/* Balanced twilight gradient for card readability + smooth bottom blend to SponsorSection */}
           <div
             className="absolute inset-0 pointer-events-none"
