@@ -104,9 +104,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         layer4Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 14 - wipeEase * 18}px), 0) scale(${s})`;
       }
 
-      // 1. Faster Hero Title & CTA fade-out + upward drift so it clears the bright waterfall early
+      // 1. Hero Title & CTA fade-out + upward drift (stays reachable up to p=0.36 so scroll-up brings Welcome back fast)
       if (contentRef.current) {
-        const textP = Math.min(1, p / 0.26);
+        const textP = Math.min(1, p / 0.36);
         const textEase = textP * textP * (3 - 2 * textP);
         contentRef.current.style.transform = `translate3d(0, ${textEase * -75}px, 0) scale(${1 - textEase * 0.06})`;
         contentRef.current.style.opacity = String(Math.max(0, 1 - textEase * 1.15));
@@ -117,36 +117,39 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         scrollHintRef.current.style.opacity = String(Math.max(0, 1 - p * 8));
       }
 
-      // 4. Smooth 4-Leaf Tropical Wipe:
-      //    Phase 1 (p: 0.40 -> 0.66): 4 leaves glide IN smoothly to cover the screen
-      //    Phase 2 (p: 0.56 -> 0.74): Smooth crossfade from Hero Waterfall -> New Campsite Background + Lomba Cards
-      //    Phase 3 (p: 0.70 -> 0.96): 4 leaves glide BACK OUT smoothly, revealing Campsite + Lomba Cards
+      // 4. Smooth 4-Leaf Tropical Wipe with resting buffer at Lomba (p: 0.78 -> 1.00):
+      //    Phase 1 (p: 0.34 -> 0.54): 4 leaves glide IN smoothly to cover the screen
+      //    Peak    (p: 0.54 -> 0.58): Full closure
+      //    Phase 2 (p: 0.48 -> 0.64): Smooth crossfade Hero Waterfall <-> Campsite + Lomba Cards
+      //    Phase 3 (p: 0.58 -> 0.78): 4 leaves glide BACK OUT smoothly
+      //    Buffer  (p: 0.78 -> 1.00): Clean Lomba view (~2x scroll buffer before leaves appear on scroll-up)
       let leafAmount = 0;
-      if (p < 0.66) {
-        const t = Math.max(0, Math.min(1, (p - 0.40) / 0.26));
+      if (p < 0.54) {
+        const t = Math.max(0, Math.min(1, (p - 0.34) / 0.20));
         leafAmount = t * t * (3 - 2 * t);
-      } else if (p <= 0.72) {
+      } else if (p <= 0.58) {
         leafAmount = 1;
-      } else {
-        // Phase 3: wider range (0.28 vs 0.24) so leaves exit more slowly when scrolling up
-        const t = Math.max(0, Math.min(1, (p - 0.72) / 0.28));
+      } else if (p < 0.78) {
+        const t = Math.max(0, Math.min(1, (p - 0.58) / 0.20));
         leafAmount = 1 - t * t * (3 - 2 * t);
+      } else {
+        leafAmount = 0;
       }
 
       // Continuous smoothstep crossfade (no harsh snap)
-      const swapT = Math.max(0, Math.min(1, (p - 0.56) / 0.18));
+      const swapT = Math.max(0, Math.min(1, (p - 0.48) / 0.16));
       const swapEase = swapT * swapT * (3 - 2 * swapT);
 
       if (heroSceneRef.current) {
         heroSceneRef.current.style.opacity = String(1 - swapEase);
-        heroSceneRef.current.style.pointerEvents = p < 0.45 ? 'auto' : 'none';
+        heroSceneRef.current.style.pointerEvents = p < 0.40 ? 'auto' : 'none';
       }
       if (heroBgRef.current) {
         heroBgRef.current.style.opacity = String(1 - swapEase);
       }
       if (campSceneRef.current) {
         campSceneRef.current.style.opacity = String(swapEase);
-        campSceneRef.current.style.pointerEvents = p >= 0.72 ? 'auto' : 'none';
+        campSceneRef.current.style.pointerEvents = p >= 0.64 ? 'auto' : 'none';
       }
 
       const leafAlpha = String(Math.min(1, leafAmount * 2.4));
@@ -193,8 +196,8 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
 
       // Soft emerald mist cushion behind leaves at peak closure (smooth curve, never abrupt)
       if (curtainRef.current) {
-        const inPeak = Math.max(0, Math.min(1, (p - 0.58) / 0.10));
-        const outPeak = Math.max(0, Math.min(1, (0.80 - p) / 0.10));
+        const inPeak = Math.max(0, Math.min(1, (p - 0.50) / 0.08));
+        const outPeak = Math.max(0, Math.min(1, (0.66 - p) / 0.08));
         const peak = Math.min(inPeak, outPeak);
         curtainRef.current.style.opacity = String(peak * peak * (3 - 2 * peak) * 0.85);
       }
@@ -203,8 +206,8 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
     const tick = () => {
       const diff = targetP - currentP;
       if (Math.abs(diff) > 0.0004) {
-        // Scroll-up is slower/smoother so leaf reverse feels less abrupt
-        const lerpFactor = diff < 0 ? 0.065 : 0.095;
+        // Responsive scroll-up so Welcome returns promptly once past the Lomba buffer
+        const lerpFactor = diff < 0 ? 0.13 : 0.10;
         currentP += diff * lerpFactor;
         applyTransforms(currentP);
         rafId = requestAnimationFrame(tick);
@@ -239,7 +242,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
     <section
       ref={containerRef}
       className="relative w-full z-20"
-      style={{ height: '210vh' }}
+      style={{ height: '240vh' }}
     >
       {/* Sticky Scrollytelling Viewport */}
       <div
