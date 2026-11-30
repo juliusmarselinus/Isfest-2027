@@ -40,7 +40,7 @@ function LogoPlaceholder({ name, size = 'md' }: { name: string; size?: 'sm' | 'm
 
   return (
     <div
-      className={`${sizeClass} rounded-xl bg-[#0d2b1d] border border-[#d49b28]/20 flex items-center justify-center px-3 hover:border-[#d49b28]/50 transition-colors`}
+      className={`${sizeClass} rounded-xl bg-[#0d2b1d]/80 border border-[#d49b28]/20 flex items-center justify-center px-3 hover:border-[#d49b28]/50 transition-colors backdrop-blur-sm`}
     >
       <span className="font-adventure text-[9px] text-[#4a7a60] text-center leading-tight tracking-wide">
         {name}
@@ -51,19 +51,44 @@ function LogoPlaceholder({ name, size = 'md' }: { name: string; size?: 'sm' | 'm
 
 export default function SponsorSection() {
   return (
-    <section className="relative py-20 px-4 sm:px-6 lg:px-8 border-t border-[#164e2d]/60">
-      <div className="max-w-6xl mx-auto">
+    <section className="relative py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+      {/* Campsite Valley Background — fixed attachment so it visually continues from the Lomba cards above */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: 'url(/assets/adventure/valley-camp-bg.jpg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'top center',
+          backgroundAttachment: 'fixed',
+        }}
+      />
+
+      {/* Dark gradient overlay — top starts from hero fade-in, bottom stays dark */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(180deg, #081c12 0%, rgba(8,28,18,0.72) 18%, rgba(8,28,18,0.68) 70%, rgba(8,28,18,0.90) 100%)',
+        }}
+      />
+
+      {/* Top separator border replaced by gradient blend */}
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#164e2d]/60 to-transparent" />
+
+      {/* Content */}
+      <div className="relative z-10 max-w-6xl mx-auto">
 
         {/* ─── SPONSOR ─── */}
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#164e2d]/60 border border-[#d49b28]/40 mb-4">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#081c12]/70 backdrop-blur-md border border-[#d49b28]/40 mb-4">
             <Star className="w-3.5 h-3.5 text-[#f5b324]" />
             <span className="font-adventure text-xs text-[#f5b324] tracking-widest">PENDUKUNG EKSPEDISI</span>
           </div>
-          <h2 className="font-adventure font-black text-2xl sm:text-3xl text-[#fef3c7] mb-2">
+          <h2 className="font-adventure font-black text-2xl sm:text-3xl text-[#fef3c7] mb-2"
+            style={{ textShadow: '0 2px 20px rgba(0,0,0,0.9)' }}>
             SPONSOR
           </h2>
-          <p className="text-[#6b9e7e] text-xs">Terima kasih kepada seluruh sponsor yang telah mendukung ISFEST 2027</p>
+          <p className="text-[#b4d4c0] text-xs drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">Terima kasih kepada seluruh sponsor yang telah mendukung ISFEST 2027</p>
         </div>
 
         {/* Platinum */}
@@ -110,14 +135,15 @@ export default function SponsorSection() {
 
         {/* ─── MEDIA PARTNER ─── */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#164e2d]/60 border border-[#d49b28]/40 mb-4">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#081c12]/70 backdrop-blur-md border border-[#d49b28]/40 mb-4">
             <Star className="w-3.5 h-3.5 text-[#f5b324]" />
             <span className="font-adventure text-xs text-[#f5b324] tracking-widest">JARINGAN INFORMASI</span>
           </div>
-          <h2 className="font-adventure font-black text-2xl sm:text-3xl text-[#fef3c7] mb-2">
+          <h2 className="font-adventure font-black text-2xl sm:text-3xl text-[#fef3c7] mb-2"
+            style={{ textShadow: '0 2px 20px rgba(0,0,0,0.9)' }}>
             MEDIA PARTNER
           </h2>
-          <p className="text-[#6b9e7e] text-xs">Terima kasih kepada seluruh media partner yang telah membantu menyebarkan informasi ISFEST 2027</p>
+          <p className="text-[#b4d4c0] text-xs drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">Terima kasih kepada seluruh media partner yang telah membantu menyebarkan informasi ISFEST 2027</p>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-4">
@@ -128,7 +154,7 @@ export default function SponsorSection() {
 
         {/* Join CTA */}
         <div className="mt-12 text-center">
-          <div className="inline-block px-6 py-3 rounded-xl border border-dashed border-[#d49b28]/30 text-xs text-[#4a7a60]">
+          <div className="inline-block px-6 py-3 rounded-xl border border-dashed border-[#d49b28]/30 bg-[#081c12]/50 backdrop-blur-sm text-xs text-[#6b9e7e]">
             Tertarik menjadi sponsor atau media partner?{' '}
             <a
               href="mailto:isfest@umn.ac.id"
