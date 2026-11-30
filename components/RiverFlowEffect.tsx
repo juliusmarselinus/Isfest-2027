@@ -55,24 +55,26 @@ export default function RiverFlowEffect({ variant }: RiverFlowEffectProps) {
     const ro = new ResizeObserver(syncSize);
     ro.observe(canvas);
 
-    // Exact normalized centerline + half-width of the river inside the 764x512 image
+    // Exact normalized centerline + tight half-width strictly inside visible water (avoiding foreground leaves & banks)
     const waypoints: Point[] =
       variant === 'top'
         ? [
-            { x: 0.47, y: 0.52, halfW: 0.012 },
-            { x: 0.36, y: 0.64, halfW: 0.020 },
-            { x: 0.24, y: 0.76, halfW: 0.028 },
-            { x: 0.31, y: 0.88, halfW: 0.044 },
-            { x: 0.43, y: 1.00, halfW: 0.062 },
+            { x: 0.48, y: 0.52, halfW: 0.008 },
+            { x: 0.39, y: 0.63, halfW: 0.013 },
+            { x: 0.32, y: 0.73, halfW: 0.014 },
+            { x: 0.36, y: 0.84, halfW: 0.019 },
+            { x: 0.44, y: 0.96, halfW: 0.028 },
+            { x: 0.46, y: 1.00, halfW: 0.032 },
           ]
         : [
-            { x: 0.43, y: 0.00, halfW: 0.062 },
-            { x: 0.41, y: 0.16, halfW: 0.062 },
-            { x: 0.28, y: 0.35, halfW: 0.066 },
-            { x: 0.15, y: 0.56, halfW: 0.078 },
-            { x: 0.33, y: 0.71, halfW: 0.074 },
-            { x: 0.66, y: 0.71, halfW: 0.060 },
-            { x: 0.96, y: 0.64, halfW: 0.042 },
+            { x: 0.46, y: 0.00, halfW: 0.032 },
+            { x: 0.44, y: 0.14, halfW: 0.034 },
+            { x: 0.34, y: 0.32, halfW: 0.036 },
+            { x: 0.22, y: 0.50, halfW: 0.040 },
+            { x: 0.26, y: 0.65, halfW: 0.042 },
+            { x: 0.44, y: 0.72, halfW: 0.038 },
+            { x: 0.68, y: 0.71, halfW: 0.030 },
+            { x: 0.92, y: 0.64, halfW: 0.020 },
           ];
 
     const getCoverRect = () => {
@@ -123,13 +125,13 @@ export default function RiverFlowEffect({ variant }: RiverFlowEffectProps) {
       return { nx: -dy / len, ny: dx / len };
     };
 
-    const streaks: FlowStreak[] = Array.from({ length: variant === 'top' ? 28 : 42 }, () => ({
+    const streaks: FlowStreak[] = Array.from({ length: variant === 'top' ? 22 : 34 }, () => ({
       t: Math.random(),
-      lane: (Math.random() - 0.5) * 1.05,
-      len: 0.04 + Math.random() * 0.065,
-      speed: (variant === 'top' ? 0.085 : 0.07) + Math.random() * 0.06,
-      width: 1.3 + Math.random() * 2.0,
-      alpha: 0.22 + Math.random() * 0.34,
+      lane: (Math.random() - 0.5) * 0.65,
+      len: 0.03 + Math.random() * 0.045,
+      speed: (variant === 'top' ? 0.08 : 0.068) + Math.random() * 0.05,
+      width: 1.1 + Math.random() * 1.6,
+      alpha: 0.16 + Math.random() * 0.24,
       bright: Math.random() > 0.45,
     }));
 
@@ -147,7 +149,7 @@ export default function RiverFlowEffect({ variant }: RiverFlowEffectProps) {
         s.t += s.speed * dt;
         if (s.t > 1.05) {
           s.t = -s.len;
-          s.lane = (Math.random() - 0.5) * 1.05;
+          s.lane = (Math.random() - 0.5) * 0.65;
         }
 
         const steps = 6;

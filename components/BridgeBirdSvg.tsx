@@ -54,17 +54,17 @@ export default function BridgeBirdSvg() {
     >
       <svg
         viewBox="0 0 120 120"
-        className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]"
+        className="w-8 h-8 sm:w-10 sm:h-10 opacity-85"
       >
         <defs>
           <linearGradient id="birdBody" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#fde047" />
-            <stop offset="65%" stopColor="#facc15" />
-            <stop offset="100%" stopColor="#ea580c" />
+            <stop offset="0%" stopColor="#eab308" />
+            <stop offset="65%" stopColor="#ca8a04" />
+            <stop offset="100%" stopColor="#b45309" />
           </linearGradient>
           <linearGradient id="birdBelly" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#fb923c" />
-            <stop offset="100%" stopColor="#ea580c" />
+            <stop offset="0%" stopColor="#d97706" />
+            <stop offset="100%" stopColor="#b45309" />
           </linearGradient>
         </defs>
 

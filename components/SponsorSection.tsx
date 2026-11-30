@@ -24,8 +24,8 @@ export default function SponsorSection() {
       {/* Animated river flow */}
       <RiverFlowEffect variant="bottom" />
 
-      {/* Animated bird perched near the wooden bridge */}
-      <div className="absolute right-[18%] sm:right-[22%] top-[36%] sm:top-[38%] z-10">
+      {/* Animated bird perched inside the background scene (under dark overlay so lighting matches) */}
+      <div className="absolute right-[16%] sm:right-[19%] top-[43%] sm:top-[45%]">
         <BridgeBirdSvg />
       </div>
 

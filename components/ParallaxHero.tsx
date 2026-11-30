@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CompassIcon } from './AdventureSvg';
@@ -50,6 +50,8 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
   const leaf4Ref = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
+  const [inWaterfall, setInWaterfall] = useState(true);
+  const inWaterfallRef = useRef(true);
 
   useEffect(() => {
     let rafId = 0;
@@ -140,6 +142,12 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
       // Continuous smoothstep crossfade (no harsh snap)
       const swapT = Math.max(0, Math.min(1, (p - 0.48) / 0.16));
       const swapEase = swapT * swapT * (3 - 2 * swapT);
+
+      const isWf = p < 0.48;
+      if (isWf !== inWaterfallRef.current) {
+        inWaterfallRef.current = isWf;
+        setInWaterfall(isWf);
+      }
 
       if (heroSceneRef.current) {
         heroSceneRef.current.style.opacity = String(1 - swapEase);
@@ -569,7 +577,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
       </div>
 
       <div className="pointer-events-auto">
-        <WaterfallAudio />
+        <WaterfallAudio visible={inWaterfall} />
       </div>
     </section>
   );

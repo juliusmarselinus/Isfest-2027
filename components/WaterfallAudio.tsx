@@ -3,12 +3,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 
+interface WaterfallAudioProps {
+  visible?: boolean;
+}
+
 /**
  * Procedural Web Audio API waterfall ambience:
  * Combines a deep low-pass rumble with a soft band-pass rushing water layer
  * and gentle LFO modulation—no external audio files required.
+ * Only audible & visible while the user is in the waterfall hero zone.
  */
-export default function WaterfallAudio() {
+export default function WaterfallAudio({ visible = true }: WaterfallAudioProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
   const masterGainRef = useRef<GainNode | null>(null);
@@ -123,6 +128,17 @@ export default function WaterfallAudio() {
     setIsPlaying(true);
   };
 
+  // Automatically mute/unmute when scrolling out of or back into the waterfall zone
+  useEffect(() => {
+    const ctx = ctxRef.current;
+    const master = masterGainRef.current;
+    if (!ctx || !master || !isPlaying) return;
+    const now = ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(visible ? 0.85 : 0, now + 0.45);
+  }, [visible, isPlaying]);
+
   useEffect(() => {
     return () => {
       if (ctxRef.current) {
@@ -136,7 +152,9 @@ export default function WaterfallAudio() {
       type="button"
       onClick={() => (isPlaying ? stopAudio() : startAudio())}
       aria-label={isPlaying ? 'Matikan suara air terjun' : 'Putar suara air terjun'}
-      className={`fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full backdrop-blur-md border text-xs font-bold tracking-wider transition-all duration-300 shadow-xl cursor-pointer ${
+      className={`fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full backdrop-blur-md border text-xs font-bold tracking-wider transition-all duration-300 shadow-xl ${
+        visible ? 'opacity-100 translate-y-0 cursor-pointer pointer-events-auto' : 'opacity-0 translate-y-3 pointer-events-none'
+      } ${
         isPlaying
           ? 'bg-[#164e2d]/90 border-[#f5b324] text-[#fde047] shadow-[0_0_20px_rgba(245,179,36,0.3)]'
           : 'bg-[#081c12]/80 border-[#d49b28]/50 text-[#fef3c7] hover:border-[#f5b324] hover:bg-[#0e3320]/90'
