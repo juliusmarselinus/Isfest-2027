@@ -2,6 +2,7 @@
 
 import React from 'react';
 import RiverFlowEffect from './RiverFlowEffect';
+import BridgeBirdSvg from './BridgeBirdSvg';
 
 /**
  * Scenic lower river valley section (Sponsor & Media Partner slots currently hidden
@@ -22,6 +23,11 @@ export default function SponsorSection() {
 
       {/* Animated river flow */}
       <RiverFlowEffect variant="bottom" />
+
+      {/* Animated bird perched near the wooden bridge */}
+      <div className="absolute right-[18%] sm:right-[22%] top-[36%] sm:top-[38%] z-10">
+        <BridgeBirdSvg />
+      </div>
 
       {/* Dark gradient overlay — seamless top blend from campScene, fading smoothly into Footer */}
       <div

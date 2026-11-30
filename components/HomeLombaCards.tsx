@@ -8,24 +8,24 @@ import { ArrowRight, Trophy, Users } from 'lucide-react';
 
 export default function HomeLombaCards() {
   return (
-    <section className="relative pt-16 sm:pt-20 pb-6 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
+    <section className="relative pt-16 sm:pt-20 pb-4 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
       {/* Section Header */}
-      <div className="text-center mb-4 sm:mb-5">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#081c12]/75 backdrop-blur-md border border-[#d49b28]/45 mb-2 shadow-lg">
+      <div className="text-center mb-3 sm:mb-4">
+        <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#081c12]/75 backdrop-blur-md border border-[#d49b28]/45 mb-1.5 shadow-lg">
           <Trophy className="w-3 h-3 text-[#f5b324]" />
           <span className="font-adventure text-[10px] text-[#f5b324] tracking-widest">ARENA PETUALANGAN</span>
         </div>
-        <h2 className="font-adventure font-black text-xl sm:text-3xl text-[#fef3c7] mb-1"
+        <h2 className="font-adventure font-black text-xl sm:text-2xl text-[#fef3c7] mb-1"
           style={{ textShadow: '0 2px 20px rgba(0,0,0,0.8)' }}>
           CABANG LOMBA
         </h2>
-        <p className="text-[#e2f2e7] text-[11px] sm:text-xs max-w-lg mx-auto leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+        <p className="text-[#e2f2e7] text-[11px] max-w-lg mx-auto leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
           Empat jalur trail yang menguji kemampuan terbaikmu. Pilih pathmu dan ukir namamu dalam The Nine Trails Adventure ISFEST 2027.
         </p>
       </div>
 
       {/* Cards Grid (2x2) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 mb-3.5 sm:mb-4">
         {COMPETITIONS_DATA.map((comp, idx) => (
           <div
             key={comp.id}
@@ -38,11 +38,11 @@ export default function HomeLombaCards() {
             <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#d49b28] to-transparent opacity-60 group-hover:opacity-100 transition-opacity" />
 
             {/* Card Content */}
-            <div className="p-3.5 sm:p-4">
+            <div className="p-3 sm:p-3.5">
               {/* Icon + Badge */}
-              <div className="flex items-start justify-between mb-2">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#164e2d] border border-[#d49b28]/40 flex items-center justify-center group-hover:border-[#f5b324]/60 transition-colors">
-                  <CompetitionIcon name={comp.iconName} className="w-4 h-4 sm:w-5 sm:h-5 text-[#f5b324]" />
+              <div className="flex items-start justify-between mb-1.5">
+                <div className="w-8 h-8 rounded-lg bg-[#164e2d] border border-[#d49b28]/40 flex items-center justify-center group-hover:border-[#f5b324]/60 transition-colors">
+                  <CompetitionIcon name={comp.iconName} className="w-4 h-4 text-[#f5b324]" />
                 </div>
                 <span className={`text-[8px] sm:text-[9px] font-bold px-2 py-0.5 rounded-full border ${
                   comp.categoryType === 'academic'
@@ -54,15 +54,15 @@ export default function HomeLombaCards() {
               </div>
 
               {/* Title */}
-              <h3 className="font-adventure font-black text-xs sm:text-sm text-[#fef3c7] leading-tight mb-1 group-hover:text-[#f5b324] transition-colors">
+              <h3 className="font-adventure font-black text-xs sm:text-sm text-[#fef3c7] leading-tight mb-0.5 group-hover:text-[#f5b324] transition-colors">
                 {comp.title}
               </h3>
-              <p className="hidden sm:block text-[10px] text-[#a4c8b2] mb-2.5 leading-snug line-clamp-1">
+              <p className="hidden sm:block text-[10px] text-[#a4c8b2] mb-2 leading-snug line-clamp-1">
                 {comp.tagline}
               </p>
 
               {/* Meta info */}
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2.5 text-[9px] sm:text-[10px] text-[#cbdad0]">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2 text-[9px] sm:text-[10px] text-[#cbdad0]">
                 <span className="flex items-center gap-1">
                   <Users className="w-3 h-3 text-[#d49b28]" />
                   {comp.members}
