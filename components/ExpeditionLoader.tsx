@@ -120,7 +120,7 @@ export default function ExpeditionLoader({ fading = false }: { fading?: boolean 
         >
           <div className="animate-cat-hop">
             <Image
-              src="/assets/adventure/cat-mascot.png"
+              src="/assets/adventure/cat-mascot.webp"
               alt="Kiko berjalan maju"
               width={72}
               height={72}

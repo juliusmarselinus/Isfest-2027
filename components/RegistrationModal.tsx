@@ -224,7 +224,7 @@ export default function RegistrationModal({
           <div className="flex items-center gap-3">
             <div className="relative w-11 h-11 rounded-full bg-[#081c12] border-2 border-[#f5b324] flex items-center justify-center shadow-md shrink-0 overflow-hidden p-1">
               <Image
-                src="/assets/adventure/cat-mascot.png"
+                src="/assets/adventure/cat-mascot.webp"
                 alt="ISFEST Explorer Mascot"
                 width={36}
                 height={36}
@@ -675,7 +675,7 @@ export default function RegistrationModal({
             <div className="text-center space-y-4 py-3 animate-in zoom-in-95 duration-200">
               <div className="relative w-32 h-36 mx-auto">
                 <Image
-                  src="/assets/adventure/cat-mascot.png"
+                  src="/assets/adventure/cat-mascot.webp"
                   alt="Mascot Champion"
                   fill
                   className="object-contain drop-shadow-xl animate-bounce duration-1000"

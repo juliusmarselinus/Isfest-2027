@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Panitia ISFEST UMN 2027" }],
   icons: {
-    icon: "/assets/adventure/cat-mascot.png",
+    icon: "/assets/adventure/cat-mascot.webp",
   },
 };
 

@@ -66,7 +66,7 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
           <Link href="/" className="flex items-center shrink-0 group" aria-label="ISFEST 2027 Home">
             <div className="relative w-10 h-10 flex items-center justify-center rounded-full bg-[#123d25]/70 border border-[#d49b28]/50 p-0.5 group-hover:scale-105 group-hover:border-[#fde047] transition-all">
               <Image
-                src="/assets/adventure/cat-mascot.png"
+                src="/assets/adventure/cat-mascot.webp"
                 alt="ISFEST 2027 Logo"
                 width={36}
                 height={36}

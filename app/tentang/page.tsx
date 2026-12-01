@@ -43,7 +43,7 @@ export default function TentangPage() {
             <div className="md:col-span-5 flex flex-col items-center text-center">
               <div className="relative w-52 h-64 sm:w-60 sm:h-72 drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)] hover:scale-105 transition-transform duration-300">
                 <Image
-                  src="/assets/adventure/cat-mascot.png"
+                  src="/assets/adventure/cat-mascot.webp"
                   alt="Maskot Ekspedisi ISFEST 2027"
                   fill
                   className="object-contain"

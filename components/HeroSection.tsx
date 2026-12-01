@@ -52,7 +52,7 @@ export default function HeroSection({ onRegisterClick }: HeroSectionProps) {
         className="pointer-events-none absolute inset-0 z-0 scale-105"
       >
         <Image
-          src="/assets/adventure/jungle-waterfall-v2.jpg"
+          src="/assets/adventure/jungle-waterfall-v3.webp"
           alt="ISFEST 2027 Jungle Waterfall Background"
           fill
           priority
@@ -85,7 +85,7 @@ export default function HeroSection({ onRegisterClick }: HeroSectionProps) {
             }}
           />
           <Image
-            src="/assets/adventure/cat-mascot.png"
+            src="/assets/adventure/cat-mascot.webp"
             alt="Kiko Mascot ISFEST 2027"
             fill
             priority
@@ -127,7 +127,7 @@ export default function HeroSection({ onRegisterClick }: HeroSectionProps) {
         </div>
         <div className="relative w-12 h-14 shrink-0 group-hover:scale-110 transition-transform drop-shadow-lg">
           <Image
-            src="/assets/adventure/cat-mascot.png"
+            src="/assets/adventure/cat-mascot.webp"
             alt="Helper Mascot"
             fill
             className="object-contain"

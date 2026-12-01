@@ -270,7 +270,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           style={{ transform: 'translate3d(-50%, -50%, 0)' }}
         >
           <Image
-            src="/assets/adventure/layers/layer-1-bg.jpg"
+            src="/assets/adventure/layers/layer-1-bg.webp"
             alt="ISFEST 2027 Jungle Canopy"
             fill
             priority
@@ -302,7 +302,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           style={{ transform: 'translate3d(-50%, -50%, 0)', transformOrigin: '52% 45%' }}
         >
           <Image
-            src="/assets/adventure/layers/layer-2-waterfall.png"
+            src="/assets/adventure/layers/layer-2-waterfall.webp"
             alt="Waterfall Cliff"
             fill
             priority
@@ -320,7 +320,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           style={{ transform: 'translate3d(-50%, -50%, 0)' }}
         >
           <Image
-            src="/assets/adventure/layers/layer-3-water.png"
+            src="/assets/adventure/layers/layer-3-water.webp"
             alt="Jungle River"
             fill
             priority
@@ -377,7 +377,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         >
           <div className="relative w-full h-full animate-foliage-sway">
             <Image
-              src="/assets/adventure/layers/layer-5-trees.png"
+              src="/assets/adventure/layers/layer-5-trees.webp"
               alt="Foreground Jungle Trees"
               fill
               priority
@@ -395,7 +395,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           style={{ transform: 'translate3d(-50%, -50%, 0)' }}
         >
           <Image
-            src="/assets/adventure/layers/layer-4-foreground.png"
+            src="/assets/adventure/layers/layer-4-foreground.webp"
             alt="Foreground Bushes"
             fill
             priority
@@ -444,7 +444,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           <div className="flex flex-col items-center text-center max-w-2xl">
             <div className="mb-1.5 drop-shadow-[0_10px_24px_rgba(8,28,18,0.55)]">
               <Image
-                src="/assets/adventure/cat-mascot.png"
+                src="/assets/adventure/cat-mascot.webp"
                 alt="Kiko the Explorer Cat"
                 width={88}
                 height={88}
@@ -505,7 +505,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           <div
             className="absolute inset-0"
             style={{
-              backgroundImage: 'url(/assets/adventure/valley-camp-top.jpg)',
+              backgroundImage: 'url(/assets/adventure/valley-camp-top.webp)',
               backgroundSize: 'cover',
               backgroundPosition: 'bottom center',
             }}
