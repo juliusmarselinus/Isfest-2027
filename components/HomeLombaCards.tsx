@@ -16,7 +16,7 @@ const MASCOT_BY_ID: Record<string, { src: string; tags: [string, string] }> = {
 
 export default function HomeLombaCards() {
   return (
-    <section className="relative pt-14 sm:pt-16 pb-3 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
+    <section className="relative pt-14 sm:pt-16 pb-8 sm:pb-3 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
       {/* Section Header */}
       <div className="text-center mb-5 sm:mb-7">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#081c12]/80 backdrop-blur-md border border-[#d49b28]/45 mb-1.5 shadow-lg">
@@ -107,7 +107,7 @@ export default function HomeLombaCards() {
 
                 {/* Interactive Mascot Character on the right — large like reference, peeks over top edge, glows & pops on hover */}
                 <div
-                  className="pointer-events-none absolute -right-1 sm:right-1 -top-7 sm:-top-9 w-36 h-36 sm:w-48 sm:h-48 z-20 transition-all duration-300 ease-out origin-bottom opacity-60 brightness-75 saturate-75 scale-100 group-hover:opacity-100 group-hover:brightness-110 group-hover:saturate-110 group-hover:scale-[1.08] group-hover:-translate-y-2 group-hover:rotate-[-2deg]"
+                  className="pointer-events-none absolute -right-1 sm:right-1 -top-5 sm:-top-9 w-32 h-32 sm:w-48 sm:h-48 z-20 transition-all duration-300 ease-out origin-bottom opacity-65 brightness-75 saturate-75 scale-100 group-hover:opacity-100 group-hover:brightness-110 group-hover:saturate-110 group-hover:scale-[1.08] group-hover:-translate-y-2 group-hover:rotate-[-2deg]"
                 >
                   <Image
                     src={meta.src}

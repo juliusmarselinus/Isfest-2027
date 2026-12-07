@@ -60,6 +60,10 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
     let targetP = 0;
 
     const computeTarget = () => {
+      if (window.innerWidth < 640) {
+        targetP = 0;
+        return;
+      }
       const container = containerRef.current;
       if (!container) return;
       const rect = container.getBoundingClientRect();
@@ -164,9 +168,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
 
       const leafAlpha = String(Math.min(1, leafAmount * 2.4));
 
-      // Leaf 1: Sweeps in from bottom-left PAST center
+      // Leaf 1: Sweeps in from bottom-left to cover left + center
       if (leaf1Ref.current) {
-        const x = -60 + leafAmount * 70;
+        const x = -65 + leafAmount * 55;
         const y = 48 - leafAmount * 52;
         const r = -22 + leafAmount * 18;
         const s = 0.95 + leafAmount * 0.6;
@@ -174,9 +178,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         leaf1Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
       }
 
-      // Leaf 2: Sweeps in from bottom-right PAST center (mirrored)
+      // Leaf 2: Sweeps in from bottom-right to cover right + center (mirrored)
       if (leaf2Ref.current) {
-        const x = 60 - leafAmount * 70;
+        const x = 65 - leafAmount * 55;
         const y = 48 - leafAmount * 52;
         const r = 24 - leafAmount * 18;
         const s = 0.95 + leafAmount * 0.62;
@@ -184,9 +188,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         leaf2Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s}) scaleX(-1)`;
       }
 
-      // Leaf 3: Sweeps in from top-left
+      // Leaf 3: Sweeps in from top-left to cover top-left + center
       if (leaf3Ref.current) {
-        const x = -64 + leafAmount * 70;
+        const x = -65 + leafAmount * 55;
         const y = -44 + leafAmount * 50;
         const r = 115 + leafAmount * 18;
         const s = 0.9 + leafAmount * 0.64;
@@ -194,9 +198,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         leaf3Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
       }
 
-      // Leaf 4: Sweeps in from top-right (mirrored)
+      // Leaf 4: Sweeps in from top-right to cover top-right + center (mirrored)
       if (leaf4Ref.current) {
-        const x = 64 - leafAmount * 70;
+        const x = 65 - leafAmount * 55;
         const y = -44 + leafAmount * 50;
         const r = -118 - leafAmount * 16;
         const s = 0.9 + leafAmount * 0.66;
@@ -204,12 +208,12 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         leaf4Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s}) scaleX(-1)`;
       }
 
-      // Soft emerald mist cushion behind leaves at peak closure (smooth curve, never abrupt)
+      // Soft emerald mist cushion behind leaves at peak closure (tighter on mobile so zero gaps show)
       if (curtainRef.current) {
-        const inPeak = Math.max(0, Math.min(1, (p - 0.50) / 0.08));
-        const outPeak = Math.max(0, Math.min(1, (0.66 - p) / 0.08));
+        const inPeak = Math.max(0, Math.min(1, (p - 0.46) / 0.09));
+        const outPeak = Math.max(0, Math.min(1, (0.68 - p) / 0.09));
         const peak = Math.min(inPeak, outPeak);
-        curtainRef.current.style.opacity = String(peak * peak * (3 - 2 * peak) * 0.85);
+        curtainRef.current.style.opacity = String(peak * peak * (3 - 2 * peak) * 0.96);
       }
     };
 
@@ -251,8 +255,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
   return (
     <section
       ref={containerRef}
-      className="relative w-full z-20"
-      style={{ height: '240vh' }}
+      className="relative w-full z-20 h-[100svh] sm:h-[240vh]"
     >
       {/* Sticky Scrollytelling Viewport */}
       <div
@@ -311,7 +314,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
             className="object-fill"
             sizes="100vw"
           />
-          <WaterfallEffect />
+          <div className="hidden sm:block">
+            <WaterfallEffect />
+          </div>
         </div>
 
         {/* ── LAYER 3: River Water & Grassy Banks ── */}
@@ -331,11 +336,11 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           />
         </div>
 
-        {/* ── DRIFTING MIST (z-12: above waterfall & river, BELOW foreground trees/bushes) ── */}
+        {/* ── DRIFTING MIST (desktop only for mobile performance) ── */}
         <div
           ref={mistRef}
           aria-hidden="true"
-          className="absolute left-1/2 top-1/2 min-w-full min-h-full aspect-[16/10] will-change-transform origin-center pointer-events-none z-[12] overflow-hidden"
+          className="hidden sm:block absolute left-1/2 top-1/2 min-w-full min-h-full aspect-[16/10] will-change-transform origin-center pointer-events-none z-[12] overflow-hidden"
           style={{ transform: 'translate3d(-50%, -50%, 0)' }}
         >
           {/* Mist Layer 1: Left-to-right slow drift */}
@@ -415,8 +420,8 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           }}
         />
 
-        {/* ── AMBIENT: Firefly Light Particles ── */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden z-[25]">
+        {/* ── AMBIENT: Firefly Light Particles (desktop only to keep mobile lightweight) ── */}
+        <div className="hidden sm:block absolute inset-0 pointer-events-none overflow-hidden z-[25]">
           {FIREFLIES.map((ff, idx) => (
             <span
               key={idx}
@@ -496,10 +501,10 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         {/* Close heroSceneRef before Stage 2 + leaf wipe */}
         </div>
 
-        {/* ── STAGE 2: NEW CAMPSITE VALLEY BACKGROUND + CABANG LOMBA CARDS ── */}
+        {/* ── STAGE 2 (DESKTOP): NEW CAMPSITE VALLEY BACKGROUND + CABANG LOMBA CARDS ── */}
         <div
           ref={campSceneRef}
-          className="absolute inset-0 z-[38] flex items-center justify-center overflow-y-auto sm:overflow-hidden"
+          className="hidden sm:flex absolute inset-0 z-[38] items-center justify-center overflow-hidden"
           style={{ opacity: 0, pointerEvents: 'none' }}
         >
           {/* Painted Campsite Valley Background — static, anchored to bottom so it meets SponsorSection cleanly */}
@@ -524,7 +529,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
             }}
           />
           {/* Cabang Lomba Cards */}
-          <div className="relative z-10 w-full my-auto">
+          <div className="relative z-10 w-full my-0 sm:my-auto">
             <HomeLombaCards />
           </div>
         </div>
@@ -539,31 +544,31 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           }}
         />
 
-        {/* ── 4-LEAF TROPICAL WIPE (4 daun pisang menutup layar lalu membuka ke background baru) ── */}
+        {/* ── 4-LEAF TROPICAL WIPE (desktop scrollytelling transition) ── */}
         <div
           ref={leaf1Ref}
-          className="absolute -bottom-[12%] -left-[8%] w-[85vw] sm:w-[68vw] max-w-[920px] pointer-events-none will-change-transform z-[42]"
+          className="hidden sm:block absolute -bottom-[12%] -left-[8%] w-[68vw] max-w-[920px] pointer-events-none will-change-transform z-[42]"
           style={{ opacity: 0 }}
         >
           <TropicalLeafSvg variant="sunlit" className="w-full h-auto" />
         </div>
         <div
           ref={leaf2Ref}
-          className="absolute -bottom-[10%] -right-[8%] w-[85vw] sm:w-[68vw] max-w-[920px] pointer-events-none will-change-transform z-[43]"
+          className="hidden sm:block absolute -bottom-[10%] -right-[8%] w-[68vw] max-w-[920px] pointer-events-none will-change-transform z-[43]"
           style={{ opacity: 0 }}
         >
           <TropicalLeafSvg variant="mid" className="w-full h-auto" />
         </div>
         <div
           ref={leaf3Ref}
-          className="absolute -top-[16%] -left-[6%] w-[82vw] sm:w-[64vw] max-w-[880px] pointer-events-none will-change-transform z-[44]"
+          className="hidden sm:block absolute -top-[16%] -left-[6%] w-[64vw] max-w-[880px] pointer-events-none will-change-transform z-[44]"
           style={{ opacity: 0 }}
         >
           <TropicalLeafSvg variant="deep" className="w-full h-auto" />
         </div>
         <div
           ref={leaf4Ref}
-          className="absolute -top-[14%] -right-[6%] w-[84vw] sm:w-[66vw] max-w-[900px] pointer-events-none will-change-transform z-[45]"
+          className="hidden sm:block absolute -top-[14%] -right-[6%] w-[66vw] max-w-[900px] pointer-events-none will-change-transform z-[45]"
           style={{ opacity: 0 }}
         >
           <TropicalLeafSvg variant="sunlit" className="w-full h-auto" />

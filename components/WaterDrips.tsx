@@ -155,7 +155,7 @@ export default function WaterDrips() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="absolute inset-0 w-full h-full pointer-events-none z-[6]"
+      className="hidden sm:block absolute inset-0 w-full h-full pointer-events-none z-[6]"
     />
   );
 }

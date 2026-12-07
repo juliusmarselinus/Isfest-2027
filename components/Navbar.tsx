@@ -57,8 +57,8 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
       <header
         className={`pointer-events-auto w-full max-w-6xl rounded-2xl md:rounded-full transition-all duration-300 border shadow-[0_12px_36px_rgba(4,16,9,0.75)] backdrop-blur-md ${
           isScrolled
-            ? 'bg-[#06180f]/95 border-[#f5b324]/55 py-2 px-4 sm:px-6'
-            : 'bg-[#082014]/82 border-[#d49b28]/40 py-2.5 px-4 sm:px-6'
+            ? 'bg-[#06180f]/70 border-[#f5b324]/55 py-2 px-4 sm:px-6'
+            : 'bg-[#082014]/60 border-[#d49b28]/40 py-2.5 px-4 sm:px-6'
         }`}
       >
         <div className="flex items-center justify-between gap-4">
@@ -112,7 +112,7 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
                   window.location.href = '/daftar';
                 }
               }}
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-[#fde047] to-[#f5b324] hover:from-[#fef08a] hover:to-[#facc15] text-[#06180e] text-xs font-black tracking-[0.14em] uppercase shadow-[0_0_20px_rgba(245,179,36,0.45)] hover:scale-105 transition-all cursor-pointer whitespace-nowrap"
+              className="hidden md:inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-[#fde047] to-[#f5b324] hover:from-[#fef08a] hover:to-[#facc15] text-[#06180e] text-xs font-black tracking-[0.14em] uppercase shadow-[0_0_20px_rgba(245,179,36,0.45)] hover:scale-105 transition-all cursor-pointer whitespace-nowrap"
             >
               <span>DAFTAR</span>
               <CompassMarker className="w-3.5 h-3.5 text-[#06180e] shrink-0" />
@@ -148,13 +148,29 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
                   {link.isActive && <JungleLeafMarker className="w-3.5 h-3.5 text-[#fde047]" />}
                 </Link>
               ))}
-              <Link
-                href="/admin/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="sm:hidden flex items-center justify-center px-3.5 py-2.5 mt-1 text-xs font-bold tracking-[0.14em] uppercase rounded-xl border border-[#d49b28]/45 text-[#d8eadb] hover:text-[#fde047]"
-              >
-                MASUK
-              </Link>
+              <div className="flex flex-col gap-2 mt-2 pt-2 border-t border-[#d49b28]/20">
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    if (onRegisterClick) {
+                      onRegisterClick();
+                    } else {
+                      window.location.href = '/daftar';
+                    }
+                  }}
+                  className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-black tracking-[0.14em] uppercase rounded-xl bg-gradient-to-r from-[#fde047] to-[#f5b324] text-[#06180e] shadow-[0_0_16px_rgba(245,179,36,0.35)] cursor-pointer"
+                >
+                  <span>DAFTAR</span>
+                  <CompassMarker className="w-3.5 h-3.5 text-[#06180e] shrink-0" />
+                </button>
+                <Link
+                  href="/admin/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="sm:hidden flex items-center justify-center px-3.5 py-2.5 text-xs font-bold tracking-[0.14em] uppercase rounded-xl border border-[#d49b28]/45 text-[#d8eadb] hover:text-[#fde047]"
+                >
+                  MASUK
+                </Link>
+              </div>
             </nav>
           </div>
         )}
