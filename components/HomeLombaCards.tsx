@@ -16,9 +16,9 @@ const MASCOT_BY_ID: Record<string, { src: string; tags: [string, string] }> = {
 
 export default function HomeLombaCards() {
   return (
-    <section className="relative pt-16 sm:pt-20 pb-4 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
+    <section className="relative pt-14 sm:pt-16 pb-3 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
       {/* Section Header */}
-      <div className="text-center mb-4 sm:mb-6">
+      <div className="text-center mb-5 sm:mb-7">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#081c12]/80 backdrop-blur-md border border-[#d49b28]/45 mb-1.5 shadow-lg">
           <Compass className="w-3.5 h-3.5 text-[#f5b324]" />
           <span className="font-adventure text-[10px] text-[#f5b324] tracking-[0.22em]">
@@ -36,25 +36,40 @@ export default function HomeLombaCards() {
         </p>
       </div>
 
-      {/* Cards Grid (2x2) with subtle dotted adventure trail behind */}
+      {/* Cards Grid (2x2) with glowing dotted adventure trail looping around edges */}
       <div className="relative mb-5 sm:mb-6">
         <svg
           aria-hidden="true"
-          viewBox="0 0 800 340"
+          viewBox="-40 0 880 340"
           fill="none"
-          className="hidden sm:block absolute inset-0 w-full h-full pointer-events-none z-0 opacity-45"
+          className="hidden sm:block absolute -inset-x-6 inset-y-0 w-[calc(100%+3rem)] h-full pointer-events-none z-0 opacity-65"
           preserveAspectRatio="none"
+          style={{ filter: 'drop-shadow(0 0 5px rgba(245, 179, 36, 0.55))' }}
         >
           <path
-            d="M 160 85 C 340 45, 460 125, 640 85 C 760 60, 760 220, 160 255 C 340 290, 480 225, 650 255"
+            d="M 40 70 C -34 105, -34 235, 40 270"
+            stroke="#f5b324"
+            strokeWidth="2.2"
+            strokeDasharray="3 8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 760 70 C 834 105, 834 235, 760 270"
+            stroke="#f5b324"
+            strokeWidth="2.2"
+            strokeDasharray="3 8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 380 85 L 420 85 M 380 255 L 420 255"
             stroke="#f5b324"
             strokeWidth="2"
-            strokeDasharray="4 7"
+            strokeDasharray="3 7"
             strokeLinecap="round"
           />
         </svg>
 
-        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5">
+        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-5 sm:gap-y-8">
           {COMPETITIONS_DATA.map((comp, idx) => {
             const isAcademic = comp.categoryType === 'academic';
             const meta = MASCOT_BY_ID[comp.id] ?? {
@@ -90,23 +105,23 @@ export default function HomeLombaCards() {
                   />
                 </div>
 
-                {/* Interactive Mascot Character on the right (dimmed at rest, pops out & glows on hover!) */}
+                {/* Interactive Mascot Character on the right — large like reference, peeks over top edge, glows & pops on hover */}
                 <div
-                  className="pointer-events-none absolute right-2 sm:right-3 bottom-7 sm:bottom-6 w-28 h-28 sm:w-32 sm:h-32 z-20 transition-all duration-300 ease-out origin-bottom opacity-60 brightness-75 saturate-75 scale-95 group-hover:opacity-100 group-hover:brightness-110 group-hover:saturate-110 group-hover:scale-[1.16] group-hover:-translate-y-3 group-hover:rotate-[-2deg]"
+                  className="pointer-events-none absolute -right-1 sm:right-1 -top-7 sm:-top-9 w-36 h-36 sm:w-48 sm:h-48 z-20 transition-all duration-300 ease-out origin-bottom opacity-60 brightness-75 saturate-75 scale-100 group-hover:opacity-100 group-hover:brightness-110 group-hover:saturate-110 group-hover:scale-[1.08] group-hover:-translate-y-2 group-hover:rotate-[-2deg]"
                 >
                   <Image
                     src={meta.src}
                     alt={`${comp.title} Mascot`}
                     fill
                     unoptimized
-                    sizes="140px"
-                    className="object-contain transition-all duration-300 drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)] group-hover:drop-shadow-[0_0_18px_rgba(245,179,36,0.55)]"
+                    sizes="200px"
+                    className="object-contain object-bottom transition-all duration-300 drop-shadow-[0_8px_14px_rgba(0,0,0,0.55)] group-hover:drop-shadow-[0_0_22px_rgba(245,179,36,0.6)]"
                   />
                 </div>
 
-                {/* Top Row: Icon Medallion + Trail Index + Category Badge */}
-                <div className="relative z-10 flex items-center justify-between gap-2 mb-2.5">
-                  <div className="flex items-center gap-2.5">
+                {/* Top Row: no z-index trap on row so badge can sit above mascot at rest (z-30) and step behind on hover (z-10) */}
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <div className="relative z-30 flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1b5e38] to-[#0c2d1b] border border-[#f5b324]/40 flex items-center justify-center transition-all duration-300 group-hover:border-[#fde047] group-hover:shadow-[0_0_16px_rgba(245,179,36,0.35)]">
                       <CompetitionIcon
                         name={comp.iconName}
@@ -119,7 +134,7 @@ export default function HomeLombaCards() {
                   </div>
 
                   <span
-                    className={`relative z-30 text-[9px] font-bold tracking-wider px-2.5 py-0.5 rounded-full border backdrop-blur-sm transition-all duration-300 group-hover:opacity-85 ${
+                    className={`relative z-30 group-hover:z-10 text-[9px] font-bold tracking-wider px-2.5 py-0.5 rounded-full border backdrop-blur-sm transition-all duration-300 group-hover:opacity-60 ${
                       isAcademic
                         ? 'bg-[#0c2e1c]/85 border-[#34d399]/35 text-[#86efac]'
                         : 'bg-[#2c1b07]/85 border-[#f59e0b]/40 text-[#fcd34d]'
@@ -129,8 +144,8 @@ export default function HomeLombaCards() {
                   </span>
                 </div>
 
-                {/* Middle: Title, Tagline & 2 Skill Tags (constrained left so mascot stays unobstructed) */}
-                <div className="relative z-10 max-w-[66%] sm:max-w-[65%] mb-3">
+                {/* Middle: Title, Tagline & 2 Skill Tags (constrained left so large mascot stays unobstructed) */}
+                <div className="relative z-10 max-w-[60%] sm:max-w-[58%] mb-3">
                   <h3 className="font-adventure font-black text-sm sm:text-base text-[#f4ede0] tracking-wide leading-snug mb-1 group-hover:text-[#f5b324] transition-colors duration-300">
                     {comp.title}
                   </h3>
