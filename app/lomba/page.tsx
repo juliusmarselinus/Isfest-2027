@@ -65,7 +65,7 @@ export default function LombaPage() {
                   </h1>
 
                   <p className="text-xs sm:text-sm text-[#cbdad0] max-w-2xl leading-relaxed font-medium">
-                    Pilih dari 4 cabang perlombaan bergengsi: <strong className="text-[#f5b324]">2 Cabang Akademik</strong> (UI/UX Cartographer & Data Prospector) serta <strong className="text-[#f5b324]">2 Cabang E-Sport</strong> (Mobile Legends & Valorant). Baca aturan lomba, unduh guidebook resmi, dan daftarkan tim Anda sebelum kuota penuh.
+                    Pilih dari 4 cabang perlombaan bergengsi: <strong className="text-[#f5b324]">2 Cabang Akademik</strong> (UI/UX Competition & Data Competition) serta <strong className="text-[#f5b324]">2 Cabang Non-Akademik</strong> (Mobile Legends & Valorant). Baca aturan lomba, unduh guidebook resmi, dan daftarkan tim Anda sebelum kuota penuh.
                   </p>
                 </div>
 

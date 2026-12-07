@@ -79,7 +79,7 @@ export default function CompetitionSection({ onViewDetail, onRegister }: Competi
             }`}
           >
             <Crosshair className="w-3.5 h-3.5 text-[#d99951]" />
-            <span>Non-Akademik / E-Sport ({esportCount})</span>
+            <span>Non-Akademik ({esportCount})</span>
           </button>
         </div>
 

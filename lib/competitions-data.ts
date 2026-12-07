@@ -4,7 +4,7 @@ export interface Competition {
   title: string;
   subtitle: string;
   themeBadge: string;
-  category: 'Akademik' | 'Non-Akademik / E-Sport';
+  category: 'Akademik' | 'Non-Akademik';
   categoryType: 'academic' | 'esport';
   themeTag: string;
   tagline: string;
@@ -39,7 +39,7 @@ export const COMPETITIONS_DATA: Competition[] = [
   {
     id: 'uiux',
     slug: 'ui-ux-design',
-    title: 'UI/UX DESIGN COMPETITION',
+    title: 'UI/UX Competition',
     subtitle: 'The Frontier Interface & Digital Cartography',
     themeBadge: 'Akademik • Desain Antarmuka',
     category: 'Akademik',
@@ -123,7 +123,7 @@ export const COMPETITIONS_DATA: Competition[] = [
   {
     id: 'data',
     slug: 'data-competition',
-    title: 'DATA COMPETITION & AI ANALYTICS',
+    title: 'Data Competition',
     subtitle: 'The Frontier Data Prospector & Intelligence',
     themeBadge: 'Akademik • Data Science & ML',
     category: 'Akademik',
@@ -207,10 +207,10 @@ export const COMPETITIONS_DATA: Competition[] = [
   {
     id: 'mlbb',
     slug: 'mobile-legends',
-    title: 'MOBILE LEGENDS: BANG BANG INVITATIONAL',
-    subtitle: 'Tactical Team Esports Championship',
+    title: 'Mobile Legends',
+    subtitle: 'Tactical Team Championship',
     themeBadge: 'Non-Akademik • Mobile MOBA',
-    category: 'Non-Akademik / E-Sport',
+    category: 'Non-Akademik',
     categoryType: 'esport',
     themeTag: 'Team Synergy & Tactical Decision',
     tagline: 'Adu strategi, mekanik tinggi, dan koordinasi tim terbaik di Land of Dawn.',
@@ -279,10 +279,10 @@ export const COMPETITIONS_DATA: Competition[] = [
   {
     id: 'valo',
     slug: 'valorant',
-    title: 'VALORANT TACTICAL CHAMPIONSHIP',
+    title: 'Valorant',
     subtitle: 'Competitive Tactical FPS Tournament',
     themeBadge: 'Non-Akademik • Tactical FPS',
-    category: 'Non-Akademik / E-Sport',
+    category: 'Non-Akademik',
     categoryType: 'esport',
     themeTag: 'High Noon Precision & Strategic Execution',
     tagline: 'Ketenangan bidikan, penempatan utilitas, dan komunikasi taktis penentu kemenangan.',
