@@ -55,7 +55,7 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
                 alt="ISFEST 2027 Logo"
                 fill
                 sizes="(max-width: 640px) 56px, 70px"
-                className="object-contain scale-115 drop-shadow-[0_2px_12px_rgba(245,179,36,0.45)]"
+                className="object-contain scale-115"
                 priority
               />
             </div>

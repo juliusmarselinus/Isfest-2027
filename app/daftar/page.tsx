@@ -1,57 +1,80 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import RegistrationModal from '@/components/RegistrationModal';
-import { CompassIcon, AdventureBadgeIcon } from '@/components/AdventureSvg';
-import { Sparkles, Trophy, ShieldCheck, ArrowRight } from 'lucide-react';
+import { COMPETITIONS_DATA } from '@/lib/competitions-data';
+import { AdventureBadgeIcon } from '@/components/AdventureSvg';
 
-export default function DaftarPage() {
-  const [modalOpen, setModalOpen] = useState(true);
+function DaftarFormContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const lombaParam = searchParams.get('lomba');
+  const initialCompetition =
+    COMPETITIONS_DATA.find((c) => c.id === lombaParam || c.slug === lombaParam) ||
+    COMPETITIONS_DATA[0];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#081c12] text-[#f4ede0]">
-      <Navbar onRegisterClick={() => setModalOpen(true)} />
+    <RegistrationModal
+      asPage
+      initialCompetition={initialCompetition}
+      onClose={() => router.push('/lomba')}
+    />
+  );
+}
 
-      <main className="flex-1 pt-32 pb-16 px-4 max-w-4xl mx-auto w-full text-center">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#164e2d]/60 border border-[#d49b28]/60 text-xs text-[#f5b324] font-semibold mb-4">
-          <AdventureBadgeIcon className="w-4 h-4 text-[#f5b324]" />
-          <span>PORTAL PENDAFTARAN EKSPEDISI</span>
-        </div>
+export default function DaftarPage() {
+  return (
+    <div className="relative min-h-screen flex flex-col bg-[#0a100d] text-[#f4ede0]">
+      {/* Scenic Background flowing all the way behind Navbar, Form, and Footer */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 bg-cover bg-center bg-no-repeat opacity-55 pointer-events-none"
+        style={{ backgroundImage: 'url(/assets/admin/cabin-night.webp)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(8,14,12,0.72) 0%, rgba(10,16,13,0.58) 45%, rgba(8,14,11,0.82) 100%)',
+        }}
+      />
 
-        <h1 className="font-adventure text-3xl sm:text-5xl font-black text-[#fff8ea] mb-4">
-          FORMULIR REGISTRASI <span className="text-[#f5b324]">ISFEST 2027</span>
-        </h1>
+      <Navbar />
 
-        <p className="max-w-xl mx-auto text-sm text-[#cbdad0] mb-8 leading-relaxed">
-          Amankan tiket ekspedisi tim Anda untuk bertarung di panggung nasional ISFEST 2027. 
-          Pilih arena lomba, isi data regu, dan unggah bukti pembayaran.
-        </p>
-
-        <div className="p-8 rounded-2xl border-2 border-[#d49b28] bg-gradient-to-b from-[#0e3321] to-[#081c12] shadow-2xl max-w-lg mx-auto">
-          <div className="w-16 h-16 rounded-full bg-[#164e2d] border-2 border-[#f5b324] mx-auto flex items-center justify-center mb-4">
-            <Trophy className="w-8 h-8 text-[#f5b324]" />
+      <main className="relative z-10 flex-1 pt-28 pb-10 px-4 max-w-4xl mx-auto w-full">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0a120e]/80 border border-[#d49b28]/50 text-[11px] font-adventure font-bold text-[#fde047] mb-3 tracking-wider">
+            <AdventureBadgeIcon className="w-3.5 h-3.5 text-[#f5b324]" />
+            <span>PORTAL PENDAFTARAN ISFEST 2027</span>
           </div>
-          <h2 className="font-adventure text-xl font-bold text-[#fff8ea] mb-2">
-            Pendaftaran Berbasis Multi-Step
-          </h2>
-          <p className="text-xs text-[#cfdfd2] mb-6">
-            Klik tombol di bawah ini untuk membuka formulir pendaftaran interaktif dan terhubung langsung dengan basis data ekspedisi.
+
+          <h1 className="font-adventure text-2xl sm:text-4xl font-black text-[#fff8ea] mb-2">
+            DAFTAR <span className="text-[#f5b324]">CABANG LOMBA</span>
+          </h1>
+
+          <p className="max-w-xl mx-auto text-xs sm:text-sm text-[#d5e4da] leading-relaxed">
+            Lengkapi data tim, formasi anggota, dan bukti pembayaran langsung di halaman ini.
           </p>
-          <button
-            onClick={() => setModalOpen(true)}
-            className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#f5b324] to-[#d49b28] hover:from-[#fcd34d] hover:to-[#e5a72e] text-[#081c12] font-black font-adventure text-sm shadow-xl hover:scale-105 transition-all flex items-center justify-center gap-2"
-          >
-            <Sparkles className="w-4 h-4 text-[#081c12]" />
-            <span>BUKA FORMULIR REGISTRASI</span>
-            <ArrowRight className="w-4 h-4 text-[#081c12]" />
-          </button>
         </div>
+
+        <Suspense
+          fallback={
+            <div className="max-w-3xl mx-auto rounded-xl border border-[#d49b28]/40 bg-[#0a130e]/85 p-12 text-center text-xs font-adventure text-[#fde047]">
+              Memuat formulir pendaftaran...
+            </div>
+          }
+        >
+          <DaftarFormContent />
+        </Suspense>
       </main>
 
-      <Footer />
-      <RegistrationModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
   );
 }

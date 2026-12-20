@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Competition, COMPETITIONS_DATA } from '@/lib/competitions-data';
 import CompetitionIcon from './CompetitionIcon';
@@ -14,12 +14,14 @@ import {
 interface RegistrationModalProps {
   initialCompetition?: Competition | null;
   isOpen?: boolean;
+  asPage?: boolean;
   onClose: () => void;
 }
 
 export default function RegistrationModal({
   initialCompetition,
   isOpen = true,
+  asPage = false,
   onClose,
 }: RegistrationModalProps) {
   // 5 Steps (Adventure Jungle Expedition)
@@ -28,6 +30,12 @@ export default function RegistrationModal({
   const [selectedCompId, setSelectedCompId] = useState<string>(
     initialCompetition?.id || COMPETITIONS_DATA[0].id
   );
+
+  useEffect(() => {
+    if (initialCompetition?.id) {
+      setSelectedCompId(initialCompetition.id);
+    }
+  }, [initialCompetition?.id]);
 
   // Form State - Step 2: Identitas Tim
   const [teamName, setTeamName] = useState('');
@@ -204,58 +212,59 @@ export default function RegistrationModal({
     }
   };
 
-  return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
-    >
+  const formCard = (
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl rounded-2xl border-2 border-[#d49b28] shadow-[0_24px_60px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[94vh] bg-[#fbf8f0] text-[#122416]"
+        className={`relative w-full rounded-xl border border-[#d49b28]/60 shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden flex flex-col bg-[#fbf8f0] text-[#122416] ${
+          asPage ? 'max-w-3xl mx-auto' : 'max-w-2xl max-h-[94vh]'
+        }`}
       >
-        {/* Corner Brass Pins */}
-        <div className="brass-pin pin-tl" />
-        <div className="brass-pin pin-tr" />
-        <div className="brass-pin pin-bl" />
-        <div className="brass-pin pin-br" />
+        {!asPage && (
+          <>
+            <div className="brass-pin pin-tl" />
+            <div className="brass-pin pin-tr" />
+            <div className="brass-pin pin-bl" />
+            <div className="brass-pin pin-br" />
+          </>
+        )}
 
         {/* ── HEADER (EMERALD JUNGLE & GOLD) ── */}
         <div className="p-4 sm:p-5 border-b-2 border-[#164e2d] bg-gradient-to-r from-[#0a2618] via-[#164e2d] to-[#0a2618] text-[#fff8ea] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="relative w-11 h-11 rounded-full bg-[#081c12] border-2 border-[#f5b324] flex items-center justify-center shadow-md shrink-0 overflow-hidden p-1">
+            <div className="relative w-11 h-11 rounded-lg bg-[#081c12] border border-[#f5b324]/70 flex items-center justify-center shadow-md shrink-0 overflow-hidden p-1">
               <Image
-                src="/assets/adventure/cat-mascot.webp"
-                alt="ISFEST Explorer Mascot"
-                width={36}
-                height={36}
+                src="/logo isfest/logo-isfest.png"
+                alt="ISFEST 2027 Logo"
+                width={38}
+                height={38}
                 className="object-contain"
               />
             </div>
             <div>
               <div className="flex items-center gap-1.5 mb-0.5">
                 <span className="text-[10px] font-adventure tracking-widest uppercase text-[#f5b324] flex items-center gap-1 font-bold">
-                  <span>POS EKSPEDISI ISFEST 2027</span>
-                  <span>•</span>
-                  <span>SUPABASE CONNECTED</span>
+                  <span>PENDAFTARAN RESMI ISFEST 2027</span>
                 </span>
               </div>
               <h3 className="font-adventure text-base sm:text-xl text-[#fff8ea] leading-tight font-black">
-                {step === 1 && 'Tahap 1: Pilih Arena Lomba'}
+                {step === 1 && 'Tahap 1: Pilih Cabang Lomba'}
                 {step === 2 && 'Tahap 2: Identitas Tim & Instansi'}
-                {step === 3 && 'Tahap 3: Formasi Penjelajah & Ketua'}
-                {step === 4 && 'Tahap 4: Pembayaran & Bukti Ekspedisi'}
-                {step === 5 && 'Tiket Ekspedisi Resmi Diterbitkan!'}
+                {step === 3 && 'Tahap 3: Data Ketua & Anggota'}
+                {step === 4 && 'Tahap 4: Pembayaran & Bukti Transfer'}
+                {step === 5 && 'Pendaftaran Berhasil!'}
               </h3>
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="p-1.5 sm:p-2 rounded-xl bg-[#081c12] hover:bg-[#123824] text-[#fef08a] border border-[#d49b28]/60 transition-all cursor-pointer shrink-0 shadow-md hover:scale-105"
-            aria-label="Tutup formulir pendaftaran"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          {!asPage && (
+            <button
+              onClick={onClose}
+              className="p-1.5 sm:p-2 rounded-lg bg-[#081c12] hover:bg-[#123824] text-[#fef08a] border border-[#d49b28]/60 transition-all cursor-pointer shrink-0 shadow-md"
+              aria-label="Tutup formulir pendaftaran"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* ── STEP TABS ── */}
@@ -801,6 +810,18 @@ export default function RegistrationModal({
           </div>
         )}
       </div>
+  );
+
+  if (asPage) {
+    return formCard;
+  }
+
+  return (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
+    >
+      {formCard}
     </div>
   );
 }
