@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -33,17 +33,8 @@ function CompassMarker({ className = 'w-3.5 h-3.5' }: { className?: string }) {
 }
 
 export default function Navbar({ onRegisterClick }: NavbarProps) {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const navLinks = [
     { name: 'HOME', href: '/', isActive: pathname === '/' },
@@ -54,23 +45,17 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
 
   return (
     <div className="fixed top-3 sm:top-4 inset-x-0 z-50 flex justify-center px-3 sm:px-6 pointer-events-none">
-      <header
-        className={`pointer-events-auto w-full max-w-6xl rounded-2xl md:rounded-full transition-all duration-300 border shadow-[0_12px_36px_rgba(4,16,9,0.75)] backdrop-blur-md ${
-          isScrolled
-            ? 'bg-[#06180f]/70 border-[#f5b324]/55 py-2 px-4 sm:px-6'
-            : 'bg-[#082014]/60 border-[#d49b28]/40 py-2.5 px-4 sm:px-6'
-        }`}
-      >
+      <header className="pointer-events-auto w-full max-w-[1020px] rounded-3xl border border-[#d49b28]/45 bg-[#05140c]/85 py-2 px-4 sm:px-6 ring-1 ring-inset ring-[#fde047]/10 shadow-[0_14px_40px_rgba(2,10,6,0.82)] backdrop-blur-xl">
         <div className="flex items-center justify-between gap-4">
-          {/* Left: Cat Explorer Mascot Logo */}
+          {/* Left: Official ISFEST 2027 Logo */}
           <Link href="/" className="flex items-center shrink-0 group" aria-label="ISFEST 2027 Home">
-            <div className="relative w-10 h-10 flex items-center justify-center rounded-full bg-[#123d25]/70 border border-[#d49b28]/50 p-0.5 group-hover:scale-105 group-hover:border-[#fde047] transition-all">
+            <div className="relative w-14 h-11 sm:w-[70px] sm:h-13 -my-1 flex items-center justify-center group-hover:scale-105 transition-transform">
               <Image
-                src="/assets/adventure/cat-mascot.webp"
+                src="/logo isfest/logo-isfest.png"
                 alt="ISFEST 2027 Logo"
-                width={36}
-                height={36}
-                className="object-contain drop-shadow-[0_2px_8px_rgba(245,179,36,0.35)]"
+                fill
+                sizes="(max-width: 640px) 56px, 70px"
+                className="object-contain scale-115 drop-shadow-[0_2px_12px_rgba(245,179,36,0.45)]"
                 priority
               />
             </div>
@@ -84,8 +69,8 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
                 href={link.href}
                 className={`inline-flex items-center gap-2 text-xs tracking-[0.16em] uppercase transition-all whitespace-nowrap ${
                   link.isActive
-                    ? 'text-[#fde047] font-extrabold drop-shadow-[0_0_10px_rgba(253,224,71,0.55)]'
-                    : 'text-[#a6c2ab] hover:text-[#f4ede0] font-bold'
+                    ? 'text-[#fde047] font-extrabold drop-shadow-[0_0_12px_rgba(253,224,71,0.65)]'
+                    : 'text-[#c2dec7] hover:text-[#fef3c7] font-bold'
                 }`}
               >
                 {link.isActive && <JungleLeafMarker className="w-3.5 h-3.5 text-[#fde047] shrink-0" flip />}
@@ -99,7 +84,7 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href="/admin/login"
-              className="hidden sm:inline-flex items-center justify-center px-5 py-2 rounded-xl border border-[#d49b28]/45 hover:border-[#fde047] text-xs font-bold tracking-[0.14em] uppercase text-[#d8eadb] hover:text-[#fde047] hover:bg-[#164e2d]/40 transition-all whitespace-nowrap"
+              className="hidden sm:inline-flex items-center justify-center px-5 py-2 rounded-xl bg-[#071b11]/65 border border-[#d49b28]/50 hover:border-[#fde047] text-xs font-bold tracking-[0.14em] uppercase text-[#e6f2e8] hover:text-[#fde047] hover:bg-[#103822]/70 transition-all whitespace-nowrap"
             >
               MASUK
             </Link>
@@ -112,7 +97,7 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
                   window.location.href = '/daftar';
                 }
               }}
-              className="hidden md:inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-[#fde047] to-[#f5b324] hover:from-[#fef08a] hover:to-[#facc15] text-[#06180e] text-xs font-black tracking-[0.14em] uppercase shadow-[0_0_20px_rgba(245,179,36,0.45)] hover:scale-105 transition-all cursor-pointer whitespace-nowrap"
+              className="hidden md:inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-[#fde047] via-[#facc15] to-[#f5b324] hover:from-[#fef08a] hover:to-[#fde047] text-[#06180e] text-xs font-black tracking-[0.14em] uppercase shadow-[0_0_22px_rgba(250,204,21,0.45)] hover:scale-105 transition-all cursor-pointer whitespace-nowrap"
             >
               <span>DAFTAR</span>
               <CompassMarker className="w-3.5 h-3.5 text-[#06180e] shrink-0" />

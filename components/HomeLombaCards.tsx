@@ -16,28 +16,28 @@ const MASCOT_BY_ID: Record<string, { src: string; tags: [string, string] }> = {
 
 export default function HomeLombaCards() {
   return (
-    <section className="relative pt-14 sm:pt-16 pb-8 sm:pb-3 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
+    <section className="relative pt-24 sm:pt-24 pb-4 sm:pb-3 px-3 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
       {/* Section Header */}
-      <div className="text-center mb-5 sm:mb-7">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#081c12]/80 backdrop-blur-md border border-[#d49b28]/45 mb-1.5 shadow-lg">
-          <Compass className="w-3.5 h-3.5 text-[#f5b324]" />
-          <span className="font-adventure text-[10px] text-[#f5b324] tracking-[0.22em]">
+      <div className="text-center mb-2.5 sm:mb-5">
+        <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-[#081c12]/80 backdrop-blur-md border border-[#d49b28]/45 mb-1 sm:mb-1.5 shadow-lg">
+          <Compass className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#f5b324]" />
+          <span className="font-adventure text-[9px] sm:text-[10px] text-[#f5b324] tracking-[0.22em]">
             ARENA PETUALANGAN
           </span>
         </div>
         <h2
-          className="font-adventure font-black text-xl sm:text-3xl text-[#fef3c7] mb-1 tracking-wide"
+          className="font-adventure font-black text-lg sm:text-3xl text-[#fef3c7] mb-0.5 sm:mb-1 tracking-wide"
           style={{ textShadow: '0 2px 20px rgba(0,0,0,0.85)' }}
         >
           CABANG LOMBA
         </h2>
-        <p className="text-[#e2f2e7]/90 text-[11px] sm:text-xs max-w-lg mx-auto leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
+        <p className="text-[#e2f2e7]/90 text-[10px] sm:text-xs max-w-lg mx-auto leading-snug drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
           Empat jalur trail yang menguji kemampuan terbaikmu. Pilih pathmu dan ukir namamu di ISFEST 2027.
         </p>
       </div>
 
       {/* Cards Grid (2x2) with glowing dotted adventure trail looping around edges */}
-      <div className="relative mb-5 sm:mb-6">
+      <div className="relative mb-3 sm:mb-5">
         <svg
           aria-hidden="true"
           viewBox="-40 0 880 340"
@@ -69,7 +69,7 @@ export default function HomeLombaCards() {
           />
         </svg>
 
-        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-5 sm:gap-y-8">
+        <div className="relative z-10 grid grid-cols-2 gap-2.5 sm:gap-x-5 sm:gap-y-8">
           {COMPETITIONS_DATA.map((comp, idx) => {
             const isAcademic = comp.categoryType === 'academic';
             const meta = MASCOT_BY_ID[comp.id] ?? {
@@ -81,7 +81,7 @@ export default function HomeLombaCards() {
               <Link
                 key={comp.id}
                 href="/lomba"
-                className="group relative flex flex-col justify-between rounded-2xl p-4 sm:p-4.5 transition-all duration-300 ease-out hover:-translate-y-1.5 focus-visible:-translate-y-1.5"
+                className="group relative flex flex-col justify-between rounded-xl sm:rounded-2xl p-2.5 sm:p-4.5 transition-all duration-300 ease-out hover:-translate-y-1.5 focus-visible:-translate-y-1.5"
               >
                 {/* Card Glass Surface & Borders (clipped to rounded-2xl) */}
                 <div
@@ -107,7 +107,7 @@ export default function HomeLombaCards() {
 
                 {/* Interactive Mascot Character on the right — large like reference, peeks over top edge, glows & pops on hover */}
                 <div
-                  className="pointer-events-none absolute -right-1 sm:right-1 -top-5 sm:-top-9 w-32 h-32 sm:w-48 sm:h-48 z-20 transition-all duration-300 ease-out origin-bottom opacity-65 brightness-75 saturate-75 scale-100 group-hover:opacity-100 group-hover:brightness-110 group-hover:saturate-110 group-hover:scale-[1.08] group-hover:-translate-y-2 group-hover:rotate-[-2deg]"
+                  className="pointer-events-none absolute -right-1 sm:right-1 -top-3 sm:-top-9 w-16 h-16 sm:w-48 sm:h-48 z-20 transition-all duration-300 ease-out origin-bottom opacity-75 sm:opacity-65 brightness-75 saturate-75 scale-100 group-hover:opacity-100 group-hover:brightness-110 group-hover:saturate-110 group-hover:scale-[1.08] group-hover:-translate-y-2 group-hover:rotate-[-2deg]"
                 >
                   <Image
                     src={meta.src}
@@ -120,21 +120,21 @@ export default function HomeLombaCards() {
                 </div>
 
                 {/* Top Row: no z-index trap on row so badge can sit above mascot at rest (z-30) and step behind on hover (z-10) */}
-                <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <div className="relative z-30 flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1b5e38] to-[#0c2d1b] border border-[#f5b324]/40 flex items-center justify-center transition-all duration-300 group-hover:border-[#fde047] group-hover:shadow-[0_0_16px_rgba(245,179,36,0.35)]">
+                <div className="flex items-center justify-between gap-1 sm:gap-2 mb-1.5 sm:mb-2.5">
+                  <div className="relative z-30 flex items-center gap-1.5 sm:gap-2.5">
+                    <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#1b5e38] to-[#0c2d1b] border border-[#f5b324]/40 flex items-center justify-center transition-all duration-300 group-hover:border-[#fde047] group-hover:shadow-[0_0_16px_rgba(245,179,36,0.35)]">
                       <CompetitionIcon
                         name={comp.iconName}
-                        className="w-4 h-4 text-[#d49b28] group-hover:text-[#fde047] transition-colors"
+                        className="w-3 h-3 sm:w-4 sm:h-4 text-[#d49b28] group-hover:text-[#fde047] transition-colors"
                       />
                     </div>
-                    <span className="font-adventure text-[10px] tracking-[0.2em] text-[#9ec4ae] group-hover:text-[#fef3c7] font-bold transition-colors">
+                    <span className="font-adventure text-[8px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] text-[#9ec4ae] group-hover:text-[#fef3c7] font-bold transition-colors">
                       TRAIL {String(idx + 1).padStart(2, '0')}
                     </span>
                   </div>
 
                   <span
-                    className={`relative z-30 group-hover:z-10 text-[9px] font-bold tracking-wider px-2.5 py-0.5 rounded-full border backdrop-blur-sm transition-all duration-300 group-hover:opacity-60 ${
+                    className={`hidden sm:inline-block relative z-30 group-hover:z-10 text-[9px] font-bold tracking-wider px-2.5 py-0.5 rounded-full border backdrop-blur-sm transition-all duration-300 group-hover:opacity-60 ${
                       isAcademic
                         ? 'bg-[#0c2e1c]/85 border-[#34d399]/35 text-[#86efac]'
                         : 'bg-[#2c1b07]/85 border-[#f59e0b]/40 text-[#fcd34d]'
@@ -145,14 +145,14 @@ export default function HomeLombaCards() {
                 </div>
 
                 {/* Middle: Title, Tagline & 2 Skill Tags (constrained left so large mascot stays unobstructed) */}
-                <div className="relative z-10 max-w-[60%] sm:max-w-[58%] mb-3">
-                  <h3 className="font-adventure font-black text-sm sm:text-base text-[#f4ede0] tracking-wide leading-snug mb-1 group-hover:text-[#f5b324] transition-colors duration-300">
+                <div className="relative z-10 max-w-[72%] sm:max-w-[58%] mb-2 sm:mb-3">
+                  <h3 className="font-adventure font-black text-xs sm:text-base text-[#f4ede0] tracking-wide leading-snug mb-0.5 sm:mb-1 group-hover:text-[#f5b324] transition-colors duration-300">
                     {comp.title}
                   </h3>
-                  <p className="text-[10.5px] sm:text-[11px] text-[#9ec4ae] group-hover:text-[#d5eadc] leading-snug line-clamp-2 mb-2 transition-colors">
+                  <p className="text-[9.5px] sm:text-[11px] text-[#9ec4ae] group-hover:text-[#d5eadc] leading-snug line-clamp-2 mb-1.5 sm:mb-2 transition-colors">
                     {comp.tagline}
                   </p>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="hidden sm:flex flex-wrap items-center gap-1.5">
                     {meta.tags.map((tag) => (
                       <span
                         key={tag}
@@ -165,21 +165,21 @@ export default function HomeLombaCards() {
                 </div>
 
                 {/* Bottom Divider + Meta Chips + DETAIL CTA */}
-                <div className="relative z-30 pt-2 border-t border-[#d49b28]/20 group-hover:border-[#f5b324]/40 flex items-center justify-between gap-2 transition-colors">
-                  <div className="flex flex-wrap items-center gap-1.5 text-[9.5px] sm:text-[10px] text-[#dcebe2]">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0a2316]/95 border border-[#2a6e3f]/50">
+                <div className="relative z-30 pt-1.5 sm:pt-2 border-t border-[#d49b28]/20 group-hover:border-[#f5b324]/40 flex items-center justify-between gap-1 sm:gap-2 transition-colors">
+                  <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 text-[8.5px] sm:text-[10px] text-[#dcebe2]">
+                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0a2316]/95 border border-[#2a6e3f]/50">
                       <Users className="w-3 h-3 text-[#d49b28] group-hover:text-[#f5b324] transition-colors" />
                       {comp.members}
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0a2316]/95 border border-[#d49b28]/35 font-semibold text-[#fef3c7]">
-                      <Trophy className="w-3 h-3 text-[#d49b28] group-hover:text-[#f5b324] transition-colors" />
+                    <span className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md bg-[#0a2316]/95 border border-[#d49b28]/35 font-semibold text-[#fef3c7]">
+                      <Trophy className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#d49b28] group-hover:text-[#f5b324] transition-colors" />
                       {comp.prizepool}
                     </span>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 font-adventure text-[10px] font-bold text-[#a4c8b2] group-hover:text-[#f5b324] shrink-0 group-hover:translate-x-0.5 transition-all">
+                  <span className="inline-flex items-center gap-0.5 sm:gap-1 font-adventure text-[8.5px] sm:text-[10px] font-bold text-[#a4c8b2] group-hover:text-[#f5b324] shrink-0 group-hover:translate-x-0.5 transition-all">
                     DETAIL
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   </span>
                 </div>
               </Link>

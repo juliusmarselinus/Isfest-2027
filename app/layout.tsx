@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "ISFEST 2027 | The Nine Trails Adventure",
   description:
-    "Portal resmi kompetisi Information Systems Festival (ISFEST) 2027 Universitas Multimedia Nusantara. Bertema The Nine Trails Adventure — Chase the Unknown, Beyond the Ordinary. Ikuti kompetisi UI/UX, Data Science, Mobile Legends, dan Valorant.",
+    "Portal resmi kompetisi Information Systems Festival (ISFEST) 2027 Universitas Multimedia Nusantara. Bertema The Nine Trails Adventure: Chase the Unknown, Beyond the Ordinary. Ikuti kompetisi UI/UX, Data Science, Mobile Legends, dan Valorant.",
   keywords: [
     "ISFEST 2027",
     "ISFEST UMN",
@@ -20,7 +20,22 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Panitia ISFEST UMN 2027" }],
   icons: {
-    icon: "/assets/adventure/cat-mascot.webp",
+    icon: "/logo isfest/logo-isfest.png",
+    shortcut: "/logo isfest/logo-isfest.png",
+    apple: "/logo isfest/logo-isfest.png",
+  },
+  openGraph: {
+    title: "ISFEST 2027 | The Nine Trails Adventure",
+    description:
+      "Portal resmi kompetisi Information Systems Festival (ISFEST) 2027 Universitas Multimedia Nusantara. Bertema The Nine Trails Adventure: Chase the Unknown, Beyond the Ordinary.",
+    images: ["/logo isfest/logo-isfest.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ISFEST 2027 | The Nine Trails Adventure",
+    description:
+      "Portal resmi kompetisi Information Systems Festival (ISFEST) 2027 Universitas Multimedia Nusantara.",
+    images: ["/logo isfest/logo-isfest.png"],
   },
 };
 

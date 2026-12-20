@@ -41,78 +41,113 @@ export default function LombaPage() {
       {/* Floating Navbar */}
       <Navbar onRegisterClick={() => handleOpenRegister()} />
 
-      <main className="flex-1 pt-24 pb-16">
-        {/* Adventure Sub-Hero Banner */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-          <div className="relative expedition-card p-6 sm:p-8 rounded-2xl border-2 border-[#d49b28] shadow-2xl overflow-hidden bg-gradient-to-r from-[#0a2618] via-[#164e2d] to-[#0a2618] text-[#fff8ea]">
-            <div className="brass-pin pin-tl" />
-            <div className="brass-pin pin-tr" />
-            <div className="brass-pin pin-bl" />
-            <div className="brass-pin pin-br" />
+      <main className="relative flex-1">
+        {/* ── OPEN SCENIC HERO: FULL JUNGLE LANTERNS ── */}
+        <section className="relative min-h-[100svh] flex items-center pt-28 pb-20 sm:pt-32 sm:pb-24 overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: 'url(/assets/admin/jungle-lanterns.webp)' }}
+          />
+          {/* Minimal scrim: keeps the entire jungle-lanterns illustration visible top to bottom */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(8,14,12,0.28) 0%, rgba(8,14,12,0.12) 55%, rgba(10,16,13,0.45) 84%, #0a100d 100%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 60% 70% at 24% 50%, rgba(8,14,12,0.5) 0%, transparent 75%)',
+            }}
+          />
 
-            <div className="p-6 bg-[#081c12]/80 border border-[#d49b28]/50 rounded-xl relative">
-              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                <div>
-                  <div className="inline-block text-[10px] font-adventure mb-2 px-3 py-1 rounded-full bg-[#164e2d] border border-[#f5b324] text-[#fef08a]">
-                    <span className="flex items-center gap-1.5 font-bold">
-                      <AdventureBadgeIcon className="w-3.5 h-3.5 text-[#f5b324]" />
-                      <span>HALAMAN RESMI KOMPETISI • 4 CABANG LOMBA EKSPEDISI</span>
-                    </span>
-                  </div>
+          <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="inline-flex items-center gap-2 text-[10px] sm:text-[11px] font-adventure mb-4 px-3.5 py-1 rounded-full bg-[#0a120e]/75 backdrop-blur-md border border-[#f5b324]/55 text-[#fde047] shadow-lg">
+              <AdventureBadgeIcon className="w-3.5 h-3.5 text-[#f5b324]" />
+              <span className="font-bold tracking-[0.18em]">4 JALUR TRAIL • ISFEST 2027</span>
+            </div>
 
-                  <h1 className="font-adventure text-2xl sm:text-4xl text-[#fff8ea] font-black mb-2 leading-tight">
-                    ARENA SAYEMBARA EKSPEDISI
-                  </h1>
+            <h1
+              className="font-adventure text-3xl sm:text-5xl text-[#fff8ea] font-black mb-3 leading-[1.1] tracking-wide max-w-3xl"
+              style={{ textShadow: '0 4px 24px rgba(0,0,0,0.85)' }}
+            >
+              CABANG <span className="text-[#f5b324]">LOMBA</span>
+            </h1>
 
-                  <p className="text-xs sm:text-sm text-[#cbdad0] max-w-2xl leading-relaxed font-medium">
-                    Pilih dari 4 cabang perlombaan bergengsi: <strong className="text-[#f5b324]">2 Cabang Akademik</strong> (UI/UX Competition & Data Competition) serta <strong className="text-[#f5b324]">2 Cabang Non-Akademik</strong> (Mobile Legends & Valorant). Baca aturan lomba, unduh guidebook resmi, dan daftarkan tim Anda sebelum kuota penuh.
-                  </p>
-                </div>
+            <p
+              className="text-sm sm:text-base text-[#eef5f0] max-w-2xl leading-relaxed font-medium mb-7"
+              style={{ textShadow: '0 2px 12px rgba(0,0,0,0.85)' }}
+            >
+              Empat jalur trail yang menguji kemampuan terbaikmu, terdiri dari <strong className="text-[#fde047]">2 Cabang Akademik</strong> (UI/UX &amp; Data Competition) dan{' '}
+              <strong className="text-[#fde047]">2 Cabang Non-Akademik</strong> (Mobile Legends &amp; Valorant). Pilih pathmu, unduh guidebook resmi, dan ukir namamu di ISFEST 2027.
+            </p>
 
-                {/* Right Bounty Box */}
-                <div className="p-4 rounded-xl border-2 border-[#d49b28] text-center shrink-0 w-full md:w-auto bg-[#0a2618] shadow-md">
-                  <div className="flex items-center justify-center gap-2 mb-1">
-                    <Trophy className="w-5 h-5 text-[#f5b324]" />
-                    <span className="font-cowboy text-lg sm:text-xl text-[#28150d]">
-                      RP 21 JUTA+
-                    </span>
-                  </div>
-                  <span className="text-[10px] uppercase font-cowboy tracking-wider text-[#5c3a21] block font-bold">
-                    TOTAL DANA PEMBINAAN RESMI
-                  </span>
-                  <button
-                    onClick={() => handleOpenRegister()}
-                    className="mt-3 w-full py-2 px-4 rounded-lg font-cowboy text-xs text-[#fdfaf4] btn-leather cursor-pointer shadow-md"
-                  >
-                    DAFTAR SEKARANG
-                  </button>
-                </div>
+            {/* Clean Inline Action & Stat Row */}
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <button
+                onClick={() => handleOpenRegister()}
+                className="inline-flex items-center gap-2 py-3 px-6 rounded-full font-adventure font-black text-xs sm:text-sm tracking-wider text-[#081c12] bg-gradient-to-r from-[#fde047] to-[#f5b324] hover:from-[#fef08a] hover:to-[#fcd34d] transition-all cursor-pointer shadow-[0_8px_28px_rgba(245,179,36,0.45)] hover:scale-[1.03]"
+              >
+                <span>DAFTAR SEKARANG</span>
+              </button>
+
+              <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#0a120e]/80 backdrop-blur-md border border-[#d49b28]/45 shadow-lg">
+                <Trophy className="w-4 h-4 text-[#f5b324]" />
+                <span className="text-xs text-[#d5e4da] font-medium">Total Prizepool</span>
+                <span className="font-adventure font-black text-sm text-[#fde047]">RP 21 JUTA+</span>
               </div>
 
-              {/* Decorative bottom line */}
-              <div className="mt-4 pt-3 border-t-2 border-[#be592e]/30 flex items-center justify-between text-[11px] text-[#5c3a21] font-semibold">
-                <div className="flex items-center gap-2">
-                  <JungleLeafIcon className="w-3.5 h-3.5 text-[#164e2d]" />
-                  <span>Sertifikat Nasional Berpredikat dari Universitas Multimedia Nusantara</span>
-                </div>
-                <Link href="/#linimasa" className="hover:text-[#be592e] font-cowboy hidden sm:inline-flex items-center gap-1 transition-colors">
-                  <MapPin className="w-3.5 h-3.5" />
-                  <span>Lihat Rute Linimasa</span>
-                </Link>
-              </div>
+              <Link
+                href="/#linimasa"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-adventure font-bold text-[#e6efe9] hover:text-[#fde047] transition-colors"
+                style={{ textShadow: '0 2px 8px rgba(0,0,0,0.85)' }}
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#f5b324]" />
+                <span>Lihat Linimasa</span>
+              </Link>
+            </div>
+
+            <div className="mt-6 flex items-center gap-2 text-xs text-[#e0ece4] font-medium" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.85)' }}>
+              <JungleLeafIcon className="w-3.5 h-3.5 text-[#4ade80] shrink-0" />
+              <span>Sertifikat Nasional Resmi dari Universitas Multimedia Nusantara</span>
             </div>
           </div>
+        </section>
+
+        {/* ── ARENA SECTION + FOOTER WITH SEAMLESS CABIN NIGHT BACKDROP ── */}
+        <div className="relative overflow-hidden bg-[#0a100d]">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-80 pointer-events-none"
+            style={{ backgroundImage: 'url(/assets/admin/cabin-night.webp)' }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(180deg, #0a100d 0%, rgba(10,16,13,0.42) 16%, rgba(10,16,13,0.52) 78%, rgba(8,14,11,0.72) 100%)',
+            }}
+          />
+
+          <div className="relative z-10 pb-4">
+            <CompetitionSection
+              onViewDetail={handleOpenDetail}
+              onRegister={handleOpenRegister}
+            />
+          </div>
+
+          <div className="relative z-10">
+            <Footer />
+          </div>
         </div>
-
-        {/* Section Competitions Filter & Cards Grid */}
-        <CompetitionSection
-          onViewDetail={handleOpenDetail}
-          onRegister={handleOpenRegister}
-        />
       </main>
-
-      {/* Footer */}
-      <Footer />
 
       {/* Modal Detail */}
       <CompetitionDetailModal

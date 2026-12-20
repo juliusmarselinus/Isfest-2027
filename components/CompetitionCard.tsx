@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { Competition } from '@/lib/competitions-data';
 import CompetitionIcon from './CompetitionIcon';
 import { Users, Award, FileText, Trophy, Sparkles } from 'lucide-react';
-import { CompassIcon, AdventureBadgeIcon } from './AdventureSvg';
 
 interface CompetitionCardProps {
   competition: Competition;
@@ -12,109 +12,132 @@ interface CompetitionCardProps {
   onRegister: (comp: Competition) => void;
 }
 
+const MASCOT_BY_ID: Record<string, string> = {
+  uiux: '/assets/lomba/uiux.webp',
+  data: '/assets/lomba/datcom.webp',
+  mlbb: '/assets/lomba/mole.webp',
+  valo: '/assets/lomba/valo.webp',
+};
+
 export default function CompetitionCard({ competition, onViewDetail, onRegister }: CompetitionCardProps) {
   const activeWave = competition.waves.find((w) => w.status === 'active') || competition.waves[0];
   const regularWave = competition.waves.find((w) => w.wave === 2) || competition.waves[competition.waves.length - 1];
+  const mascotSrc = MASCOT_BY_ID[competition.id] ?? '/assets/lomba/uiux.webp';
+  const isAcademic = competition.categoryType === 'academic';
 
   return (
-    <div className="expedition-card p-5 flex flex-col justify-between group">
-      {/* 4 Corner Brass Pins */}
-      <div className="brass-pin pin-tl" />
-      <div className="brass-pin pin-tr" />
-      <div className="brass-pin pin-bl" />
-      <div className="brass-pin pin-br" />
+    <div className="group relative rounded-3xl p-5 sm:p-6 flex flex-col justify-between overflow-hidden backdrop-blur-md border border-[#d49b28]/35 ring-1 ring-inset ring-[#fef3c7]/10 transition-all duration-300 hover:-translate-y-1 hover:border-[#f5b324] hover:shadow-[0_18px_45px_-8px_rgba(245,179,36,0.3)] bg-[#0a120e]/78">
+      {/* Top gold accent */}
+      <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#f5b324]/60 to-transparent opacity-60 group-hover:opacity-100 transition-opacity" />
 
-      {/* Inner Frame */}
-      <div className="p-4 flex flex-col justify-between h-full bg-[#f8f4e8] border-2 border-[#164e2d] rounded-xl relative shadow-inner">
-        <div>
-          {/* Header Badge */}
-          <div className="text-center pb-2.5 border-b-2 border-[#164e2d]/30 mb-3">
-            <span className="font-adventure text-xl sm:text-2xl font-black tracking-widest text-[#081c12] block leading-none">
-              EKSPEDISI ISFEST
-            </span>
-            <span className="text-[10px] font-adventure tracking-wider text-[#164e2d] uppercase font-bold mt-1 block">
-              ★ {competition.category} ★
-            </span>
-          </div>
-
-          {/* Emblem Box */}
-          <div className="w-full py-4 px-3 mb-3.5 rounded-xl bg-[#eef7f0] border-2 border-[#164e2d]/60 text-center shadow-inner flex flex-col items-center justify-center">
-            <div className="w-12 h-12 rounded-xl bg-[#081c12] border border-[#d49b28] flex items-center justify-center mb-1.5 text-[#f5b324] group-hover:scale-105 transition-transform shadow-md">
-              <CompetitionIcon name={competition.iconName} className="w-6 h-6 text-[#f5b324]" />
+      <div className="relative z-10">
+        {/* Top Row: Icon + Category Badge */}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#12261b] border border-[#f5b324]/45 flex items-center justify-center shadow-md shrink-0">
+              <CompetitionIcon name={competition.iconName} className="w-4.5 h-4.5 text-[#f5b324]" />
             </div>
-            <div className="font-adventure text-xs text-[#081c12] uppercase tracking-wider font-bold">
+            <span className="font-adventure text-[10px] tracking-[0.16em] text-[#c2d4c8] uppercase font-bold truncate">
               {competition.subtitle}
-            </div>
+            </span>
           </div>
 
-          {/* Title */}
-          <h3 className="font-adventure text-base sm:text-lg text-[#081c12] font-black tracking-wide mb-1.5 group-hover:text-[#164e2d] transition-colors leading-snug">
-            {competition.title}
-          </h3>
-          <p className="text-xs text-[#3a5240] leading-relaxed mb-4 line-clamp-2">
-            {competition.tagline}
-          </p>
+          <span
+            className={`text-[10px] font-bold tracking-wider px-3 py-1 rounded-full border shrink-0 ${
+              isAcademic
+                ? 'bg-[#0f291c]/90 border-[#34d399]/40 text-[#86efac]'
+                : 'bg-[#2c1b07]/90 border-[#f59e0b]/45 text-[#fcd34d]'
+            }`}
+          >
+            {isAcademic ? 'AKADEMIK' : 'NON-AKADEMIK'}
+          </span>
+        </div>
 
-          {/* Team Info */}
-          <div className="space-y-1.5 text-[11px] text-[#243d2c] border-t-2 border-[#164e2d]/20 pt-2.5 mb-3 bg-[#e8f2ea] p-2 rounded-lg">
-            <div className="flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-[#164e2d]" />
-              <span className="font-bold text-[#081c12]">Formasi Tim:</span>
-              <span className="text-[#164e2d] font-semibold">{competition.members}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-[#164e2d]" />
-              <span className="font-bold text-[#081c12]">Kelayakan:</span>
-              <span className="text-[#3a5240] truncate">{competition.eligibility}</span>
-            </div>
+        {/* Middle Flex Row: Title & Tagline on left, Mascot on right (never overlaps text) */}
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex-1 min-w-0">
+            <h3 className="font-adventure text-lg sm:text-xl text-[#fff8ea] font-black tracking-wide mb-1.5 group-hover:text-[#fde047] transition-colors leading-snug">
+              {competition.title}
+            </h3>
+            <p className="text-xs text-[#c8d8ce] leading-relaxed line-clamp-3">
+              {competition.tagline}
+            </p>
+          </div>
+
+          <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 group-hover:scale-105 transition-transform duration-300">
+            <Image
+              src={mascotSrc}
+              alt={`${competition.title} Mascot`}
+              fill
+              unoptimized
+              sizes="112px"
+              className="object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.75)]"
+            />
           </div>
         </div>
 
-        {/* Pricing & Actions */}
-        <div className="pt-2 border-t-2 border-[#164e2d]/20">
-          {/* Prize Box */}
-          <div className="bg-[#164e2d] border-2 border-[#d49b28] rounded-xl p-2.5 mb-3 text-center shadow-sm">
-            <span className="text-[9px] font-adventure tracking-widest uppercase text-[#fff8ea] flex items-center justify-center gap-1.5">
-              <Trophy className="w-3.5 h-3.5 text-[#f5b324]" />
-              <span>TOTAL DANA PEMBINAAN</span>
+        {/* Team Info */}
+        <div className="space-y-1.5 text-[11px] text-[#d5eadc] border border-[#d49b28]/25 py-2.5 px-3 mb-4 bg-black/30 rounded-xl">
+          <div className="flex items-center gap-2">
+            <Users className="w-3.5 h-3.5 text-[#f5b324] shrink-0" />
+            <span className="font-bold text-[#fef3c7]">Anggota Tim:</span>
+            <span className="text-[#c8d8ce] font-semibold">{competition.members}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Award className="w-3.5 h-3.5 text-[#f5b324] shrink-0" />
+            <span className="font-bold text-[#fef3c7]">Peserta:</span>
+            <span className="text-[#c8d8ce] truncate">{competition.eligibility}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Pricing & Actions */}
+      <div className="relative z-10 pt-3 border-t border-[#d49b28]/20">
+        {/* Prize & Fee Row */}
+        <div className="flex items-center justify-between gap-3 bg-black/35 border border-[#d49b28]/30 rounded-xl px-3.5 py-2.5 mb-3.5">
+          <div>
+            <span className="text-[9px] font-adventure tracking-widest uppercase text-[#b8cabf] flex items-center gap-1">
+              <Trophy className="w-3 h-3 text-[#f5b324]" />
+              <span>PRIZEPOOL</span>
             </span>
-            <div className="font-adventure text-xl sm:text-2xl text-[#fef08a] font-black tracking-wider drop-shadow-sm">
+            <div className="font-adventure text-lg sm:text-xl text-[#fde047] font-black tracking-wide">
               {competition.prizepool}
             </div>
           </div>
 
-          {/* Registration Price */}
-          <div className="flex items-center justify-between mb-3 text-xs px-1">
-            <span className="text-[#3a5240] text-[11px] font-bold">Biaya Masuk:</span>
-            <div className="text-right">
+          <div className="text-right">
+            <span className="text-[9px] font-adventure tracking-widest uppercase text-[#b8cabf] block">
+              BIAYA PENDAFTARAN
+            </span>
+            <div>
               {regularWave && regularWave.priceNumber > activeWave.priceNumber && (
-                <span className="text-[10px] text-rose-700 line-through mr-1.5 opacity-70">
+                <span className="text-[10px] text-rose-400 line-through mr-1.5 opacity-80">
                   {regularWave.price}
                 </span>
               )}
-              <span className="font-adventure text-sm sm:text-base text-[#081c12] font-black">
+              <span className="font-adventure text-sm sm:text-base text-[#fff8ea] font-black">
                 {activeWave.price}
               </span>
             </div>
           </div>
+        </div>
 
-          {/* Buttons */}
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={() => onViewDetail(competition)}
-              className="py-2.5 px-2 rounded-xl text-xs font-adventure text-[#081c12] bg-[#eef7f0] hover:bg-[#d8edd9] border-2 border-[#164e2d] transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-sm font-bold"
-            >
-              <FileText className="w-3.5 h-3.5 text-[#164e2d]" />
-              <span>Detail & Rules</span>
-            </button>
-            <button
-              onClick={() => onRegister(competition)}
-              className="py-2.5 px-2 rounded-xl text-xs font-adventure tracking-wider text-[#081c12] bg-[#f5b324] hover:bg-[#fcd34d] border border-[#d49b28] cursor-pointer flex items-center justify-center gap-1.5 shadow-md font-black"
-            >
-              <Sparkles className="w-4 h-4 text-[#081c12]" />
-              <span>Daftar Lomba</span>
-            </button>
-          </div>
+        {/* Buttons */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            onClick={() => onViewDetail(competition)}
+            className="py-2.5 px-3 rounded-xl text-xs font-adventure text-[#fef3c7] bg-white/5 hover:bg-white/10 border border-[#d49b28]/45 hover:border-[#f5b324] transition-all cursor-pointer flex items-center justify-center gap-1.5 font-bold"
+          >
+            <FileText className="w-3.5 h-3.5 text-[#f5b324]" />
+            <span>Detail & Rules</span>
+          </button>
+          <button
+            onClick={() => onRegister(competition)}
+            className="py-2.5 px-3 rounded-xl text-xs font-adventure tracking-wider text-[#081c12] bg-gradient-to-r from-[#fde047] to-[#f5b324] hover:from-[#fef08a] hover:to-[#fcd34d] transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-[0_0_18px_rgba(245,179,36,0.3)] font-black"
+          >
+            <Sparkles className="w-4 h-4 text-[#081c12]" />
+            <span>Daftar Lomba</span>
+          </button>
         </div>
       </div>
     </div>

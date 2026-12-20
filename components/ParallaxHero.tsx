@@ -49,6 +49,8 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
   const leaf2Ref = useRef<HTMLDivElement>(null);
   const leaf3Ref = useRef<HTMLDivElement>(null);
   const leaf4Ref = useRef<HTMLDivElement>(null);
+  const leaf5Ref = useRef<HTMLDivElement>(null);
+  const leaf6Ref = useRef<HTMLDivElement>(null);
   const curtainRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
   const [inWaterfall, setInWaterfall] = useState(true);
@@ -60,10 +62,6 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
     let targetP = 0;
 
     const computeTarget = () => {
-      if (window.innerWidth < 640) {
-        targetP = 0;
-        return;
-      }
       const container = containerRef.current;
       if (!container) return;
       const rect = container.getBoundingClientRect();
@@ -170,50 +168,68 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
 
       // Leaf 1: Sweeps in from bottom-left to cover left + center
       if (leaf1Ref.current) {
-        const x = -65 + leafAmount * 55;
-        const y = 48 - leafAmount * 52;
+        const x = -65 + leafAmount * 62;
+        const y = 50 - leafAmount * 56;
         const r = -22 + leafAmount * 18;
-        const s = 0.95 + leafAmount * 0.6;
+        const s = 0.98 + leafAmount * 0.65;
         leaf1Ref.current.style.opacity = leafAlpha;
         leaf1Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
       }
 
       // Leaf 2: Sweeps in from bottom-right to cover right + center (mirrored)
       if (leaf2Ref.current) {
-        const x = 65 - leafAmount * 55;
-        const y = 48 - leafAmount * 52;
+        const x = 65 - leafAmount * 62;
+        const y = 50 - leafAmount * 56;
         const r = 24 - leafAmount * 18;
-        const s = 0.95 + leafAmount * 0.62;
+        const s = 0.98 + leafAmount * 0.67;
         leaf2Ref.current.style.opacity = leafAlpha;
         leaf2Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s}) scaleX(-1)`;
       }
 
       // Leaf 3: Sweeps in from top-left to cover top-left + center
       if (leaf3Ref.current) {
-        const x = -65 + leafAmount * 55;
-        const y = -44 + leafAmount * 50;
+        const x = -65 + leafAmount * 62;
+        const y = -48 + leafAmount * 54;
         const r = 115 + leafAmount * 18;
-        const s = 0.9 + leafAmount * 0.64;
+        const s = 0.95 + leafAmount * 0.68;
         leaf3Ref.current.style.opacity = leafAlpha;
         leaf3Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
       }
 
       // Leaf 4: Sweeps in from top-right to cover top-right + center (mirrored)
       if (leaf4Ref.current) {
-        const x = 65 - leafAmount * 55;
-        const y = -44 + leafAmount * 50;
+        const x = 65 - leafAmount * 62;
+        const y = -48 + leafAmount * 54;
         const r = -118 - leafAmount * 16;
-        const s = 0.9 + leafAmount * 0.66;
+        const s = 0.95 + leafAmount * 0.70;
         leaf4Ref.current.style.opacity = leafAlpha;
         leaf4Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s}) scaleX(-1)`;
       }
 
-      // Soft emerald mist cushion behind leaves at peak closure (tighter on mobile so zero gaps show)
+      // Leaf 5: Top-center bridge leaf (eliminates any top V-gap)
+      if (leaf5Ref.current) {
+        const y = -72 + leafAmount * 64;
+        const r = 135 - leafAmount * 8;
+        const s = 0.95 + leafAmount * 0.68;
+        leaf5Ref.current.style.opacity = leafAlpha;
+        leaf5Ref.current.style.transform = `translate3d(-50%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
+      }
+
+      // Leaf 6: Bottom-center bridge leaf (eliminates any bottom center gap)
+      if (leaf6Ref.current) {
+        const y = 72 - leafAmount * 64;
+        const r = -42 + leafAmount * 8;
+        const s = 0.95 + leafAmount * 0.68;
+        leaf6Ref.current.style.opacity = leafAlpha;
+        leaf6Ref.current.style.transform = `translate3d(-50%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
+      }
+
+      // Full emerald safety backing behind leaves at peak closure (zero bleed-through)
       if (curtainRef.current) {
-        const inPeak = Math.max(0, Math.min(1, (p - 0.46) / 0.09));
-        const outPeak = Math.max(0, Math.min(1, (0.68 - p) / 0.09));
+        const inPeak = Math.max(0, Math.min(1, (p - 0.44) / 0.06));
+        const outPeak = Math.max(0, Math.min(1, (0.68 - p) / 0.06));
         const peak = Math.min(inPeak, outPeak);
-        curtainRef.current.style.opacity = String(peak * peak * (3 - 2 * peak) * 0.96);
+        curtainRef.current.style.opacity = String(peak * peak * (3 - 2 * peak));
       }
     };
 
@@ -255,7 +271,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
   return (
     <section
       ref={containerRef}
-      className="relative w-full z-20 h-[100svh] sm:h-[240vh]"
+      className="relative w-full h-[210vh] sm:h-[240vh]"
     >
       {/* Sticky Scrollytelling Viewport */}
       <div
@@ -501,10 +517,10 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         {/* Close heroSceneRef before Stage 2 + leaf wipe */}
         </div>
 
-        {/* ── STAGE 2 (DESKTOP): NEW CAMPSITE VALLEY BACKGROUND + CABANG LOMBA CARDS ── */}
+        {/* ── STAGE 2 (MOBILE + DESKTOP): NEW CAMPSITE VALLEY BACKGROUND + CABANG LOMBA CARDS ── */}
         <div
           ref={campSceneRef}
-          className="hidden sm:flex absolute inset-0 z-[38] items-center justify-center overflow-hidden"
+          className="flex absolute inset-0 z-[38] items-center justify-center overflow-hidden"
           style={{ opacity: 0, pointerEvents: 'none' }}
         >
           {/* Painted Campsite Valley Background — static, anchored to bottom so it meets SponsorSection cleanly */}
@@ -537,47 +553,61 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         {/* ── LEAF-GAP SAFETY BACKING (only visible during full leaf closure) ── */}
         <div
           ref={curtainRef}
-          className="absolute inset-0 pointer-events-none z-[41]"
+          className="absolute inset-0 pointer-events-none z-[51]"
           style={{
             opacity: 0,
-            background: '#081c12',
+            background: 'radial-gradient(circle at center, #0d2b1d 0%, #071910 100%)',
           }}
         />
 
-        {/* ── 4-LEAF TROPICAL WIPE (desktop scrollytelling transition) ── */}
+        {/* ── 6-LEAF TROPICAL WIPE (mobile + desktop scrollytelling transition, covers everything) ── */}
         <div
           ref={leaf1Ref}
-          className="hidden sm:block absolute -bottom-[12%] -left-[8%] w-[68vw] max-w-[920px] pointer-events-none will-change-transform z-[42]"
+          className="absolute -bottom-[10%] -left-[10%] w-[130vw] sm:w-[76vw] max-w-none sm:max-w-[1080px] pointer-events-none will-change-transform z-[52]"
           style={{ opacity: 0 }}
         >
           <TropicalLeafSvg variant="sunlit" className="w-full h-auto" />
         </div>
         <div
           ref={leaf2Ref}
-          className="hidden sm:block absolute -bottom-[10%] -right-[8%] w-[68vw] max-w-[920px] pointer-events-none will-change-transform z-[43]"
+          className="absolute -bottom-[10%] -right-[10%] w-[130vw] sm:w-[76vw] max-w-none sm:max-w-[1080px] pointer-events-none will-change-transform z-[53]"
           style={{ opacity: 0 }}
         >
           <TropicalLeafSvg variant="mid" className="w-full h-auto" />
         </div>
         <div
           ref={leaf3Ref}
-          className="hidden sm:block absolute -top-[16%] -left-[6%] w-[64vw] max-w-[880px] pointer-events-none will-change-transform z-[44]"
+          className="absolute -top-[14%] -left-[10%] w-[130vw] sm:w-[74vw] max-w-none sm:max-w-[1040px] pointer-events-none will-change-transform z-[54]"
           style={{ opacity: 0 }}
         >
           <TropicalLeafSvg variant="deep" className="w-full h-auto" />
         </div>
         <div
           ref={leaf4Ref}
-          className="hidden sm:block absolute -top-[14%] -right-[6%] w-[66vw] max-w-[900px] pointer-events-none will-change-transform z-[45]"
+          className="absolute -top-[14%] -right-[10%] w-[130vw] sm:w-[76vw] max-w-none sm:max-w-[1060px] pointer-events-none will-change-transform z-[55]"
           style={{ opacity: 0 }}
         >
           <TropicalLeafSvg variant="sunlit" className="w-full h-auto" />
+        </div>
+        <div
+          ref={leaf5Ref}
+          className="absolute -top-[18%] left-1/2 w-[135vw] sm:w-[74vw] max-w-none sm:max-w-[1040px] pointer-events-none will-change-transform z-[56]"
+          style={{ opacity: 0 }}
+        >
+          <TropicalLeafSvg variant="mid" className="w-full h-auto" />
+        </div>
+        <div
+          ref={leaf6Ref}
+          className="absolute -bottom-[18%] left-1/2 w-[135vw] sm:w-[74vw] max-w-none sm:max-w-[1040px] pointer-events-none will-change-transform z-[57]"
+          style={{ opacity: 0 }}
+        >
+          <TropicalLeafSvg variant="deep" className="w-full h-auto" />
         </div>
 
         {/* Scroll Indicator */}
         <div
           ref={scrollHintRef}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-[#fef3c7] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] animate-bounce pointer-events-none z-50"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-[#fef3c7] drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] animate-bounce pointer-events-none z-40"
         >
           <span className="font-adventure text-[10px] tracking-[0.25em] font-bold">IKUTI JEJAKNYA</span>
           <ChevronDown className="w-4 h-4" />

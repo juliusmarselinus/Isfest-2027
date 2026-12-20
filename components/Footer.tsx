@@ -40,10 +40,10 @@ function TikTokIcon({ className = 'w-4 h-4' }: { className?: string }) {
 
 export default function Footer() {
   return (
-    <footer className="relative bg-[#06150e] py-12 px-4 text-center text-[#94b8a4]">
+    <footer className="relative bg-transparent py-12 px-4 text-center text-[#c2dec7] [text-shadow:0_2px_10px_rgba(0,0,0,0.75)]">
       <div className="max-w-4xl mx-auto flex flex-col items-center gap-4">
         {/* Social Handles */}
-        <div className="flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm font-medium text-[#b5d3c2]">
+        <div className="flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm font-medium text-[#e0efe5]">
           <a
             href="https://instagram.com/isfest_umn"
             target="_blank"
@@ -66,10 +66,10 @@ export default function Footer() {
 
         {/* Copyright & University */}
         <div className="space-y-1.5 mt-1">
-          <p className="text-xs sm:text-sm text-[#89ab98]">
+          <p className="text-xs sm:text-sm text-[#c8dfd0]">
             © 2027 Information Systems Festival
           </p>
-          <p className="text-[10px] tracking-[0.26em] uppercase text-[#567a66]">
+          <p className="text-[10px] tracking-[0.26em] uppercase text-[#90b59e]">
             UNIVERSITAS MULTIMEDIA NUSANTARA
           </p>
         </div>

@@ -39,37 +39,14 @@ export default function HomePage() {
 
       {/* Main Content */}
       <main className="flex-1">
-        {/* 1. 5-Layer Hero -> (Desktop) 4-Leaf Wipe + Cabang Lomba */}
+        {/* 1. 5-Layer Hero -> (Mobile + Desktop) 6-Leaf Wipe + Cabang Lomba */}
         <ParallaxHero onRegisterClick={() => handleOpenRegister()} />
 
-        {/* 1b. Mobile Static Cabang Lomba (fixed section, never clipped by sticky 100svh) */}
-        <section className="relative block sm:hidden overflow-hidden">
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: 'url(/assets/adventure/valley-camp-top.webp)',
-              backgroundSize: 'cover',
-              backgroundPosition: 'bottom center',
-            }}
-          />
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(8,28,18,0.68) 0%, rgba(8,28,18,0.22) 38%, rgba(8,28,18,0.32) 72%, rgba(8,28,18,0.45) 100%)',
-            }}
-          />
-          <div className="relative z-10">
-            <HomeLombaCards />
-          </div>
-        </section>
-
-        {/* 2. Sponsor & Media Partner */}
-        <SponsorSection />
+        {/* 2. Sponsor & Media Partner + Seamless Footer */}
+        <SponsorSection>
+          <Footer />
+        </SponsorSection>
       </main>
-
-      {/* Footer */}
-      <Footer />
 
       {/* Registration Modal */}
       {isRegisterOpen && (

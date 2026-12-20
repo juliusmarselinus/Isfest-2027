@@ -86,12 +86,12 @@ export default function TropicalLeafSvg({
         {/* Subtle comic/painterly halftone dot pattern */}
         <pattern
           id={`${uid}-dots`}
-          width="10"
-          height="10"
+          width="8"
+          height="8"
           patternUnits="userSpaceOnUse"
           patternTransform="rotate(28)"
         >
-          <circle cx="3" cy="3" r="1.4" fill="#081c12" fillOpacity="0.14" />
+          <circle cx="2.5" cy="2.5" r="0.85" fill="#081c12" fillOpacity="0.09" />
         </pattern>
 
         {/* Drop shadow for 3D overlap */}
@@ -101,18 +101,18 @@ export default function TropicalLeafSvg({
       </defs>
 
       <g filter={`url(#${uid}-shadow)`}>
-        {/* ── SUNLIT LEFT BLADE (with characteristic banana-leaf notches) ── */}
+        {/* ── SUNLIT LEFT BLADE (soft natural banana-leaf notches) ── */}
         <path
           d="
             M 95,468
             C 72,425  62,368  70,315
-            L 106,332
+            L 90,324
             L 76,292
             C 86,232  112,175  145,134
-            L 176,162
+            L 164,150
             L 158,118
             C 198,74  252,44  304,36
-            L 312,72
+            L 310,58
             L 326,34
             C 374,29  422,36  456,56
             C 420,96  340,165  265,248
@@ -122,15 +122,15 @@ export default function TropicalLeafSvg({
           fill={`url(#${uid}-light)`}
         />
 
-        {/* ── SHADOW RIGHT BLADE (with deep emerald painterly tones & splits) ── */}
+        {/* ── SHADOW RIGHT BLADE (with deep emerald painterly tones & soft splits) ── */}
         <path
           d="
             M 456,56
             C 476,82  470,136  442,188
-            L 382,178
+            L 408,182
             L 432,208
             C 402,268  352,334  296,386
-            L 252,356
+            L 272,368
             L 282,400
             C 228,444  162,464  112,468
             C 146,410  202,332  274,250
@@ -161,20 +161,20 @@ export default function TropicalLeafSvg({
           d="
             M 95,468
             C 72,425  62,368  70,315
-            L 106,332
+            L 90,324
             L 76,292
             C 86,232  112,175  145,134
-            L 176,162
+            L 164,150
             L 158,118
             C 198,74  252,44  304,36
-            L 312,72
+            L 310,58
             L 326,34
             C 374,29  422,36  456,56
             C 476,82  470,136  442,188
-            L 382,178
+            L 408,182
             L 432,208
             C 402,268  352,334  296,386
-            L 252,356
+            L 272,368
             L 282,400
             C 228,444  162,464  112,468
             Z
