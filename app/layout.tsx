@@ -4,7 +4,10 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ISFEST 2027 | The Nine Trails Adventure",
+  title: {
+    default: "ISFEST UMN 2027 | The Nine Trails Adventure",
+    template: "%s | ISFEST UMN 2027",
+  },
   description:
     "Portal resmi kompetisi Information Systems Festival (ISFEST) 2027 Universitas Multimedia Nusantara. Bertema The Nine Trails Adventure: Chase the Unknown, Beyond the Ordinary. Ikuti kompetisi UI/UX, Data Science, Mobile Legends, dan Valorant.",
   keywords: [

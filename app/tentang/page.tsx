@@ -1,157 +1,175 @@
-'use client';
-
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import RegistrationModal from '@/components/RegistrationModal';
-import { CompassIcon, AdventureBadgeIcon, JungleLeafIcon, ScrollMapIcon } from '@/components/AdventureSvg';
-import { Compass, Sparkles, MapPin, Award, Users, ChevronRight, Target } from 'lucide-react';
+import Navbar from '@/components/layout/Navbar';
+import Footer from '@/components/layout/Footer';
+import { CompassIcon, ScrollMapIcon } from '@/components/shared/AdventureSvg';
+import { Compass, Target } from 'lucide-react';
 
 export default function TentangPage() {
-  const [modalOpen, setModalOpen] = useState(false);
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#081c12] text-[#f4ede0]">
-      <Navbar onRegisterClick={() => setModalOpen(true)} />
+    <div className="relative min-h-screen flex flex-col bg-[#081c12] text-[#f4ede0]">
+      {/* Scenic Full-Size Jungle Valley Background */}
+      <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
+        <div
+          className="absolute inset-0 bg-cover md:bg-[length:100%_100%] bg-center bg-no-repeat"
+          style={{ backgroundImage: 'url(/assets/adventure/login-bg-3.webp)' }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(4,12,8,0.42) 0%, rgba(4,12,8,0.22) 45%, rgba(4,12,8,0.58) 100%)',
+          }}
+        />
+      </div>
 
-      <main className="flex-1 pt-28 pb-16 px-4 max-w-5xl mx-auto w-full">
+      <Navbar />
+
+      <main className="relative z-10 flex-1 pt-32 sm:pt-36 pb-16 px-4 max-w-5xl mx-auto w-full space-y-8">
         {/* Hero Header */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#164e2d]/60 border border-[#d49b28]/60 text-xs text-[#f5b324] font-semibold mb-4">
-            <CompassIcon className="w-4 h-4 text-[#f5b324]" />
-            <span>KABINET HIMSI UMN 2026/2027</span>
+        <div className="text-center space-y-4">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#05140c]/60 border border-[#d49b28]/55 text-[11px] text-[#fde047] font-bold tracking-[0.18em] uppercase shadow-md">
+            <CompassIcon className="w-3.5 h-3.5 text-[#f5b324]" />
+            <span>HIMSI UMN · UNIVERSITAS MULTIMEDIA NUSANTARA</span>
           </div>
-          <h1 className="font-adventure text-3xl sm:text-5xl font-black text-[#fff8ea] tracking-tight mb-4 drop-shadow-md">
-            TENTANG <span className="text-[#f5b324]">ISFEST 2027</span>
+
+          <h1
+            className="text-3xl sm:text-5xl font-black text-[#fff8ea] tracking-wider drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]"
+            style={{ fontFamily: 'Cinzel, serif' }}
+          >
+            TENTANG <span className="text-[#fde047]">ISFEST 2027</span>
           </h1>
-          <p className="max-w-2xl mx-auto text-sm sm:text-base text-[#cfdfd2] leading-relaxed">
-            Information System Festival (ISFEST) 2027 adalah festival teknologi tahunan bergengsi 
-            yang diselenggarakan oleh Program Studi Sistem Informasi Universitas Multimedia Nusantara, 
-            mengusung tema besar ekspedisi rimba digital layaknya petualangan legendaris Jumanji.
+        </div>
+
+        {/* 1. Apa Itu ISFEST */}
+        <div className="rounded-3xl border border-white/25 ring-1 ring-inset ring-white/10 bg-[#04120a]/30 p-6 sm:p-8 shadow-xl space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#fde047]/20 pb-3">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#fde047] block">
+                Mengenal Lebih Dekat
+              </span>
+              <h2
+                className="text-xl sm:text-2xl font-black text-[#fff8ea] tracking-wide"
+                style={{ fontFamily: 'Cinzel, serif' }}
+              >
+                APA ITU <span className="text-[#fde047]">ISFEST?</span>
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {['Seminar', 'Kompetisi Akademik', 'Kompetisi Non-Akademik'].map((tag) => (
+                <span
+                  key={tag}
+                  className="px-3 py-1 rounded-full bg-[#164e2d]/65 border border-[#fde047]/35 text-[11px] font-semibold text-[#fde047]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <p className="text-xs sm:text-sm text-[#e6f2e8] leading-relaxed">
+            <strong className="text-[#fff8ea]">ISFEST</strong> adalah program kerja tahunan{' '}
+            <strong className="text-[#fde047]">
+              Himpunan Mahasiswa Sistem Informasi Universitas Multimedia Nusantara (HIMSI UMN)
+            </strong>{' '}
+            sebagai wadah pengembangan kompetensi, kreativitas, dan karakter generasi muda di bidang teknologi informasi.
+            Dirancang sebagai ruang pembelajaran, kolaborasi, dan pengembangan diri melalui rangkaian kegiatan
+            edukatif dan kompetitif: seminar, kompetisi akademik, hingga kompetisi non-akademik.
           </p>
         </div>
 
-        {/* Mascot & Theme Spotlight Card */}
-        <div className="relative mb-14 rounded-3xl p-6 sm:p-10 border-2 border-[#d49b28]/70 bg-gradient-to-br from-[#0e3321] via-[#092216] to-[#06170f] shadow-2xl overflow-hidden">
-          {/* Subtle background glow */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#23653b]/20 rounded-full blur-3xl pointer-events-none" />
-          
+        {/* 2. Mascot & Theme Spotlight */}
+        <div className="relative rounded-3xl p-6 sm:p-10 border border-white/30 ring-1 ring-inset ring-white/15 bg-[#04120a]/30 shadow-[0_20px_60px_rgba(0,0,0,0.5)] overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative z-10">
-            {/* Mascot Image */}
             <div className="md:col-span-5 flex flex-col items-center text-center">
-              <div className="relative w-52 h-64 sm:w-60 sm:h-72 drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)] hover:scale-105 transition-transform duration-300">
+              <div className="relative w-52 h-64 sm:w-60 sm:h-72 drop-shadow-[0_20px_30px_rgba(0,0,0,0.85)] hover:scale-105 transition-transform duration-300">
                 <Image
                   src="/assets/adventure/cat-mascot.webp"
-                  alt="Maskot Ekspedisi ISFEST 2027"
+                  alt="Maskot Petualangan ISFEST 2027"
                   fill
                   className="object-contain"
                   priority
                 />
               </div>
-              <div className="mt-4 px-4 py-1.5 rounded-full bg-[#164e2d] border border-[#f5b324] text-xs font-bold text-[#fef08a] flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-[#f5b324]" />
+              <div className="mt-4 px-4 py-1.5 rounded-full bg-[#05150c]/75 border border-[#fde047]/60 text-xs font-bold text-[#fde047] flex items-center gap-2 shadow-md">
+                <Compass className="w-3.5 h-3.5 text-[#f5b324]" />
                 <span>Maskot Resmi: Kiko sang Navigator Rimba</span>
               </div>
             </div>
 
-            {/* Description */}
             <div className="md:col-span-7 space-y-4">
-              <div className="inline-block px-3 py-1 rounded bg-[#f5b324]/20 border border-[#f5b324]/50 text-xs text-[#f5b324] font-bold">
-                NARASI PETUALANGAN
+              <div className="inline-block px-3 py-1 rounded-full bg-[#fde047]/15 border border-[#fde047]/45 text-[11px] text-[#fde047] font-bold uppercase tracking-wider">
+                Maskot &amp; Tema 2027
               </div>
-              <h2 className="font-adventure text-2xl sm:text-3xl font-black text-[#fff8ea]">
-                The Great Digital Expedition
+              <h2
+                className="text-2xl sm:text-3xl font-black text-[#fff8ea] tracking-wide drop-shadow"
+                style={{ fontFamily: 'Cinzel, serif' }}
+              >
+                The Nine Trails <span className="text-[#fde047]">Adventure</span>
               </h2>
-              <p className="text-xs sm:text-sm text-[#cbdad0] leading-relaxed">
-                Di era digital yang lebat dan penuh misteri, setiap mahasiswa ditantang untuk menjadi 
-                penjelajah tangguh. Dari memetakan desain antarmuka purba (UI/UX Cartographer), menambang 
-                wawasan data berharga di gua analitik (Data Mining Prospector), hingga berjuang bersama regu 
-                dalam arena e-sports bertegangan tinggi.
+              <p className="text-xs sm:text-sm text-[#e6f2e8] leading-relaxed drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                Di era digital yang lebat dan penuh tantangan, setiap peserta diajak menjadi penjelajah
+                tangguh. Mulai dari memetakan desain antarmuka (UI/UX Competition), menambang wawasan
+                data berharga (Data Competition), hingga berjuang bersama regu di arena e-sports
+                (Mobile Legends &amp; Valorant).
               </p>
-              <p className="text-xs sm:text-sm text-[#cbdad0] leading-relaxed">
-                Kiko, sang kucing penjelajah berkebaya petualang hijau lumut dan bros safir penunjuk arah, 
-                siap memandu para kontingen melintasi rintangan dan menggapai kejayaan di panggung nasional!
+              <p className="text-xs sm:text-sm text-[#e6f2e8] leading-relaxed drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                Kiko, sang kucing penjelajah berkebaya hijau lumut dan bros safir penunjuk arah, siap
+                memandu para kontingen melintasi rintangan dan meraih prestasi di panggung nasional.
               </p>
-              <div className="pt-2 flex flex-wrap gap-3">
-                <div className="px-3 py-1.5 rounded-lg bg-[#0a2317] border border-[#1c5535] text-xs text-[#fef08a] font-semibold flex items-center gap-1.5">
-                  <Award className="w-3.5 h-3.5 text-[#f5b324]" />
-                  <span>Total Hadiah Rp 21.000.000+</span>
-                </div>
-                <div className="px-3 py-1.5 rounded-lg bg-[#0a2317] border border-[#1c5535] text-xs text-[#fef08a] font-semibold flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-[#f5b324]" />
-                  <span>Terbuka Mahasiswa & Siswa Nasional</span>
-                </div>
-              </div>
             </div>
           </div>
         </div>
 
-        {/* Visi & Misi */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
-          <div className="p-6 sm:p-8 rounded-2xl border-2 border-[#1c5535] bg-[#0a2618]/80 shadow-lg">
-            <div className="w-12 h-12 rounded-xl bg-[#164e2d] border border-[#d49b28] flex items-center justify-center mb-4">
-              <Target className="w-6 h-6 text-[#f5b324]" />
+        {/* 3. Visi & Misi */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="p-6 sm:p-8 rounded-3xl border border-white/25 ring-1 ring-inset ring-white/10 bg-[#04120a]/30 shadow-xl">
+            <div className="w-11 h-11 rounded-xl bg-[#164e2d]/70 border border-[#fde047]/45 flex items-center justify-center mb-4">
+              <Target className="w-5 h-5 text-[#fde047]" />
             </div>
-            <h3 className="font-adventure text-xl font-bold text-[#fff8ea] mb-3">Visi Kegiatan</h3>
-            <p className="text-xs sm:text-sm text-[#cfdfd2] leading-relaxed">
-              Menjadi wadah eksplorasi teknologi dan inovasi sistem informasi terkemuka tingkat nasional 
+            <h3
+              className="text-xl font-bold text-[#fde047] mb-3 tracking-wide"
+              style={{ fontFamily: 'Cinzel, serif' }}
+            >
+              Visi Kegiatan
+            </h3>
+            <p className="text-xs sm:text-sm text-[#e6f2e8] leading-relaxed">
+              Menjadi wadah eksplorasi teknologi dan inovasi sistem informasi terkemuka tingkat nasional
               yang mengasah kreativitas, kecerdasan analitik, dan ketangguhan kolaboratif generasi muda Indonesia.
             </p>
           </div>
 
-          <div className="p-6 sm:p-8 rounded-2xl border-2 border-[#1c5535] bg-[#0a2618]/80 shadow-lg">
-            <div className="w-12 h-12 rounded-xl bg-[#164e2d] border border-[#d49b28] flex items-center justify-center mb-4">
-              <ScrollMapIcon className="w-6 h-6 text-[#f5b324]" />
+          <div className="p-6 sm:p-8 rounded-3xl border border-white/25 ring-1 ring-inset ring-white/10 bg-[#04120a]/30 shadow-xl">
+            <div className="w-11 h-11 rounded-xl bg-[#164e2d]/70 border border-[#fde047]/45 flex items-center justify-center mb-4">
+              <ScrollMapIcon className="w-5 h-5 text-[#fde047]" />
             </div>
-            <h3 className="font-adventure text-xl font-bold text-[#fff8ea] mb-3">Misi Ekspedisi</h3>
-            <ul className="text-xs sm:text-sm text-[#cfdfd2] space-y-2 leading-relaxed">
+            <h3
+              className="text-xl font-bold text-[#fde047] mb-3 tracking-wide"
+              style={{ fontFamily: 'Cinzel, serif' }}
+            >
+              Misi Petualangan
+            </h3>
+            <ul className="text-xs sm:text-sm text-[#e6f2e8] space-y-2.5 leading-relaxed">
               <li className="flex items-start gap-2">
-                <span className="text-[#f5b324] font-bold">•</span>
+                <span className="text-[#fde047] font-bold">•</span>
                 <span>Menyelenggarakan kompetisi akademik berstandar industri dalam bidang UI/UX dan Data Science.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-[#f5b324] font-bold">•</span>
+                <span className="text-[#fde047] font-bold">•</span>
                 <span>Membangun sportivitas dan strategi tim melalui turnamen E-Sports terstruktur.</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-[#f5b324] font-bold">•</span>
+                <span className="text-[#fde047] font-bold">•</span>
                 <span>Memperluas jejaring profesional antara akademisi kampus dan praktisi teknologi industri.</span>
               </li>
             </ul>
           </div>
         </div>
-
-        {/* CTA to Join */}
-        <div className="text-center p-8 rounded-2xl border-2 border-[#f5b324]/80 bg-gradient-to-r from-[#113a23] via-[#164e2d] to-[#113a23] shadow-xl">
-          <h2 className="font-adventure text-2xl sm:text-3xl font-black text-[#fff8ea] mb-3">
-            Siap Memulai Ekspedisi Anda?
-          </h2>
-          <p className="text-xs sm:text-sm text-[#e2ebd8] max-w-lg mx-auto mb-6">
-            Pilihlah arena pertarungan Anda, siapkan regu terbaik, dan taklukkan rimba digital ISFEST 2027 sekarang juga!
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <button
-              onClick={() => setModalOpen(true)}
-              className="px-6 py-3 rounded-full bg-[#f5b324] hover:bg-[#fcd34d] text-[#081c12] font-black font-adventure text-sm shadow-lg hover:scale-105 transition-all flex items-center gap-2"
-            >
-              <Sparkles className="w-4 h-4 text-[#081c12]" />
-              <span>DAFTAR EKSPEDISI SEKARANG</span>
-            </button>
-            <Link
-              href="/lomba"
-              className="px-6 py-3 rounded-full bg-[#081c12]/80 hover:bg-[#081c12] text-[#fef08a] border border-[#d49b28] font-bold text-sm shadow-md transition-colors flex items-center gap-2"
-            >
-              <span>JELAJAHI 4 LOMBA</span>
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
       </main>
 
-      <Footer />
-      <RegistrationModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
   );
 }

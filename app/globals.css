@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/* Hide visual scrollbars globally while keeping scroll functionality intact */
+html,
+body,
+* {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 @layer base {
   :root {
     /* Adventure & Jumanji Jungle Expedition Palette */
@@ -51,18 +67,12 @@
     font-family: 'Cinzel', 'Times New Roman', Georgia, serif;
     letter-spacing: 0.06em;
   }
-
-  /* Backwards compatibility */
-  .font-cowboy {
-    font-family: 'Cinzel', 'Times New Roman', Georgia, serif;
-    letter-spacing: 0.06em;
-  }
 }
 
 /* ─── ADVENTURE & JUNGLE EXPEDITION STYLING ─── */
 
 /* Expedition Parchment & Stone Slate Card */
-.expedition-card, .wanted-card {
+.expedition-card {
   background: #fbf7ee;
   color: #1a2218;
   border: 3px solid #1c5535;
@@ -75,7 +85,7 @@
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.expedition-card:hover, .wanted-card:hover {
+.expedition-card:hover {
   border-color: #277949;
   transform: translateY(-4px);
   box-shadow: 
@@ -85,7 +95,7 @@
 }
 
 /* Ancient Jungle Explorer Board */
-.jungle-board, .wood-board {
+.jungle-board {
   background: 
     linear-gradient(rgba(251, 248, 240, 0.97), rgba(244, 237, 224, 0.98)),
     repeating-linear-gradient(
@@ -103,14 +113,14 @@
 }
 
 /* Ancient Golden Inset Frame */
-.ancient-border, .rope-border {
+.ancient-border {
   border: 2px solid #164e2d;
   outline: 2px dashed #d49b28;
   outline-offset: 4px;
 }
 
 /* Expedition Primary Button (Emerald Forest & Gold) */
-.btn-expedition, .btn-leather {
+.btn-expedition {
   background: linear-gradient(180deg, #1f6b3e 0%, #114225 100%);
   border: 1.5px solid #d49b28;
   color: #fffdf5;
@@ -119,7 +129,7 @@
   transition: all 0.2s ease;
 }
 
-.btn-expedition:hover, .btn-leather:hover {
+.btn-expedition:hover {
   background: linear-gradient(180deg, #28834c 0%, #165630 100%);
   border-color: #f5b324;
   transform: translateY(-1px);
@@ -160,7 +170,7 @@
 .pin-br { bottom: 8px; right: 8px; }
 
 /* Expedition Stamp */
-.expedition-stamp, .cowboy-stamp {
+.expedition-stamp {
   font-family: 'Cinzel', serif;
   text-transform: uppercase;
   letter-spacing: 0.12em;

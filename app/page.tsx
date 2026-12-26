@@ -2,11 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Navbar from '@/components/Navbar';
-import ParallaxHero from '@/components/ParallaxHero';
-import SponsorSection from '@/components/SponsorSection';
-import Footer from '@/components/Footer';
-import ExpeditionLoader from '@/components/ExpeditionLoader';
+import Navbar from '@/components/layout/Navbar';
+import ParallaxHero from '@/components/home/ParallaxHero';
+import SponsorSection from '@/components/home/SponsorSection';
+import Footer from '@/components/layout/Footer';
+import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 
 export default function HomePage() {
   const router = useRouter();
