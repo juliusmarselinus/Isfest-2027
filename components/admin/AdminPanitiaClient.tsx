@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, FormEvent } from 'react';
+import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 
 interface Division {
   name: string;
@@ -100,7 +101,7 @@ export default function AdminPanitiaClient() {
   }
 
   if (loading) {
-    return <div className="py-16 text-center text-[#a0b8a0] animate-pulse">Memuat data divisi &amp; panitia...</div>;
+    return <ExpeditionLoader />;
   }
 
   if (error) {
@@ -129,12 +130,12 @@ export default function AdminPanitiaClient() {
               className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
                 active
                   ? 'bg-[#164e2d] border-[#f5b324]'
-                  : 'bg-[#0a2317]/80 border-[#2a6e3f] hover:border-[#d49b28]/60'
+                  : 'bg-[#04120a]/35 backdrop-blur-md border-white/20 hover:border-[#d49b28]/60'
               }`}
             >
               <p className="font-bold text-sm text-[#f4ede0]">{d.name}</p>
               <p className="text-xs text-[#d49b28]">{d.fungsi}</p>
-              <p className="text-xs text-[#a0b8a0] mt-2">{count} anggota</p>
+              <p className="text-xs text-[#c2dec7] mt-2">{count} anggota</p>
             </button>
           );
         })}
@@ -142,7 +143,7 @@ export default function AdminPanitiaClient() {
 
       {/* Form Tambah Panitia (hanya BPH & LO) */}
       {canEdit && (
-        <form onSubmit={handleAdd} className="bg-[#0a2317]/80 border border-[#d49b28]/40 rounded-2xl p-6 space-y-4">
+        <form onSubmit={handleAdd} className="bg-[#04120a]/40 backdrop-blur-md border border-[#fde047]/35 shadow-xl rounded-2xl p-6 space-y-4">
           <h2 className="text-lg font-bold text-[#f5b324]">Tambah Panitia Aktif</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
             <div>
@@ -154,7 +155,7 @@ export default function AdminPanitiaClient() {
                 placeholder="00000123456"
                 required
                 pattern="\d{11}"
-                className="w-full bg-[#081c12] border border-[#2a6e3f] rounded-xl px-3 py-2 text-sm text-[#f4ede0]"
+                className="w-full bg-[#05140c]/55 border border-white/20 rounded-xl px-3 py-2 text-sm text-[#f4ede0]"
               />
             </div>
             <div>
@@ -165,7 +166,7 @@ export default function AdminPanitiaClient() {
                 onChange={(e) => setNama(e.target.value)}
                 placeholder="Nama panitia"
                 required
-                className="w-full bg-[#081c12] border border-[#2a6e3f] rounded-xl px-3 py-2 text-sm text-[#f4ede0]"
+                className="w-full bg-[#05140c]/55 border border-white/20 rounded-xl px-3 py-2 text-sm text-[#f4ede0]"
               />
             </div>
             <div>
@@ -173,7 +174,7 @@ export default function AdminPanitiaClient() {
               <select
                 value={divisi}
                 onChange={(e) => setDivisi(e.target.value)}
-                className="w-full bg-[#081c12] border border-[#2a6e3f] rounded-xl px-3 py-2 text-sm text-[#f4ede0]"
+                className="w-full bg-[#05140c]/55 border border-white/20 rounded-xl px-3 py-2 text-sm text-[#f4ede0]"
               >
                 {divisions.map((d) => (
                   <option key={d.name} value={d.name}>
@@ -187,7 +188,7 @@ export default function AdminPanitiaClient() {
               <select
                 value={jabatan}
                 onChange={(e) => setJabatan(e.target.value)}
-                className="w-full bg-[#081c12] border border-[#2a6e3f] rounded-xl px-3 py-2 text-sm text-[#f4ede0]"
+                className="w-full bg-[#05140c]/55 border border-white/20 rounded-xl px-3 py-2 text-sm text-[#f4ede0]"
               >
                 {JABATAN_LIST.map((j) => (
                   <option key={j} value={j}>
@@ -208,8 +209,8 @@ export default function AdminPanitiaClient() {
       )}
 
       {/* Tabel Panitia */}
-      <div className="bg-[#0a2317]/70 border border-[#2a6e3f] rounded-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#2a6e3f]/50 flex items-center justify-between">
+      <div className="bg-[#04120a]/35 backdrop-blur-md border border-white/25 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-white/15 flex items-center justify-between">
           <h3 className="font-bold text-[#f4ede0]">
             Daftar Panitia {filterDivisi !== 'ALL' ? `— ${filterDivisi}` : ''} ({filtered.length})
           </h3>
@@ -223,11 +224,11 @@ export default function AdminPanitiaClient() {
           )}
         </div>
         {filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[#4a7a5a]">Belum ada data panitia.</div>
+          <div className="p-10 text-center text-sm text-[#c2dec7]/65">Belum ada data panitia.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#081c12]/80 text-xs uppercase text-[#d49b28]">
+              <thead className="bg-[#05140c]/55 text-xs uppercase text-[#d49b28]">
                 <tr>
                   <th className="px-6 py-3">NIM</th>
                   <th className="px-6 py-3">Nama</th>
@@ -236,13 +237,13 @@ export default function AdminPanitiaClient() {
                   {canEdit && <th className="px-6 py-3 text-right">Aksi</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2a6e3f]/30">
+              <tbody className="divide-y divide-white/10">
                 {filtered.map((item) => (
                   <tr key={item.id} className="hover:bg-[#164e2d]/20">
-                    <td className="px-6 py-3.5 font-mono text-xs text-[#a0b8a0]">{item.nim}</td>
+                    <td className="px-6 py-3.5 font-mono text-xs text-[#c2dec7]">{item.nim}</td>
                     <td className="px-6 py-3.5 font-semibold text-[#f4ede0]">{item.nama}</td>
                     <td className="px-6 py-3.5 text-xs text-[#d49b28]">{item.divisi}</td>
-                    <td className="px-6 py-3.5 text-xs text-[#a0b8a0]">{item.jabatan}</td>
+                    <td className="px-6 py-3.5 text-xs text-[#c2dec7]">{item.jabatan}</td>
                     {canEdit && (
                       <td className="px-6 py-3.5 text-right">
                         <button

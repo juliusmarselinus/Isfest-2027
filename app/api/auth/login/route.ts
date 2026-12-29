@@ -33,12 +33,13 @@ export async function POST(req: NextRequest) {
     }
 
     const user = data[0] as { id: string; username: string; role: string };
-    const token = createSessionToken({ id: user.id, username: user.username, role: user.role });
+    const effectiveRole = user.username === 'oprec' ? 'oprec' : user.role;
+    const token = createSessionToken({ id: user.id, username: user.username, role: effectiveRole });
 
     const cookieStore = await cookies();
     cookieStore.set(makeSessionCookie(token));
 
-    return Response.json({ success: true, role: user.role, username: user.username });
+    return Response.json({ success: true, role: effectiveRole, username: user.username });
   } catch (err) {
     console.error('[Login] Unexpected error:', err);
     return Response.json({ error: 'Terjadi kesalahan server' }, { status: 500 });

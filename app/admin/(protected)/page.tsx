@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
 import FundingAnggotaClient from '@/components/admin/FundingAnggotaClient';
 import BphDashboardClient from '@/components/admin/BphDashboardClient';
@@ -20,6 +21,10 @@ const ROLE_INFO: Record<string, { label: string; divisi: string; emoji: string }
 export default async function AdminDashboardPage() {
   const session = await getSession();
 
+  if (session!.role === 'oprec') {
+    redirect('/admin/bph/oprec');
+  }
+
   if (session!.role === 'bph') {
     return <BphDashboardClient />;
   }
@@ -30,17 +35,17 @@ export default async function AdminDashboardPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Welcome card */}
-      <div className="bg-[#0d1a12]/90 border border-[#6ee7b7]/20 rounded-2xl p-6 sm:p-8 shadow-xl">
+      <div className="rounded-3xl border border-white/25 ring-1 ring-inset ring-white/10 bg-[#04120a]/35 backdrop-blur-md p-6 sm:p-8 shadow-xl">
         <div className="flex items-center gap-4 mb-3">
-          <div className="w-13 h-13 rounded-2xl bg-[#6ee7b7]/15 border border-[#6ee7b7]/30 flex items-center justify-center text-2xl shrink-0">
+          <div className="w-13 h-13 rounded-2xl bg-[#164e2d]/65 border border-[#fde047]/40 flex items-center justify-center text-2xl shrink-0">
             {info.emoji}
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white" style={{ fontFamily: 'Cinzel, serif' }}>
-              Selamat datang, <span className="text-[#6ee7b7]">{isAnggotaFunding ? session!.username : info.label}</span>
+            <h1 className="text-xl sm:text-2xl font-bold text-[#fff8ea] drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]" style={{ fontFamily: 'Cinzel, serif' }}>
+              Selamat datang, <span className="text-[#fde047]">{isAnggotaFunding ? session!.username : info.label}</span>
             </h1>
-            <p className="text-white/50 text-xs sm:text-sm">
-              Divisi <span className="text-[#6ee7b7] font-semibold">{info.divisi}</span> · ISFEST 2027
+            <p className="text-[#e6f2e8]/85 text-xs sm:text-sm">
+              Divisi <span className="text-[#fde047] font-semibold">{info.divisi}</span> · ISFEST 2027
             </p>
           </div>
         </div>
@@ -81,13 +86,13 @@ function MenuCard({ emoji, title, desc, href }: { emoji: string; title: string; 
   return (
     <Link
       href={href}
-      className="group bg-[#0d1a12] hover:bg-[#111f16] border border-white/10 hover:border-[#6ee7b7]/35 rounded-2xl p-6 transition-all duration-200 cursor-pointer block shadow-lg"
+      className="group rounded-3xl border border-white/25 ring-1 ring-inset ring-white/10 bg-[#04120a]/35 hover:bg-[#05140c]/55 backdrop-blur-md hover:border-[#fde047]/60 p-6 transition-all duration-200 cursor-pointer block shadow-xl"
     >
       <div className="text-3xl mb-3">{emoji}</div>
-      <h3 className="font-bold text-white group-hover:text-[#6ee7b7] transition-colors mb-1" style={{ fontFamily: 'Cinzel, serif' }}>
+      <h3 className="font-bold text-[#fff8ea] group-hover:text-[#fde047] transition-colors mb-1" style={{ fontFamily: 'Cinzel, serif' }}>
         {title}
       </h3>
-      <p className="text-white/45 text-xs sm:text-sm">{desc}</p>
+      <p className="text-[#e6f2e8]/80 text-xs sm:text-sm">{desc}</p>
     </Link>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 
 interface Team {
   id: string;
@@ -87,7 +88,7 @@ export default function AdminTeamsClient({
   });
 
   if (loading) {
-    return <div className="py-16 text-center text-[#a0b8a0] animate-pulse">Memuat data tim...</div>;
+    return <ExpeditionLoader />;
   }
 
   if (error) {
@@ -97,18 +98,18 @@ export default function AdminTeamsClient({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#0a2317]/80 border border-[#2a6e3f] rounded-2xl p-5">
-          <p className="text-xs text-[#a0b8a0] uppercase">Total Tim</p>
+        <div className="bg-[#04120a]/35 backdrop-blur-md border border-white/25 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl p-5">
+          <p className="text-xs text-[#c2dec7] uppercase">Total Tim</p>
           <p className="text-2xl font-black text-[#f5b324] mt-1">{teams.length}</p>
         </div>
-        <div className="bg-[#0a2317]/80 border border-[#2a6e3f] rounded-2xl p-5">
-          <p className="text-xs text-[#a0b8a0] uppercase">Terverifikasi</p>
+        <div className="bg-[#04120a]/35 backdrop-blur-md border border-white/25 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl p-5">
+          <p className="text-xs text-[#c2dec7] uppercase">Terverifikasi</p>
           <p className="text-2xl font-black text-emerald-400 mt-1">
             {teams.filter((t) => t.payment_status === 'verified').length}
           </p>
         </div>
-        <div className="bg-[#0a2317]/80 border border-[#2a6e3f] rounded-2xl p-5">
-          <p className="text-xs text-[#a0b8a0] uppercase">Menunggu Verifikasi</p>
+        <div className="bg-[#04120a]/35 backdrop-blur-md border border-white/25 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl p-5">
+          <p className="text-xs text-[#c2dec7] uppercase">Menunggu Verifikasi</p>
           <p className="text-2xl font-black text-amber-300 mt-1">
             {teams.filter((t) => t.payment_status === 'pending').length}
           </p>
@@ -120,16 +121,16 @@ export default function AdminTeamsClient({
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Cari nama tim, lomba, atau domisili..."
-        className="w-full max-w-md bg-[#0a2317] border border-[#2a6e3f] rounded-xl px-4 py-2.5 text-sm text-[#f4ede0] placeholder-[#4a7a5a] focus:outline-none focus:border-[#d49b28]"
+        className="w-full max-w-md bg-[#05140c]/55 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-[#f4ede0] placeholder-[#c2dec7]/50 focus:outline-none focus:border-[#d49b28]"
       />
 
-      <div className="bg-[#0a2317]/70 border border-[#2a6e3f] rounded-2xl overflow-hidden">
+      <div className="bg-[#04120a]/35 backdrop-blur-md border border-white/25 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[#4a7a5a]">Belum ada tim terdaftar.</div>
+          <div className="p-10 text-center text-sm text-[#c2dec7]/65">Belum ada tim terdaftar.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#081c12]/80 text-xs uppercase text-[#d49b28]">
+              <thead className="bg-[#05140c]/55 text-xs uppercase text-[#d49b28]">
                 <tr>
                   <th className="px-6 py-3">Nama Tim</th>
                   <th className="px-6 py-3">Cabang Lomba</th>
@@ -138,12 +139,12 @@ export default function AdminTeamsClient({
                   <th className="px-6 py-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#2a6e3f]/30">
+              <tbody className="divide-y divide-white/10">
                 {filtered.map((team) => (
                   <tr key={team.id} className="hover:bg-[#164e2d]/20">
                     <td className="px-6 py-3.5 font-semibold text-[#f4ede0]">{team.team_name}</td>
                     <td className="px-6 py-3.5 text-xs font-bold text-[#f5b324]">{team.jenis_lomba}</td>
-                    <td className="px-6 py-3.5 text-xs text-[#a0b8a0]">
+                    <td className="px-6 py-3.5 text-xs text-[#c2dec7]">
                       {team.jenjang || '-'} · {team.domisili_tim || '-'}
                     </td>
                     <td className="px-6 py-3.5">
@@ -178,15 +179,15 @@ export default function AdminTeamsClient({
 
       {selected && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0a2317] border border-[#d49b28]/60 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-[#2a6e3f]/50 pb-4">
+          <div className="bg-[#071a10]/95 backdrop-blur-md border border-[#fde047]/60 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+            <div className="flex items-start justify-between border-b border-white/15 pb-4">
               <div>
                 <h3 className="text-xl font-black text-[#f5b324]">{selected.team_name}</h3>
-                <p className="text-xs text-[#a0b8a0]">
+                <p className="text-xs text-[#c2dec7]">
                   {selected.jenis_lomba} · {selected.jenjang || '-'} · {selected.domisili_tim || '-'}
                 </p>
               </div>
-              <button onClick={() => setSelected(null)} className="text-[#a0b8a0] hover:text-white cursor-pointer">
+              <button onClick={() => setSelected(null)} className="text-[#c2dec7] hover:text-white cursor-pointer">
                 ✕
               </button>
             </div>
@@ -212,7 +213,7 @@ export default function AdminTeamsClient({
                   .map((m) => (
                     <div
                       key={m.id}
-                      className="p-3 rounded-xl bg-[#081c12] border border-[#2a6e3f]/50 text-xs flex flex-wrap justify-between gap-2"
+                      className="p-3 rounded-xl bg-[#05140c]/55 border border-white/15 text-xs flex flex-wrap justify-between gap-2"
                     >
                       <div>
                         <p className="font-bold text-[#f4ede0]">
@@ -223,9 +224,9 @@ export default function AdminTeamsClient({
                             </span>
                           )}
                         </p>
-                        <p className="text-[#a0b8a0]">{m.asal_instansi || '-'}</p>
+                        <p className="text-[#c2dec7]">{m.asal_instansi || '-'}</p>
                       </div>
-                      <div className="text-right text-[#a0b8a0]">
+                      <div className="text-right text-[#c2dec7]">
                         <p>{m.email || '-'}</p>
                         <p>{m.no_whatsapp || '-'}</p>
                         {(m.nickname || m.id_game) && (
@@ -237,7 +238,7 @@ export default function AdminTeamsClient({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-[#2a6e3f]/40">
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-white/15">
               <button
                 type="button"
                 onClick={() => handleUpdateStatus(selected.id, 'verified')}

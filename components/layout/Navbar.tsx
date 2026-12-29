@@ -113,9 +113,14 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
   }
 
   const isPeserta = user?.role === 'peserta';
-  const portalLabel = isPeserta ? 'PORTAL PESERTA' : 'PORTAL ADMIN';
-  const portalEnterLabel = isPeserta ? 'Masuk Portal Peserta' : 'Masuk Portal Admin';
-  const portalHref = isPeserta ? '/peserta' : '/admin';
+  const isOprec = user?.role === 'oprec';
+  const portalLabel = isPeserta ? 'PORTAL PESERTA' : isOprec ? 'PORTAL OPREC' : 'PORTAL ADMIN';
+  const portalEnterLabel = isPeserta
+    ? 'Masuk Portal Peserta'
+    : isOprec
+      ? 'Data Oprec Panitia'
+      : 'Masuk Portal Admin';
+  const portalHref = isPeserta ? '/peserta' : isOprec ? '/admin/bph/oprec' : '/admin';
 
   const navLinks = [
     { name: 'HOME', href: '/', isActive: pathname === '/' },

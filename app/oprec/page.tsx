@@ -13,7 +13,7 @@ export default function OprecPage() {
     <div className="relative min-h-screen flex flex-col bg-[#081c12] text-[#f4ede0]">
       <Navbar />
 
-      <main className="relative z-10 flex-1 pt-28 sm:pt-32 pb-14 px-4 max-w-4xl mx-auto w-full">
+      <main className="relative flex-1 pt-28 sm:pt-32 pb-14 px-4 max-w-4xl mx-auto w-full">
         <OprecFormClient />
       </main>
 

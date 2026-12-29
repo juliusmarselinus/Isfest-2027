@@ -1,5 +1,5 @@
-import PageLoadingSkeleton from '@/components/layout/PageLoadingSkeleton';
+import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 
 export default function Loading() {
-  return <PageLoadingSkeleton />;
+  return <ExpeditionLoader />;
 }

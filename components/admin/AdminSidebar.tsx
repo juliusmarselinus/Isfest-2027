@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 
 interface NavItem {
   label: string;
@@ -13,7 +13,14 @@ interface NavItem {
   roles: string[];
 }
 
-const NAV_ITEMS: NavItem[] = [
+interface NavGroup {
+  id: string;
+  label: string;
+  color: string;
+  items: NavItem[];
+}
+
+const TOP_ITEMS: NavItem[] = [
   {
     label: 'Dashboard',
     href: '/admin',
@@ -21,55 +28,75 @@ const NAV_ITEMS: NavItem[] = [
     rgb: '110,231,183',
     roles: ['bph', 'lo', 'akademik', 'nonakademik', 'sponsorfunding', 'funding_anggota'],
   },
+];
+
+const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Oprec Panitia',
-    href: '/admin/bph/oprec',
-    color: '#f5d78e',
-    rgb: '245,215,142',
-    roles: ['bph', 'lo'],
-  },
-  {
-    label: 'Uang Kas',
-    href: '/admin/bph/kas',
+    id: 'bph',
+    label: 'Divisi BPH',
     color: '#fde047',
-    rgb: '253,224,71',
-    roles: ['bph'],
+    items: [
+      {
+        label: 'Oprec Panitia',
+        href: '/admin/bph/oprec',
+        color: '#f5d78e',
+        rgb: '245,215,142',
+        roles: ['bph', 'lo', 'oprec'],
+      },
+      {
+        label: 'Uang Kas',
+        href: '/admin/bph/kas',
+        color: '#fde047',
+        rgb: '253,224,71',
+        roles: ['bph'],
+      },
+      {
+        label: 'Panitia',
+        href: '/admin/bph/panitia',
+        color: '#fbbf24',
+        rgb: '251,191,36',
+        roles: ['bph', 'lo', 'akademik', 'nonakademik', 'sponsorfunding'],
+      },
+    ],
   },
   {
-    label: 'Akademik',
-    href: '/admin/aka',
-    color: '#a78bfa',
-    rgb: '167,139,250',
-    roles: ['bph', 'lo', 'akademik'],
+    id: 'divisi',
+    label: 'Divisi Lainnya',
+    color: '#6ee7b7',
+    items: [
+      {
+        label: 'Akademik',
+        href: '/admin/aka',
+        color: '#a78bfa',
+        rgb: '167,139,250',
+        roles: ['bph', 'lo', 'akademik'],
+      },
+      {
+        label: 'Non-Akademik',
+        href: '/admin/nonaka',
+        color: '#f472b6',
+        rgb: '244,114,182',
+        roles: ['bph', 'lo', 'nonakademik'],
+      },
+      {
+        label: 'LO x Regis',
+        href: '/admin/loxregis',
+        color: '#34d399',
+        rgb: '52,211,153',
+        roles: ['bph', 'lo'],
+      },
+      {
+        label: 'Sponsor & Funding',
+        href: '/admin/sponsorfunding',
+        color: '#38bdf8',
+        rgb: '56,189,248',
+        roles: ['bph', 'sponsorfunding', 'funding_anggota'],
+      },
+    ],
   },
-  {
-    label: 'Non-Akademik',
-    href: '/admin/nonaka',
-    color: '#f472b6',
-    rgb: '244,114,182',
-    roles: ['bph', 'lo', 'nonakademik'],
-  },
-  {
-    label: 'LO x Regis',
-    href: '/admin/loxregis',
-    color: '#34d399',
-    rgb: '52,211,153',
-    roles: ['bph', 'lo'],
-  },
-  {
-    label: 'Sponsor & Funding',
-    href: '/admin/sponsorfunding',
-    color: '#38bdf8',
-    rgb: '56,189,248',
-    roles: ['bph', 'sponsorfunding', 'funding_anggota'],
-  },
-  {
-    label: 'Panitia',
-    href: '/admin/bph/panitia',
-    color: '#fbbf24',
-    rgb: '251,191,36',
-    roles: ['bph', 'lo', 'akademik', 'nonakademik', 'sponsorfunding'],
-  },
+];
+
+const BOTTOM_ITEMS: NavItem[] = [
   {
     label: 'Home',
     href: '/',
@@ -79,9 +106,22 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
+function getAdminBackground(pathname: string): string {
+  if (pathname.startsWith('/admin/bph/oprec')) return '/assets/adventure/oprec-bg.webp';
+  if (pathname.startsWith('/admin/bph/kas')) return '/assets/adventure/kas-bg.webp';
+  if (pathname.startsWith('/admin/bph/panitia')) return '/assets/adventure/valley-camp-bg.webp';
+  if (pathname.startsWith('/admin/aka')) return '/assets/adventure/oprec-siang.webp';
+  if (pathname.startsWith('/admin/nonaka')) return '/assets/adventure/oprec-sore.webp';
+  if (pathname.startsWith('/admin/loxregis')) return '/assets/admin/jungle-lanterns.webp';
+  if (pathname.startsWith('/admin/sponsorfunding')) return '/assets/adventure/login-bg-2.webp';
+  if (pathname === '/admin') return '/assets/admin/cabin-day.webp';
+  return '/assets/adventure/login-bg-3.webp';
+}
+
 const ROLE_LABELS: Record<string, string> = {
   bph: 'BPH · Guiders',
   lo: 'LO x Regis',
+  oprec: 'Oprec Panitia',
   akademik: 'Akademik',
   nonakademik: 'Non-Akademik',
   sponsorfunding: 'Sponsor & Funding',
@@ -101,9 +141,63 @@ export default function AdminSidebar({
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    bph: true,
+    divisi: true,
+  });
 
-  const visibleItems = NAV_ITEMS.filter((item) => item.roles.includes(role));
+  const visibleTop = TOP_ITEMS.filter((item) => item.roles.includes(role));
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.roles.includes(role)),
+  })).filter((group) => group.items.length > 0);
+  const visibleBottom = BOTTOM_ITEMS.filter((item) => item.roles.includes(role));
   const roleLabel = ROLE_LABELS[role] ?? role;
+
+  function toggleGroup(id: string) {
+    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  }
+
+  function renderNavLink(item: NavItem, isSub = false) {
+    const isActive =
+      item.href === '/admin' || item.href === '/'
+        ? pathname === item.href
+        : pathname.startsWith(item.href);
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={() => setMobileOpen(false)}
+        style={
+          isActive
+            ? {
+                color: item.color,
+                backgroundColor: `rgba(${item.rgb}, 0.14)`,
+                borderColor: `rgba(${item.rgb}, 0.35)`,
+              }
+            : undefined
+        }
+        className={`group flex items-center gap-2.5 ${
+          isSub ? 'pl-3.5 pr-3 py-2' : 'px-3 py-2.5'
+        } rounded-xl border text-[10px] font-bold uppercase tracking-[1.5px] transition-all ${
+          isActive
+            ? 'shadow-sm'
+            : 'border-transparent text-[#fff8ea]/85 hover:text-[#fde047] hover:bg-white/10 hover:border-white/20'
+        }`}
+      >
+        <span
+          className={`w-1.5 h-1.5 rounded-full shrink-0 transition-opacity ${
+            isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+          }`}
+          style={{ backgroundColor: item.color }}
+        />
+        <span style={{ fontFamily: 'Cinzel, serif' }} className="truncate">
+          {item.label}
+        </span>
+      </Link>
+    );
+  }
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -117,70 +211,72 @@ export default function AdminSidebar({
   }
 
   const sidebarBody = (
-    <div className="flex flex-col h-full bg-[#060e09] border-r border-[#6ee7b7]/12">
+    <div className="flex flex-col h-full bg-[#04120a]/30 backdrop-blur-md border-r border-white/25 ring-1 ring-inset ring-white/10 shadow-[0_14px_40px_rgba(2,10,6,0.45)]">
       {/* Header */}
-      <div className="px-5 pt-6 pb-4 border-b border-white/6">
+      <div className="px-5 pt-6 pb-4 border-b border-white/15">
         <div className="flex items-center gap-2 mb-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#6ee7b7] animate-pulse shrink-0" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#fde047] animate-pulse shrink-0" />
           <span
-            className="text-[13px] font-bold tracking-[2px] uppercase text-[#6ee7b7]"
+            className="text-[13px] font-bold tracking-[2px] uppercase text-[#fde047] drop-shadow"
             style={{ fontFamily: 'Cinzel, serif' }}
           >
             ISFEST 2027
           </span>
         </div>
-        <p className="text-[9px] tracking-[3px] uppercase text-[#6ee7b7]/40 pl-3.5 truncate">
+        <p className="text-[9px] tracking-[3px] uppercase text-[#fff8ea]/80 pl-3.5 truncate drop-shadow">
           {roleLabel}
         </p>
       </div>
 
       {/* Nav Links */}
-      <nav className="flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto">
-        {visibleItems.map((item) => {
-          const isActive =
-            item.href === '/admin' || item.href === '/'
-              ? pathname === item.href
-              : pathname.startsWith(item.href);
+      <nav className="flex-1 px-2.5 py-3 space-y-1.5 overflow-y-auto">
+        {visibleTop.map((item) => renderNavLink(item))}
+
+        {visibleGroups.map((group) => {
+          const isOpen = openGroups[group.id] ?? true;
+          const hasActiveChild = group.items.some((i) => pathname.startsWith(i.href));
 
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              style={
-                isActive
-                  ? {
-                      color: item.color,
-                      backgroundColor: `rgba(${item.rgb}, 0.12)`,
-                      borderColor: `rgba(${item.rgb}, 0.25)`,
-                    }
-                  : undefined
-              }
-              className={`group flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] border text-[10px] font-bold uppercase tracking-[1.5px] transition-all ${
-                isActive
-                  ? ''
-                  : 'border-transparent text-white/35 hover:text-[#6ee7b7] hover:bg-[#6ee7b7]/8 hover:border-[#6ee7b7]/18'
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 transition-opacity ${
-                  isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+            <div key={group.id} className="pt-1">
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.id)}
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-[1.8px] transition-colors cursor-pointer ${
+                  hasActiveChild
+                    ? 'text-[#fde047]'
+                    : 'text-[#fff8ea]/70 hover:text-[#fde047] hover:bg-white/5'
                 }`}
-                style={{ backgroundColor: item.color }}
-              />
-              <span style={{ fontFamily: 'Cinzel, serif' }} className="truncate">
-                {item.label}
-              </span>
-            </Link>
+                style={{ fontFamily: 'Cinzel, serif' }}
+              >
+                <span className="truncate">{group.label}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+                    isOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {isOpen && (
+                <div className="mt-1 ml-2.5 pl-2 border-l border-white/15 space-y-0.5">
+                  {group.items.map((item) => renderNavLink(item, true))}
+                </div>
+              )}
+            </div>
           );
         })}
+
+        {visibleBottom.length > 0 && (
+          <div className="pt-1 border-t border-white/10">
+            {visibleBottom.map((item) => renderNavLink(item))}
+          </div>
+        )}
       </nav>
 
-      <div className="h-px bg-white/6 mx-2.5" />
+      <div className="h-px bg-white/15 mx-2.5" />
 
       {/* Footer Logout */}
       <div className="px-2.5 pt-3 pb-5 space-y-2">
-        <div className="px-3 py-1.5 text-[10px] font-mono text-[#6ee7b7]/55 truncate">
+        <div className="px-3 py-1.5 text-[10px] font-mono text-[#fde047]/75 truncate">
           @{username}
         </div>
         <button
@@ -188,7 +284,7 @@ export default function AdminSidebar({
           onClick={handleLogout}
           disabled={loggingOut}
           style={{ fontFamily: 'Cinzel, serif' }}
-          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] border border-transparent text-[10px] font-bold uppercase tracking-[1.5px] text-red-400/55 hover:text-red-300 hover:bg-red-500/10 hover:border-red-400/20 transition-all cursor-pointer disabled:opacity-50"
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-[10px] border border-transparent text-[10px] font-bold uppercase tracking-[1.5px] text-red-300/80 hover:text-red-200 hover:bg-red-500/15 hover:border-red-400/30 transition-all cursor-pointer disabled:opacity-50"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0" />
           <span>{loggingOut ? 'Keluar...' : 'Keluar'}</span>
@@ -198,18 +294,18 @@ export default function AdminSidebar({
   );
 
   return (
-    <div className="relative min-h-screen flex bg-[#050806] text-[#f5e6c8]">
-      {/* Global Scenic Admin Background */}
+    <div className="relative min-h-screen flex bg-[#081c12] text-[#f4ede0]">
+      {/* Scenic Adventure Jungle Background (distinct per admin route) */}
       <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: 'url(/assets/admin/cabin-night.webp)' }}
+          className="absolute inset-0 bg-cover md:bg-[length:100%_100%] bg-center bg-no-repeat transition-all duration-500"
+          style={{ backgroundImage: `url(${getAdminBackground(pathname)})` }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(135deg, rgba(2,8,20,0.88) 0%, rgba(4,12,8,0.82) 100%)',
+              'linear-gradient(180deg, rgba(4,12,8,0.42) 0%, rgba(4,12,8,0.22) 45%, rgba(4,12,8,0.58) 100%)',
           }}
         />
       </div>
@@ -243,26 +339,26 @@ export default function AdminSidebar({
       )}
 
       {/* Main Content */}
-      <div className="relative z-10 flex-1 md:pl-[220px] flex flex-col min-w-0">
+      <div className="relative flex-1 md:pl-[220px] flex flex-col min-w-0">
         {/* Mobile Header */}
-        <header className="md:hidden sticky top-0 z-20 bg-[#060e09]/95 border-b border-[#6ee7b7]/12 px-4 py-3 flex items-center justify-between">
+        <header className="md:hidden sticky top-0 z-20 bg-[#04120a]/45 backdrop-blur-md border-b border-white/20 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="p-2 rounded-lg bg-[#0d1a12] border border-[#6ee7b7]/20 text-[#6ee7b7] cursor-pointer"
+              className="p-2 rounded-lg bg-white/10 border border-white/25 text-[#fde047] cursor-pointer"
               aria-label="Buka menu"
             >
               <Menu className="w-4 h-4" />
             </button>
             <span
-              className="text-xs font-bold tracking-[3px] uppercase text-[#6ee7b7]"
+              className="text-xs font-bold tracking-[3px] uppercase text-[#fde047] drop-shadow"
               style={{ fontFamily: 'Cinzel, serif' }}
             >
               ISFEST 2027
             </span>
           </div>
-          <span className="text-[10px] font-mono text-[#6ee7b7]/60">@{username}</span>
+          <span className="text-[10px] font-mono text-[#fff8ea]/85">@{username}</span>
         </header>
 
         <main className="flex-1 px-5 py-8 sm:px-8 sm:py-10 w-full">{children}</main>

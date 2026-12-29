@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 
 interface LoRegisOverview {
   akademikTeams: number;
@@ -22,7 +23,7 @@ export default function AdminLoRegisClient() {
   }, []);
 
   if (loading) {
-    return <div className="py-12 text-center text-[#a0b8a0] animate-pulse">Memuat ringkasan LO x Regis...</div>;
+    return <ExpeditionLoader />;
   }
 
   return (
@@ -41,11 +42,11 @@ function StatCard({ label, value, href }: { label: string; value: number; href: 
   return (
     <Link
       href={href}
-      className="bg-[#0a2317]/75 hover:bg-[#0e3320]/90 border border-[#2a6e3f] hover:border-[#d49b28]/60 rounded-2xl p-5 transition-all block"
+      className="rounded-3xl border border-white/25 ring-1 ring-inset ring-white/10 bg-[#04120a]/35 hover:bg-[#05140c]/55 backdrop-blur-md hover:border-[#fde047]/60 p-5 transition-all block shadow-xl"
     >
-      <p className="text-xs text-[#a0b8a0] uppercase">{label}</p>
+      <p className="text-xs text-[#e6f2e8]/85 uppercase">{label}</p>
       <p className="text-3xl font-black text-[#fde047] mt-1">{value}</p>
-      <span className="text-[11px] text-[#d49b28] mt-2 inline-block">Buka panel →</span>
+      <span className="text-[11px] text-[#fde047]/90 font-semibold mt-2 inline-block">Buka panel →</span>
     </Link>
   );
 }

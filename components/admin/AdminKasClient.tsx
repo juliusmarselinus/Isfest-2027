@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useState, useEffect, useCallback } from 'react';
+import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 import {
   KAS_NOMINAL_PER_BULAN,
   calculateKasDendaForMonth,
@@ -466,11 +467,7 @@ export default function AdminKasClient() {
     .filter((g) => g.members.length > 0);
 
   if (loading) {
-    return (
-      <div className="rounded-3xl border border-white/25 bg-[#04120a]/30 p-16 text-center text-[#fde047] animate-pulse">
-        Memuat dashboard kas panitia...
-      </div>
-    );
+    return <ExpeditionLoader />;
   }
 
   if (error) {
@@ -1201,7 +1198,8 @@ export default function AdminKasClient() {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

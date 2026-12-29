@@ -46,7 +46,13 @@ export default function LoginPage() {
         return;
       }
 
-      router.push(data.role === 'peserta' ? '/peserta' : '/admin');
+      router.push(
+        data.role === 'peserta'
+          ? '/peserta'
+          : data.role === 'oprec'
+            ? '/admin/bph/oprec'
+            : '/admin'
+      );
       router.refresh();
     } catch {
       setError('Terjadi kesalahan. Coba lagi.');

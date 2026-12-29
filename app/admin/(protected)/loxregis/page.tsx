@@ -15,11 +15,11 @@ export default async function AdminLoRegisPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-black tracking-widest text-[#f5b324]" style={{ fontFamily: 'Cinzel, serif' }}>
-          LO x REGIS · COMPANION
+      <div className="space-y-1">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-wider text-[#fff8ea] drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)]" style={{ fontFamily: 'Cinzel, serif' }}>
+          LO x REGIS · <span className="text-[#fde047]">COMPANION</span>
         </h1>
-        <p className="text-xs sm:text-sm text-[#c8decb]">
+        <p className="text-xs sm:text-sm text-[#eef7ef] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
           Pantau seluruh pendaftaran lomba &amp; open recruitment panitia
         </p>
       </div>

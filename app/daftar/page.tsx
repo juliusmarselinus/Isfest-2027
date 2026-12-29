@@ -4,6 +4,7 @@ import React, { Suspense, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 import RegistrationModal from '@/components/registration/RegistrationModal';
 import { COMPETITIONS_DATA } from '@/lib/competitions-data';
 import { AdventureBadgeIcon } from '@/components/shared/AdventureSvg';
@@ -64,7 +65,7 @@ export default function DaftarPage() {
 
       <Navbar />
 
-      <main className="relative z-10 flex-1 pt-32 sm:pt-36 pb-12 px-4 max-w-4xl mx-auto w-full">
+      <main className="relative flex-1 pt-32 sm:pt-36 pb-12 px-4 max-w-4xl mx-auto w-full">
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-md bg-[#05140c]/60 backdrop-blur-sm border border-[#d49b28]/50 text-[11px] font-bold text-[#fde047] mb-3 tracking-wider uppercase shadow-md">
             <AdventureBadgeIcon className="w-3.5 h-3.5 text-[#f5b324]" />
@@ -83,13 +84,7 @@ export default function DaftarPage() {
           </p>
         </div>
 
-        <Suspense
-          fallback={
-            <div className="max-w-3xl mx-auto rounded-xl border border-[#d49b28]/40 bg-[#05140c]/45 p-12 text-center text-xs text-[#fde047]">
-              Memuat formulir pendaftaran...
-            </div>
-          }
-        >
+        <Suspense fallback={<ExpeditionLoader />}>
           <DaftarFormContent onStepChange={setStep} />
         </Suspense>
       </main>

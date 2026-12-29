@@ -5,6 +5,7 @@ import { getSession } from '@/lib/session';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import Navbar from '@/components/layout/Navbar';
 import AdminLogoutButton from '@/components/admin/AdminLogoutButton';
+import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 
 export const metadata: Metadata = {
   title: 'Portal Peserta',
@@ -95,7 +96,7 @@ export default function PesertaPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#081c12] text-[#f4ede0]">
       <Navbar />
-      <Suspense fallback={<div className="flex-1 pt-32 text-center text-sm text-[#a0b8a0]">Memuat portal peserta...</div>}>
+      <Suspense fallback={<ExpeditionLoader />}>
         <PesertaPortalContent />
       </Suspense>
     </div>

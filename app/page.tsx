@@ -6,7 +6,7 @@ import Navbar from '@/components/layout/Navbar';
 import ParallaxHero from '@/components/home/ParallaxHero';
 import SponsorSection from '@/components/home/SponsorSection';
 import Footer from '@/components/layout/Footer';
-import PageLoadingSkeleton from '@/components/layout/PageLoadingSkeleton';
+import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 
 export default function HomePage() {
   const router = useRouter();
@@ -17,7 +17,7 @@ export default function HomePage() {
   }, []);
 
   if (isLoading) {
-    return <PageLoadingSkeleton />;
+    return <ExpeditionLoader />;
   }
 
   return (

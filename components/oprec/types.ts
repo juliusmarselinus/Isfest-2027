@@ -80,10 +80,10 @@ export function isPortfolioDivision(divisionName: string): boolean {
 export const LINE_GROUP_URL = '';
 
 export const STEP_BACKGROUNDS: Record<number, { src: string; label: string }> = {
-  1: { src: '/assets/adventure/oprec-bg.webp', label: 'Pagi · Gerbang Petualangan' },
-  2: { src: '/assets/adventure/oprec-siang.webp', label: 'Siang · Persimpangan Jalur' },
-  3: { src: '/assets/adventure/oprec-sore.webp', label: 'Sore · Senja Reruntuhan' },
-  4: { src: '/assets/adventure/oprec-malam.webp', label: 'Malam · Api Unggun Basecamp' },
+  1: { src: '/assets/adventure/oprec-bg.webp', label: 'Gerbang Petualangan' },
+  2: { src: '/assets/adventure/oprec-siang.webp', label: 'Persimpangan Jalur' },
+  3: { src: '/assets/adventure/kas-bg.webp', label: 'Lembah Rimba' },
+  4: { src: '/assets/adventure/login-bg-3.webp', label: 'Puncak Basecamp' },
 };
 
 

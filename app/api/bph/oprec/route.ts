@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { getSession } from '@/lib/session';
 import { getSupabaseAdmin } from '@/lib/supabase';
 
-const ALLOWED_ROLES = ['bph', 'lo'];
+const ALLOWED_ROLES = ['bph', 'lo', 'oprec'];
 
 export async function GET() {
   const session = await getSession();

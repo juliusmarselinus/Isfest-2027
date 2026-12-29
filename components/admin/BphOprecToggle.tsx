@@ -57,13 +57,13 @@ export default function BphOprecToggle() {
   }
 
   return (
-    <div className="bg-[#0a2317]/85 border border-[#d49b28]/45 rounded-2xl p-5 mb-6 shadow-lg space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2a6e3f]/50 pb-3">
+    <div className="rounded-3xl border border-white/25 ring-1 ring-inset ring-white/10 bg-[#04120a]/35 backdrop-blur-md p-5 mb-6 shadow-xl space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#fde047]/20 pb-3">
         <div>
-          <h2 className="text-sm font-black tracking-wide text-[#f5b324] uppercase">
+          <h2 className="text-sm font-black tracking-wide text-[#fde047] uppercase">
             Kontrol Pendaftaran &amp; Navbar Publik (Khusus BPH)
           </h2>
-          <p className="text-xs text-[#a0b8a0]">
+          <p className="text-xs text-[#e6f2e8]/85">
             Atur menu pendaftaran mana yang tampil di Navbar dan menerima pendaftar.
           </p>
         </div>
@@ -71,7 +71,7 @@ export default function BphOprecToggle() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* 1. Oprec Panitia (Active) */}
-        <div className="rounded-xl border border-[#2a6e3f] bg-[#081c12]/80 p-4 flex flex-col justify-between gap-3">
+        <div className="rounded-2xl border border-white/20 bg-[#05140c]/45 p-4 flex flex-col justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-[#f4ede0]">Oprec Panitia (/oprec)</span>
@@ -120,37 +120,37 @@ export default function BphOprecToggle() {
         </div>
 
         {/* 2. Pendaftaran Seminar (Segera Hadir) */}
-        <div className="rounded-xl border border-[#2a6e3f]/50 bg-[#081c12]/45 p-4 flex flex-col justify-between gap-3 opacity-75">
+        <div className="rounded-2xl border border-white/15 bg-[#05140c]/35 p-4 flex flex-col justify-between gap-3 opacity-80">
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#f4ede0]">Pendaftaran Seminar</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#164e2d]/60 text-[#a0b8a0] border border-[#2a6e3f]">
+              <span className="text-xs font-bold text-[#fff8ea]">Pendaftaran Seminar</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#164e2d]/65 text-[#fde047] border border-[#fde047]/35">
                 Segera Hadir
               </span>
             </div>
-            <p className="text-[11px] text-[#7fa089]">
+            <p className="text-[11px] text-[#e6f2e8]/75">
               Kontrol ON/OFF pendaftaran peserta seminar ISFEST 2027 akan tersedia di sini.
             </p>
           </div>
-          <div className="px-3 py-2 rounded-xl border border-[#2a6e3f]/40 bg-[#06150d] text-center text-[11px] font-semibold text-[#6b8b75]">
+          <div className="px-3 py-2 rounded-xl border border-white/15 bg-[#05140c]/45 text-center text-[11px] font-semibold text-[#c2dec7]/80">
             Belum Diaktifkan
           </div>
         </div>
 
         {/* 3. Oprec Volunteer (Segera Hadir) */}
-        <div className="rounded-xl border border-[#2a6e3f]/50 bg-[#081c12]/45 p-4 flex flex-col justify-between gap-3 opacity-75">
+        <div className="rounded-2xl border border-white/15 bg-[#05140c]/35 p-4 flex flex-col justify-between gap-3 opacity-80">
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#f4ede0]">Oprec Volunteer</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#164e2d]/60 text-[#a0b8a0] border border-[#2a6e3f]">
+              <span className="text-xs font-bold text-[#fff8ea]">Oprec Volunteer</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#164e2d]/65 text-[#fde047] border border-[#fde047]/35">
                 Segera Hadir
               </span>
             </div>
-            <p className="text-[11px] text-[#7fa089]">
+            <p className="text-[11px] text-[#e6f2e8]/75">
               Kontrol ON/OFF open recruitment volunteer ISFEST 2027 akan tersedia di sini.
             </p>
           </div>
-          <div className="px-3 py-2 rounded-xl border border-[#2a6e3f]/40 bg-[#06150d] text-center text-[11px] font-semibold text-[#6b8b75]">
+          <div className="px-3 py-2 rounded-xl border border-white/15 bg-[#05140c]/45 text-center text-[11px] font-semibold text-[#c2dec7]/80">
             Belum Diaktifkan
           </div>
         </div>

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, FormEvent } from 'react';
 import Link from 'next/link';
+import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 import confetti from 'canvas-confetti';
 import {
   CheckCircle2,
@@ -282,29 +283,7 @@ export default function OprecFormClient() {
     checks.dataValid && checks.attendInterview && checks.commitDuty && checks.joinedLine;
 
   if (loading) {
-    return (
-      <div
-        className="rounded-3xl border border-white/15 bg-[#0f2c1f]/75 p-6 sm:p-10 space-y-6 animate-pulse"
-        aria-busy="true"
-        aria-label="Memuat formulir Open Recruitment"
-      >
-        <div className="flex flex-col items-center space-y-3 border-b border-white/10 pb-6">
-          <div className="w-40 h-6 rounded-full bg-[#164e2d]/80" />
-          <div className="w-64 h-8 rounded-xl bg-[#164e2d]/70" />
-          <div className="w-80 max-w-full h-4 rounded-lg bg-[#164e2d]/50" />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="h-12 rounded-xl bg-[#164e2d]/60" />
-          <div className="h-12 rounded-xl bg-[#164e2d]/60" />
-          <div className="h-12 rounded-xl bg-[#164e2d]/50" />
-          <div className="h-12 rounded-xl bg-[#164e2d]/50" />
-        </div>
-        <div className="h-28 rounded-2xl bg-[#164e2d]/45" />
-        <div className="flex justify-end">
-          <div className="w-36 h-11 rounded-xl bg-[#164e2d]/80" />
-        </div>
-      </div>
-    );
+    return <ExpeditionLoader />;
   }
 
   return (

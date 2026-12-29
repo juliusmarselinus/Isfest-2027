@@ -69,6 +69,32 @@ body::-webkit-scrollbar,
   }
 }
 
+/* Custom Cat Paw Cursor & Fading Trail (Desktop / Laptop only) */
+@media (pointer: fine) {
+  html,
+  body,
+  *,
+  *::before,
+  *::after {
+    cursor: none !important;
+  }
+}
+
+@keyframes pawFadeOut {
+  0% {
+    opacity: 0.72;
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(0.5px);
+  }
+}
+
+.animate-paw-fade {
+  animation: pawFadeOut 0.65s ease-out forwards;
+}
+
 /* ─── ADVENTURE & JUNGLE EXPEDITION STYLING ─── */
 
 /* Expedition Parchment & Stone Slate Card */

@@ -2,6 +2,8 @@ import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
 import AdminSidebar from '@/components/admin/AdminSidebar';
+import Navbar from '@/components/layout/Navbar';
+import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 
 async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
   const session = await getSession();
@@ -14,6 +16,30 @@ async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
     redirect('/peserta');
   }
 
+  if (session.role === 'oprec') {
+    return (
+      <div className="relative min-h-screen flex flex-col bg-[#081c12] text-[#f4ede0]">
+        <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
+          <div
+            className="absolute inset-0 bg-cover md:bg-[length:100%_100%] bg-center bg-no-repeat"
+            style={{ backgroundImage: 'url(/assets/adventure/oprec-bg.webp)' }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(4,12,8,0.42) 0%, rgba(4,12,8,0.22) 45%, rgba(4,12,8,0.58) 100%)',
+            }}
+          />
+        </div>
+        <Navbar />
+        <main className="relative flex-1 pt-28 sm:pt-32 pb-12 px-4 sm:px-6 max-w-6xl mx-auto w-full">
+          {children}
+        </main>
+      </div>
+    );
+  }
+
   return (
     <AdminSidebar username={session.username} role={session.role}>
       {children}
@@ -23,29 +49,7 @@ async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#06150d] flex animate-pulse">
-          <div className="hidden lg:block w-64 border-r border-white/10 bg-[#081c12] p-5 space-y-4">
-            <div className="w-36 h-8 rounded-lg bg-[#164e2d]/70" />
-            <div className="space-y-2.5 pt-4">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-10 rounded-xl bg-[#0f2c1f]" />
-              ))}
-            </div>
-          </div>
-          <div className="flex-1 p-6 sm:p-10 space-y-6">
-            <div className="w-56 h-8 rounded-xl bg-[#0f2c1f]" />
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="h-28 rounded-2xl bg-[#0f2c1f]" />
-              ))}
-            </div>
-            <div className="h-64 rounded-2xl bg-[#0f2c1f]/80" />
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<ExpeditionLoader />}>
       <AdminAuthGuard>{children}</AdminAuthGuard>
     </Suspense>
   );
