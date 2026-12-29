@@ -44,6 +44,19 @@ body::-webkit-scrollbar,
 
   body {
     background-color: #081c12;
+    color: #f4ede0;
+    font-family: var(--font-outfit), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* GPU-composited fixed jungle backdrop (avoids software repaint on scroll from background-attachment: fixed) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: #081c12;
     background-image: 
       /* Subtle organic jungle canopy lighting */
       radial-gradient(circle at 50% 15%, rgba(26, 84, 50, 0.45) 0%, transparent 60%),
@@ -57,14 +70,10 @@ body::-webkit-scrollbar,
         #06140d 70%, 
         #040e09 100%
       );
-    background-attachment: fixed;
-    color: #f4ede0;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    overflow-x: hidden;
   }
 
   .font-adventure {
-    font-family: 'Cinzel', 'Times New Roman', Georgia, serif;
+    font-family: var(--font-cinzel), 'Cinzel', 'Times New Roman', Georgia, serif;
     letter-spacing: 0.06em;
   }
 }
@@ -197,7 +206,7 @@ body::-webkit-scrollbar,
 
 /* Expedition Stamp */
 .expedition-stamp {
-  font-family: 'Cinzel', serif;
+  font-family: var(--font-cinzel), 'Cinzel', serif;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   transform: rotate(-1.5deg);

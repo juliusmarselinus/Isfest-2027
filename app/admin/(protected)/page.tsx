@@ -25,6 +25,10 @@ export default async function AdminDashboardPage() {
     redirect('/admin/bph/oprec');
   }
 
+  if (session!.role === 'sponsorfunding') {
+    redirect('/admin/sponsorfunding');
+  }
+
   if (session!.role === 'bph') {
     return <BphDashboardClient />;
   }

@@ -9,10 +9,17 @@ interface PawTrailItem {
   angle: number;
 }
 
+const STATIC_ORIGIN_STYLE: React.CSSProperties = {
+  left: 0,
+  top: 0,
+};
+
 export default function PawCursorTrail() {
-  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
-  const [isInteractive, setIsInteractive] = useState(false);
+  const [enabled, setEnabled] = useState(false);
   const [paws, setPaws] = useState<PawTrailItem[]>([]);
+  const cursorRef = useRef<SVGSVGElement>(null);
+  const cursorGroupRef = useRef<SVGGElement>(null);
+  const isInteractiveRef = useRef(false);
   const lastPosRef = useRef<{ x: number; y: number } | null>(null);
   const stepRef = useRef(0);
   const idRef = useRef(1);
@@ -22,18 +29,28 @@ export default function PawCursorTrail() {
     const finePointer = window.matchMedia('(pointer: fine)').matches;
     if (!finePointer) return;
 
+    setEnabled(true);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const timeouts = new Set<ReturnType<typeof setTimeout>>();
 
     function handleMouseMove(e: MouseEvent) {
       const { clientX: x, clientY: y } = e;
-      setCursorPos({ x, y });
 
       const target = e.target as HTMLElement | null;
       const clickable = Boolean(
         target?.closest('a, button, [role="button"], select, summary, input[type="checkbox"], input[type="radio"]')
       );
-      setIsInteractive(clickable);
+      if (clickable !== isInteractiveRef.current) {
+        isInteractiveRef.current = clickable;
+        if (cursorGroupRef.current) {
+          cursorGroupRef.current.setAttribute('fill', clickable ? '#fde047' : '#fef3c7');
+        }
+      }
+
+      if (cursorRef.current) {
+        cursorRef.current.style.opacity = '1';
+        cursorRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) rotate(-12deg) scale(${isInteractiveRef.current ? 1.15 : 1})`;
+      }
 
       if (reducedMotion) return;
 
@@ -70,7 +87,9 @@ export default function PawCursorTrail() {
     }
 
     function handleMouseLeave() {
-      setCursorPos(null);
+      if (cursorRef.current) {
+        cursorRef.current.style.opacity = '0';
+      }
     }
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
@@ -82,7 +101,7 @@ export default function PawCursorTrail() {
     };
   }, []);
 
-  if (!cursorPos && paws.length === 0) return null;
+  if (!enabled) return null;
 
   return (
     <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-[9999] overflow-hidden">
@@ -94,9 +113,9 @@ export default function PawCursorTrail() {
           fill="currentColor"
           className="fixed w-3.5 h-3.5 text-[#fde047]/80 animate-paw-fade drop-shadow-[0_0_5px_rgba(253,224,71,0.5)]"
           style={{
-            left: paw.x,
-            top: paw.y,
-            transform: `translate(-50%, -50%) rotate(${paw.angle}deg)`,
+            left: 0,
+            top: 0,
+            transform: `translate3d(${paw.x}px, ${paw.y}px, 0) translate(-50%, -50%) rotate(${paw.angle}deg)`,
           }}
         >
           <ellipse cx="12" cy="15.5" rx="4.2" ry="3.4" />
@@ -108,32 +127,26 @@ export default function PawCursorTrail() {
       ))}
 
       {/* Main Cat Paw Cursor replacing the arrow */}
-      {cursorPos && (
-        <svg
-          viewBox="0 0 24 24"
-          className={`fixed transition-transform duration-100 ${
-            isInteractive ? 'w-7 h-7 scale-110' : 'w-6 h-6'
-          } drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]`}
-          style={{
-            left: cursorPos.x,
-            top: cursorPos.y,
-            transform: 'translate(-50%, -50%) rotate(-12deg)',
-          }}
+      <svg
+        ref={cursorRef}
+        viewBox="0 0 24 24"
+        className="fixed w-6 h-6 opacity-0 will-change-transform drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]"
+        style={STATIC_ORIGIN_STYLE}
+      >
+        <g
+          ref={cursorGroupRef}
+          fill="#fef3c7"
+          stroke="#081c12"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
         >
-          <g
-            fill={isInteractive ? '#fde047' : '#fef3c7'}
-            stroke="#081c12"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          >
-            <ellipse cx="12" cy="15.5" rx="4.4" ry="3.5" />
-            <circle cx="6.5" cy="10.2" r="1.75" />
-            <circle cx="10.1" cy="7.5" r="1.85" />
-            <circle cx="13.9" cy="7.5" r="1.85" />
-            <circle cx="17.5" cy="10.2" r="1.75" />
-          </g>
-        </svg>
-      )}
+          <ellipse cx="12" cy="15.5" rx="4.4" ry="3.5" />
+          <circle cx="6.5" cy="10.2" r="1.75" />
+          <circle cx="10.1" cy="7.5" r="1.85" />
+          <circle cx="13.9" cy="7.5" r="1.85" />
+          <circle cx="17.5" cy="10.2" r="1.75" />
+        </g>
+      </svg>
     </div>
   );
 }

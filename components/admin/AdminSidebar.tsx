@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
 
 interface NavItem {
@@ -26,7 +26,7 @@ const TOP_ITEMS: NavItem[] = [
     href: '/admin',
     color: '#6ee7b7',
     rgb: '110,231,183',
-    roles: ['bph', 'lo', 'akademik', 'nonakademik', 'sponsorfunding', 'funding_anggota'],
+    roles: ['bph', 'lo', 'akademik', 'nonakademik', 'funding_anggota'],
   },
 ];
 
@@ -41,7 +41,7 @@ const NAV_GROUPS: NavGroup[] = [
         href: '/admin/bph/oprec',
         color: '#f5d78e',
         rgb: '245,215,142',
-        roles: ['bph', 'lo', 'oprec'],
+        roles: ['bph'],
       },
       {
         label: 'Uang Kas',
@@ -55,7 +55,7 @@ const NAV_GROUPS: NavGroup[] = [
         href: '/admin/bph/panitia',
         color: '#fbbf24',
         rgb: '251,191,36',
-        roles: ['bph', 'lo', 'akademik', 'nonakademik', 'sponsorfunding'],
+        roles: ['bph'],
       },
     ],
   },
@@ -93,6 +93,23 @@ const NAV_GROUPS: NavGroup[] = [
         roles: ['bph', 'sponsorfunding', 'funding_anggota'],
       },
     ],
+  },
+];
+
+const SPONSOR_FUNDING_ITEMS: NavItem[] = [
+  {
+    label: 'Ploting & Akun',
+    href: '/admin/sponsorfunding?tab=plotting',
+    color: '#a78bfa',
+    rgb: '167,139,250',
+    roles: ['sponsorfunding'],
+  },
+  {
+    label: 'Rekap Divisi',
+    href: '/admin/sponsorfunding?tab=rekap',
+    color: '#38bdf8',
+    rgb: '56,189,248',
+    roles: ['sponsorfunding'],
   },
 ];
 
@@ -138,6 +155,7 @@ export default function AdminSidebar({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() || '';
+  const searchParams = useSearchParams();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -146,11 +164,25 @@ export default function AdminSidebar({
     divisi: true,
   });
 
-  const visibleTop = TOP_ITEMS.filter((item) => item.roles.includes(role));
-  const visibleGroups = NAV_GROUPS.map((group) => ({
-    ...group,
-    items: group.items.filter((item) => item.roles.includes(role)),
-  })).filter((group) => group.items.length > 0);
+  const isBph = role === 'bph';
+  const isSponsorFunding = role === 'sponsorfunding';
+
+  const visibleTop = isSponsorFunding
+    ? SPONSOR_FUNDING_ITEMS
+    : TOP_ITEMS.filter((item) => item.roles.includes(role));
+
+  const visibleGroups = isBph
+    ? NAV_GROUPS.map((group) => ({
+        ...group,
+        items: group.items.filter((item) => item.roles.includes(role)),
+      })).filter((group) => group.items.length > 0)
+    : [];
+
+  const flatRoleItems =
+    !isBph && !isSponsorFunding
+      ? NAV_GROUPS.flatMap((g) => g.items).filter((item) => item.roles.includes(role))
+      : [];
+
   const visibleBottom = BOTTOM_ITEMS.filter((item) => item.roles.includes(role));
   const roleLabel = ROLE_LABELS[role] ?? role;
 
@@ -159,10 +191,18 @@ export default function AdminSidebar({
   }
 
   function renderNavLink(item: NavItem, isSub = false) {
-    const isActive =
-      item.href === '/admin' || item.href === '/'
-        ? pathname === item.href
-        : pathname.startsWith(item.href);
+    let isActive = false;
+    if (item.href.includes('?tab=')) {
+      const [itemPath, itemQuery] = item.href.split('?');
+      const itemTab = new URLSearchParams(itemQuery).get('tab');
+      const currentTab = searchParams.get('tab') || 'rekap';
+      isActive = pathname === itemPath && currentTab === itemTab;
+    } else {
+      isActive =
+        item.href === '/admin' || item.href === '/'
+          ? pathname === item.href
+          : pathname.startsWith(item.href);
+    }
 
     return (
       <Link
@@ -231,6 +271,7 @@ export default function AdminSidebar({
       {/* Nav Links */}
       <nav className="flex-1 px-2.5 py-3 space-y-1.5 overflow-y-auto">
         {visibleTop.map((item) => renderNavLink(item))}
+        {flatRoleItems.map((item) => renderNavLink(item))}
 
         {visibleGroups.map((group) => {
           const isOpen = openGroups[group.id] ?? true;

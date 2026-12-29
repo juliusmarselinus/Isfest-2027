@@ -60,75 +60,82 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
     let rafId = 0;
     let currentP = 0;
     let targetP = 0;
+    let totalScrollable = 0;
+
+    const updateMetrics = () => {
+      const container = containerRef.current;
+      if (!container) return;
+      totalScrollable = Math.max(0, container.offsetHeight - window.innerHeight);
+    };
 
     const computeTarget = () => {
       const container = containerRef.current;
-      if (!container) return;
+      if (!container || totalScrollable <= 0) return;
       const rect = container.getBoundingClientRect();
-      const totalScrollable = container.offsetHeight - window.innerHeight;
-      if (totalScrollable <= 0) return;
       targetP = Math.max(0, Math.min(1, -rect.top / totalScrollable));
     };
 
     const applyTransforms = (p: number) => {
       const easeP = p * p * (3 - 2 * p);
+      // Continuous smoothstep crossfade (no harsh snap)
+      const swapT = Math.max(0, Math.min(1, (p - 0.48) / 0.16));
+      const swapEase = swapT * swapT * (3 - 2 * swapT);
+      const heroVisible = swapEase < 0.999;
 
-      // Multi-depth zoom scales across the 5 layers
-      if (layer1Ref.current) {
-        const s = 1.0 + easeP * 0.14;
-        layer1Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
-      }
+      // Only update hero layers while hero is visible
+      if (heroVisible) {
+        // Multi-depth zoom scales across the 5 layers
+        if (layer1Ref.current) {
+          const s = 1.0 + easeP * 0.14;
+          layer1Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
+        }
 
-      if (layer2Ref.current) {
-        const s = 1.0 + easeP * 0.34;
-        layer2Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
-      }
+        if (layer2Ref.current) {
+          const s = 1.0 + easeP * 0.34;
+          layer2Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
+        }
 
-      if (layer3Ref.current) {
-        const s = 1.0 + easeP * 0.34;
-        layer3Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 12}px), 0) scale(${s})`;
-      }
+        if (layer3Ref.current) {
+          const s = 1.0 + easeP * 0.34;
+          layer3Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 12}px), 0) scale(${s})`;
+        }
 
-      // Drifting Mist: fades out gently as leaves close in
-      if (mistRef.current) {
-        const s = 1.0 + easeP * 0.38;
-        const mistFade = p < 0.48 ? 1 : Math.max(0, 1 - (p - 0.48) / 0.25);
-        mistRef.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 10}px), 0) scale(${s})`;
-        mistRef.current.style.opacity = String(mistFade);
-      }
+        // Drifting Mist: fades out gently as leaves close in
+        if (mistRef.current) {
+          const s = 1.0 + easeP * 0.38;
+          const mistFade = p < 0.48 ? 1 : Math.max(0, 1 - (p - 0.48) / 0.25);
+          mistRef.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 10}px), 0) scale(${s})`;
+          mistRef.current.style.opacity = String(mistFade);
+        }
 
-      if (layer5Ref.current) {
-        const s = 1.0 + easeP * 0.45;
-        layer5Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
-      }
+        if (layer5Ref.current) {
+          const s = 1.0 + easeP * 0.45;
+          layer5Ref.current.style.transform = `translate3d(-50%, -50%, 0) scale(${s})`;
+        }
 
-      // Layer 4 foreground leaves: zoom in strongly right as "MULAI PERJALANANMU" clears
-      if (layer4Ref.current) {
-        const wipeP = Math.max(0, Math.min(1, (p - 0.46) / 0.42));
-        const wipeEase = wipeP * wipeP * (3 - 2 * wipeP);
-        const s = 1.0 + easeP * 0.42 + wipeEase * 1.15;
-        layer4Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 14 - wipeEase * 18}px), 0) scale(${s})`;
-      }
+        // Layer 4 foreground leaves: zoom in strongly right as "MULAI PERJALANANMU" clears
+        if (layer4Ref.current) {
+          const wipeP = Math.max(0, Math.min(1, (p - 0.46) / 0.42));
+          const wipeEase = wipeP * wipeP * (3 - 2 * wipeP);
+          const s = 1.0 + easeP * 0.42 + wipeEase * 1.15;
+          layer4Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 14 - wipeEase * 18}px), 0) scale(${s})`;
+        }
 
-      // 1. Hero Title & CTA fade-out + upward drift (stays reachable up to p=0.36 so scroll-up brings Welcome back fast)
-      if (contentRef.current) {
-        const textP = Math.min(1, p / 0.36);
-        const textEase = textP * textP * (3 - 2 * textP);
-        contentRef.current.style.transform = `translate3d(0, ${textEase * -75}px, 0) scale(${1 - textEase * 0.06})`;
-        contentRef.current.style.opacity = String(Math.max(0, 1 - textEase * 1.15));
-      }
+        // 1. Hero Title & CTA fade-out + upward drift (stays reachable up to p=0.36 so scroll-up brings Welcome back fast)
+        if (contentRef.current) {
+          const textP = Math.min(1, p / 0.36);
+          const textEase = textP * textP * (3 - 2 * textP);
+          contentRef.current.style.transform = `translate3d(0, ${textEase * -75}px, 0) scale(${1 - textEase * 0.06})`;
+          contentRef.current.style.opacity = String(Math.max(0, 1 - textEase * 1.15));
+        }
 
-      // 2. Scroll hint fades out quickly
-      if (scrollHintRef.current) {
-        scrollHintRef.current.style.opacity = String(Math.max(0, 1 - p * 8));
+        // 2. Scroll hint fades out quickly
+        if (scrollHintRef.current) {
+          scrollHintRef.current.style.opacity = String(Math.max(0, 1 - p * 8));
+        }
       }
 
       // 4. Smooth 4-Leaf Tropical Wipe with resting buffer at Lomba (p: 0.78 -> 1.00):
-      //    Phase 1 (p: 0.34 -> 0.54): 4 leaves glide IN smoothly to cover the screen
-      //    Peak    (p: 0.54 -> 0.58): Full closure
-      //    Phase 2 (p: 0.48 -> 0.64): Smooth crossfade Hero Waterfall <-> Campsite + Lomba Cards
-      //    Phase 3 (p: 0.58 -> 0.78): 4 leaves glide BACK OUT smoothly
-      //    Buffer  (p: 0.78 -> 1.00): Clean Lomba view (~2x scroll buffer before leaves appear on scroll-up)
       let leafAmount = 0;
       if (p < 0.54) {
         const t = Math.max(0, Math.min(1, (p - 0.34) / 0.20));
@@ -142,10 +149,6 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         leafAmount = 0;
       }
 
-      // Continuous smoothstep crossfade (no harsh snap)
-      const swapT = Math.max(0, Math.min(1, (p - 0.48) / 0.16));
-      const swapEase = swapT * swapT * (3 - 2 * swapT);
-
       const isWf = p < 0.48;
       if (isWf !== inWaterfallRef.current) {
         inWaterfallRef.current = isWf;
@@ -154,74 +157,95 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
 
       if (heroSceneRef.current) {
         heroSceneRef.current.style.opacity = String(1 - swapEase);
+        heroSceneRef.current.style.visibility = heroVisible ? 'visible' : 'hidden';
         heroSceneRef.current.style.pointerEvents = p < 0.40 ? 'auto' : 'none';
       }
       if (heroBgRef.current) {
         heroBgRef.current.style.opacity = String(1 - swapEase);
+        heroBgRef.current.style.visibility = heroVisible ? 'visible' : 'hidden';
       }
       if (campSceneRef.current) {
+        const campVisible = swapEase > 0.001;
         campSceneRef.current.style.opacity = String(swapEase);
+        campSceneRef.current.style.visibility = campVisible ? 'visible' : 'hidden';
         campSceneRef.current.style.pointerEvents = p >= 0.64 ? 'auto' : 'none';
       }
 
+      const leavesVisible = leafAmount > 0.001;
       const leafAlpha = String(Math.min(1, leafAmount * 2.4));
+      const leafVis = leavesVisible ? 'visible' : 'hidden';
 
-      // Leaf 1: Sweeps in from bottom-left to cover left + center
-      if (leaf1Ref.current) {
-        const x = -65 + leafAmount * 62;
-        const y = 50 - leafAmount * 56;
-        const r = -22 + leafAmount * 18;
-        const s = 0.98 + leafAmount * 0.65;
-        leaf1Ref.current.style.opacity = leafAlpha;
-        leaf1Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
-      }
+      if (!leavesVisible) {
+        if (leaf1Ref.current) { leaf1Ref.current.style.opacity = '0'; leaf1Ref.current.style.visibility = 'hidden'; }
+        if (leaf2Ref.current) { leaf2Ref.current.style.opacity = '0'; leaf2Ref.current.style.visibility = 'hidden'; }
+        if (leaf3Ref.current) { leaf3Ref.current.style.opacity = '0'; leaf3Ref.current.style.visibility = 'hidden'; }
+        if (leaf4Ref.current) { leaf4Ref.current.style.opacity = '0'; leaf4Ref.current.style.visibility = 'hidden'; }
+        if (leaf5Ref.current) { leaf5Ref.current.style.opacity = '0'; leaf5Ref.current.style.visibility = 'hidden'; }
+        if (leaf6Ref.current) { leaf6Ref.current.style.opacity = '0'; leaf6Ref.current.style.visibility = 'hidden'; }
+      } else {
+        // Leaf 1: Sweeps in from bottom-left to cover left + center
+        if (leaf1Ref.current) {
+          const x = -65 + leafAmount * 62;
+          const y = 50 - leafAmount * 56;
+          const r = -22 + leafAmount * 18;
+          const s = 0.98 + leafAmount * 0.65;
+          leaf1Ref.current.style.visibility = leafVis;
+          leaf1Ref.current.style.opacity = leafAlpha;
+          leaf1Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
+        }
 
-      // Leaf 2: Sweeps in from bottom-right to cover right + center (mirrored)
-      if (leaf2Ref.current) {
-        const x = 65 - leafAmount * 62;
-        const y = 50 - leafAmount * 56;
-        const r = 24 - leafAmount * 18;
-        const s = 0.98 + leafAmount * 0.67;
-        leaf2Ref.current.style.opacity = leafAlpha;
-        leaf2Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s}) scaleX(-1)`;
-      }
+        // Leaf 2: Sweeps in from bottom-right to cover right + center (mirrored)
+        if (leaf2Ref.current) {
+          const x = 65 - leafAmount * 62;
+          const y = 50 - leafAmount * 56;
+          const r = 24 - leafAmount * 18;
+          const s = 0.98 + leafAmount * 0.67;
+          leaf2Ref.current.style.visibility = leafVis;
+          leaf2Ref.current.style.opacity = leafAlpha;
+          leaf2Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s}) scaleX(-1)`;
+        }
 
-      // Leaf 3: Sweeps in from top-left to cover top-left + center
-      if (leaf3Ref.current) {
-        const x = -65 + leafAmount * 62;
-        const y = -48 + leafAmount * 54;
-        const r = 115 + leafAmount * 18;
-        const s = 0.95 + leafAmount * 0.68;
-        leaf3Ref.current.style.opacity = leafAlpha;
-        leaf3Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
-      }
+        // Leaf 3: Sweeps in from top-left to cover top-left + center
+        if (leaf3Ref.current) {
+          const x = -65 + leafAmount * 62;
+          const y = -48 + leafAmount * 54;
+          const r = 115 + leafAmount * 18;
+          const s = 0.95 + leafAmount * 0.68;
+          leaf3Ref.current.style.visibility = leafVis;
+          leaf3Ref.current.style.opacity = leafAlpha;
+          leaf3Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
+        }
 
-      // Leaf 4: Sweeps in from top-right to cover top-right + center (mirrored)
-      if (leaf4Ref.current) {
-        const x = 65 - leafAmount * 62;
-        const y = -48 + leafAmount * 54;
-        const r = -118 - leafAmount * 16;
-        const s = 0.95 + leafAmount * 0.70;
-        leaf4Ref.current.style.opacity = leafAlpha;
-        leaf4Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s}) scaleX(-1)`;
-      }
+        // Leaf 4: Sweeps in from top-right to cover top-right + center (mirrored)
+        if (leaf4Ref.current) {
+          const x = 65 - leafAmount * 62;
+          const y = -48 + leafAmount * 54;
+          const r = -118 - leafAmount * 16;
+          const s = 0.95 + leafAmount * 0.70;
+          leaf4Ref.current.style.visibility = leafVis;
+          leaf4Ref.current.style.opacity = leafAlpha;
+          leaf4Ref.current.style.transform = `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s}) scaleX(-1)`;
+        }
 
-      // Leaf 5: Top-center bridge leaf (eliminates any top V-gap)
-      if (leaf5Ref.current) {
-        const y = -72 + leafAmount * 64;
-        const r = 135 - leafAmount * 8;
-        const s = 0.95 + leafAmount * 0.68;
-        leaf5Ref.current.style.opacity = leafAlpha;
-        leaf5Ref.current.style.transform = `translate3d(-50%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
-      }
+        // Leaf 5: Top-center bridge leaf (eliminates any top V-gap)
+        if (leaf5Ref.current) {
+          const y = -72 + leafAmount * 64;
+          const r = 135 - leafAmount * 8;
+          const s = 0.95 + leafAmount * 0.68;
+          leaf5Ref.current.style.visibility = leafVis;
+          leaf5Ref.current.style.opacity = leafAlpha;
+          leaf5Ref.current.style.transform = `translate3d(-50%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
+        }
 
-      // Leaf 6: Bottom-center bridge leaf (eliminates any bottom center gap)
-      if (leaf6Ref.current) {
-        const y = 72 - leafAmount * 64;
-        const r = -42 + leafAmount * 8;
-        const s = 0.95 + leafAmount * 0.68;
-        leaf6Ref.current.style.opacity = leafAlpha;
-        leaf6Ref.current.style.transform = `translate3d(-50%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
+        // Leaf 6: Bottom-center bridge leaf (eliminates any bottom center gap)
+        if (leaf6Ref.current) {
+          const y = 72 - leafAmount * 64;
+          const r = -42 + leafAmount * 8;
+          const s = 0.95 + leafAmount * 0.68;
+          leaf6Ref.current.style.visibility = leafVis;
+          leaf6Ref.current.style.opacity = leafAlpha;
+          leaf6Ref.current.style.transform = `translate3d(-50%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
+        }
       }
 
       // Full emerald safety backing behind leaves at peak closure (zero bleed-through)
@@ -229,7 +253,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         const inPeak = Math.max(0, Math.min(1, (p - 0.44) / 0.06));
         const outPeak = Math.max(0, Math.min(1, (0.68 - p) / 0.06));
         const peak = Math.min(inPeak, outPeak);
-        curtainRef.current.style.opacity = String(peak * peak * (3 - 2 * peak));
+        const peakEase = peak * peak * (3 - 2 * peak);
+        curtainRef.current.style.opacity = String(peakEase);
+        curtainRef.current.style.visibility = peakEase > 0.001 ? 'visible' : 'hidden';
       }
     };
 
@@ -257,13 +283,22 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
       }
     };
 
+    updateMetrics();
     computeTarget();
     currentP = targetP;
     applyTransforms(currentP);
 
+    const onResize = () => {
+      updateMetrics();
+      computeTarget();
+      applyTransforms(currentP);
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
@@ -304,13 +339,11 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
             style={{
-              mixBlendMode: 'screen',
               background: `
-                linear-gradient(122deg, transparent 14%, rgba(254, 249, 195, 0.16) 22%, rgba(207, 250, 254, 0.08) 28%, transparent 36%),
-                linear-gradient(126deg, transparent 26%, rgba(254, 243, 199, 0.14) 33%, transparent 42%),
-                radial-gradient(ellipse 32% 38% at 28% 36%, rgba(254, 249, 195, 0.15) 0%, transparent 72%)
+                linear-gradient(122deg, transparent 14%, rgba(254, 249, 195, 0.14) 22%, rgba(207, 250, 254, 0.07) 28%, transparent 36%),
+                linear-gradient(126deg, transparent 26%, rgba(254, 243, 199, 0.12) 33%, transparent 42%),
+                radial-gradient(ellipse 32% 38% at 28% 36%, rgba(254, 249, 195, 0.13) 0%, transparent 72%)
               `,
-              filter: 'blur(6px)',
             }}
           />
         </div>
@@ -367,11 +400,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
               top: '56%',
               width: '72%',
               height: '24%',
-              opacity: 0.36,
-              filter: 'blur(14px)',
-              mixBlendMode: 'screen',
+              opacity: 0.34,
               background:
-                'radial-gradient(ellipse 65% 55% at 45% 55%, rgba(236,254,255,0.85) 0%, rgba(207,250,254,0.45) 45%, transparent 78%)',
+                'radial-gradient(ellipse 65% 55% at 45% 55%, rgba(236,254,255,0.75) 0%, rgba(207,250,254,0.35) 45%, transparent 78%)',
             }}
           />
           {/* Mist Layer 2: Right-to-left counter drift */}
@@ -382,11 +413,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
               top: '61%',
               width: '66%',
               height: '22%',
-              opacity: 0.3,
-              filter: 'blur(16px)',
-              mixBlendMode: 'screen',
+              opacity: 0.28,
               background:
-                'radial-gradient(ellipse 60% 50% at 55% 50%, rgba(255,255,255,0.8) 0%, rgba(224,242,254,0.4) 50%, transparent 80%)',
+                'radial-gradient(ellipse 60% 50% at 55% 50%, rgba(255,255,255,0.7) 0%, rgba(224,242,254,0.32) 50%, transparent 80%)',
             }}
           />
         </div>
@@ -446,10 +475,9 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
                 {
                   left: ff.left,
                   top: ff.top,
-                  width: `${ff.size}px`,
-                  height: `${ff.size}px`,
-                  background: 'radial-gradient(circle, #fef9c3 0%, #fde047 55%, transparent 100%)',
-                  boxShadow: '0 0 10px 2px rgba(253, 224, 71, 0.55)',
+                  width: `${ff.size * 2}px`,
+                  height: `${ff.size * 2}px`,
+                  background: 'radial-gradient(circle, #fef9c3 0%, rgba(253, 224, 71, 0.7) 45%, transparent 100%)',
                   '--ff-duration': ff.duration,
                   '--ff-delay': ff.delay,
                 } as React.CSSProperties

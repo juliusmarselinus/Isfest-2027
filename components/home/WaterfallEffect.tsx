@@ -118,13 +118,27 @@ export default function WaterfallEffect() {
       return rp;
     });
 
+    // Pre-render soft mist sprite once to avoid 24 createRadialGradient allocations per frame
+    const mistSprite = document.createElement('canvas');
+    mistSprite.width = 64;
+    mistSprite.height = 64;
+    const mCtx = mistSprite.getContext('2d');
+    if (mCtx) {
+      const g = mCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(240, 253, 255, 1)');
+      g.addColorStop(0.55, 'rgba(207, 250, 254, 0.45)');
+      g.addColorStop(1, 'rgba(207, 250, 254, 0)');
+      mCtx.fillStyle = g;
+      mCtx.fillRect(0, 0, 64, 64);
+    }
+
     let rafId = 0;
     let lastTime = performance.now();
     let isVisible = true;
     const io = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
-        if (isVisible && !rafId) {
+        if (isVisible && !rafId && !document.hidden) {
           lastTime = performance.now();
           rafId = requestAnimationFrame(render);
         }
@@ -133,17 +147,30 @@ export default function WaterfallEffect() {
     );
     io.observe(canvas);
 
+    const onVisibility = () => {
+      if (!document.hidden && isVisible && !rafId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     const render = (now: number) => {
-      if (!isVisible) {
+      if (!isVisible || document.hidden) {
         rafId = 0;
         return;
       }
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const elapsed = now - lastTime;
+      if (elapsed < 32) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
+      const dt = Math.min(0.05, elapsed / 1000);
       lastTime = now;
 
       ctx.clearRect(0, 0, W, H);
 
-      // 1. Falling curved water streaks (accelerated slightly by gravity)
+      // 1. Falling curved water streaks (two-pass soft taper, zero gradient allocations per frame)
       ctx.lineCap = 'round';
       for (const s of streaks) {
         const accel = 0.7 + s.y * 0.75;
@@ -162,26 +189,28 @@ export default function WaterfallEffect() {
         const x0 = b0.centerX + s.u * b0.halfW;
         const x1 = b1.centerX + s.u * b1.halfW;
 
-        // Fade smoothly at top lip and bottom splash
         const edgeFade = Math.min(y0 / 0.12, 1) * Math.min((0.94 - y1) / 0.14, 1);
         const radialFade = Math.max(0, 1 - Math.abs(s.u) * 0.75);
         const a = s.alpha * Math.max(0, edgeFade) * radialFade;
         if (a <= 0.01) continue;
 
-        const grad = ctx.createLinearGradient(x0, y0 * H, x1, y1 * H);
-        grad.addColorStop(0, `rgba(${s.tint}, 0)`);
-        grad.addColorStop(0.5, `rgba(${s.tint}, ${a})`);
-        grad.addColorStop(1, `rgba(${s.tint}, 0)`);
-
-        ctx.strokeStyle = grad;
+        ctx.strokeStyle = `rgba(${s.tint}, ${a * 0.55})`;
         ctx.lineWidth = s.width;
         ctx.beginPath();
         ctx.moveTo(x0, y0 * H);
         ctx.lineTo(x1, y1 * H);
         ctx.stroke();
+
+        // Brighter inner core for tapered glow
+        ctx.strokeStyle = `rgba(${s.tint}, ${a * 0.7})`;
+        ctx.lineWidth = s.width * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(x0 + (x1 - x0) * 0.25, (y0 + (y1 - y0) * 0.25) * H);
+        ctx.lineTo(x0 + (x1 - x0) * 0.75, (y0 + (y1 - y0) * 0.75) * H);
+        ctx.stroke();
       }
 
-      // 2. Soft rising mist clouds at the base
+      // 2. Soft rising mist clouds at the base using cached sprite
       for (let i = 0; i < mist.length; i++) {
         const m = mist[i];
         m.life += dt * 60;
@@ -196,15 +225,10 @@ export default function WaterfallEffect() {
         }
 
         const fade = Math.sin(progress * Math.PI);
-        const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
-        g.addColorStop(0, `rgba(240, 253, 255, ${m.alpha * fade})`);
-        g.addColorStop(0.55, `rgba(207, 250, 254, ${m.alpha * 0.45 * fade})`);
-        g.addColorStop(1, 'rgba(207, 250, 254, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = m.alpha * fade;
+        ctx.drawImage(mistSprite, m.x - m.r, m.y - m.r, m.r * 2, m.r * 2);
       }
+      ctx.globalAlpha = 1;
 
       // 3. Tiny bouncing water spray droplets at the splash zone
       for (let i = 0; i < droplets.length; i++) {
@@ -248,6 +272,7 @@ export default function WaterfallEffect() {
     render(performance.now());
     return () => {
       io.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);

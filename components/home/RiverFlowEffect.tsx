@@ -42,19 +42,6 @@ export default function RiverFlowEffect({ variant }: RiverFlowEffectProps) {
     let cw = canvas.clientWidth || 1280;
     let ch = canvas.clientHeight || 720;
 
-    const syncSize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-      cw = canvas.clientWidth || 1280;
-      ch = canvas.clientHeight || 720;
-      canvas.width = Math.round(cw * dpr);
-      canvas.height = Math.round(ch * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    syncSize();
-
-    const ro = new ResizeObserver(syncSize);
-    ro.observe(canvas);
-
     // Exact normalized centerline + tight half-width strictly inside visible water (avoiding foreground leaves & banks)
     const waypoints: Point[] =
       variant === 'top'
@@ -116,14 +103,36 @@ export default function RiverFlowEffect({ variant }: RiverFlowEffectProps) {
       };
     };
 
-    const getNormal = (t: number, rect: ReturnType<typeof getCoverRect>) => {
-      const a = sampleRiver(t - 0.01, rect);
-      const b = sampleRiver(t + 0.01, rect);
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const len = Math.hypot(dx, dy) || 1;
-      return { nx: -dy / len, ny: dx / len };
+    // Precompute river LUT on resize so per-frame rendering avoids spline math
+    const LUT_SIZE = 128;
+    const lut: { x: number; y: number; halfW: number; nx: number; ny: number }[] = new Array(LUT_SIZE + 1);
+    const rebuildLut = () => {
+      const rect = getCoverRect();
+      for (let i = 0; i <= LUT_SIZE; i++) {
+        const t = i / LUT_SIZE;
+        const pt = sampleRiver(t, rect);
+        const a = sampleRiver(t - 0.01, rect);
+        const b = sampleRiver(t + 0.01, rect);
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        lut[i] = { x: pt.x, y: pt.y, halfW: pt.halfW, nx: -dy / len, ny: dx / len };
+      }
     };
+
+    const syncSize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      cw = canvas.clientWidth || 1280;
+      ch = canvas.clientHeight || 720;
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      rebuildLut();
+    };
+    syncSize();
+
+    const ro = new ResizeObserver(syncSize);
+    ro.observe(canvas);
 
     const streaks: FlowStreak[] = Array.from({ length: variant === 'top' ? 22 : 34 }, () => ({
       t: Math.random(),
@@ -141,7 +150,7 @@ export default function RiverFlowEffect({ variant }: RiverFlowEffectProps) {
     const io = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
-        if (isVisible && !rafId) {
+        if (isVisible && !rafId && !document.hidden) {
           lastTime = performance.now();
           rafId = requestAnimationFrame(render);
         }
@@ -150,16 +159,29 @@ export default function RiverFlowEffect({ variant }: RiverFlowEffectProps) {
     );
     io.observe(canvas);
 
+    const onVisibility = () => {
+      if (!document.hidden && isVisible && !rafId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     const render = (now: number) => {
-      if (!isVisible) {
+      if (!isVisible || document.hidden) {
         rafId = 0;
         return;
       }
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const elapsed = now - lastTime;
+      if (elapsed < 32) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
+      const dt = Math.min(0.05, elapsed / 1000);
       lastTime = now;
 
       ctx.clearRect(0, 0, cw, ch);
-      const rect = getCoverRect();
+      ctx.lineCap = 'round';
 
       for (const s of streaks) {
         s.t += s.speed * dt;
@@ -179,10 +201,18 @@ export default function RiverFlowEffect({ variant }: RiverFlowEffectProps) {
         ctx.beginPath();
         for (let i = 0; i <= steps; i++) {
           const ti = tStart + ((tEnd - tStart) * i) / steps;
-          const pt = sampleRiver(ti, rect);
-          const n = getNormal(ti, rect);
-          const px = pt.x + n.nx * pt.halfW * s.lane;
-          const py = pt.y + n.ny * pt.halfW * s.lane;
+          const idxFloat = ti * LUT_SIZE;
+          const idx0 = Math.min(LUT_SIZE - 1, Math.floor(idxFloat));
+          const frac = idxFloat - idx0;
+          const pA = lut[idx0];
+          const pB = lut[idx0 + 1];
+          const x = pA.x + (pB.x - pA.x) * frac;
+          const y = pA.y + (pB.y - pA.y) * frac;
+          const halfW = pA.halfW + (pB.halfW - pA.halfW) * frac;
+          const nx = pA.nx + (pB.nx - pA.nx) * frac;
+          const ny = pA.ny + (pB.ny - pA.ny) * frac;
+          const px = x + nx * halfW * s.lane;
+          const py = y + ny * halfW * s.lane;
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
@@ -191,7 +221,6 @@ export default function RiverFlowEffect({ variant }: RiverFlowEffectProps) {
           ? `rgba(236, 254, 255, ${alpha})`
           : `rgba(165, 243, 252, ${alpha * 0.85})`;
         ctx.lineWidth = s.width;
-        ctx.lineCap = 'round';
         ctx.stroke();
       }
 
@@ -202,6 +231,7 @@ export default function RiverFlowEffect({ variant }: RiverFlowEffectProps) {
     return () => {
       io.disconnect();
       ro.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, [variant]);

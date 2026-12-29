@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
 import ParallaxHero from '@/components/home/ParallaxHero';
@@ -10,18 +10,34 @@ import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 
 export default function HomePage() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true);
+  const [loaderState, setLoaderState] = useState<'visible' | 'fading' | 'gone'>('visible');
 
   useEffect(() => {
-    setIsLoading(false);
-  }, []);
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      setLoaderState('fading');
+      setTimeout(() => setLoaderState('gone'), 500);
+    };
 
-  if (isLoading) {
-    return <ExpeditionLoader />;
-  }
+    if (document.readyState === 'complete') {
+      const t = setTimeout(finish, 450);
+      return () => clearTimeout(t);
+    }
+
+    window.addEventListener('load', finish, { once: true });
+    const fallback = setTimeout(finish, 1400);
+    return () => {
+      window.removeEventListener('load', finish);
+      clearTimeout(fallback);
+    };
+  }, []);
 
   return (
     <div className="relative min-h-screen text-[#f4ede0] bg-[#081c12] flex flex-col font-sans selection:bg-[#f5b324] selection:text-[#081c12]">
+      {loaderState !== 'gone' && <ExpeditionLoader fading={loaderState === 'fading'} />}
+
       {/* Floating Navbar */}
       <Navbar />
 

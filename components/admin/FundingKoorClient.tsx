@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, FormEvent } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
 
 interface Division {
@@ -58,8 +59,19 @@ export default function FundingKoorClient() {
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [migrationMissing, setMigrationMissing] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'divisi' | 'anggota'>('divisi');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const activeTab: 'divisi' | 'anggota' = tabParam === 'plotting' ? 'anggota' : 'divisi';
+
+  const setActiveTab = (tab: 'divisi' | 'anggota') => {
+    const nextTab = tab === 'anggota' ? 'plotting' : 'rekap';
+    router.replace(`/admin/sponsorfunding?tab=${nextTab}`, { scroll: false });
+  };
+
   const [selectedDivisi, setSelectedDivisi] = useState<string | null>(null);
+  const [selectedMemberNim, setSelectedMemberNim] = useState<string | null>(null);
+  const [memberFilter, setMemberFilter] = useState<'all' | 'lunas' | 'belum'>('all');
 
   // Form Input Denda state
   const [dendaModalOpen, setDendaModalOpen] = useState(false);
@@ -316,48 +328,47 @@ export default function FundingKoorClient() {
         </div>
       )}
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <SummaryCard label="Total Denda Keseluruhan" value={formatRp(totalKeseluruhan)} sub={`${denda.length} catatan denda`} accent="gold" />
-        <SummaryCard label="Belum Lunas" value={formatRp(totalBelumLunas)} sub={`${belumLunasList.length} kasus aktif`} accent="red" />
-        <SummaryCard label="Sudah Lunas" value={formatRp(totalLunas)} sub={`${lunasList.length} kasus selesai`} accent="green" />
-        <SummaryCard label="Anggota PJ Fundraisers" value={`${members.length} Akun`} sub={`${panitia.length} panitia terdata`} accent="neutral" />
-      </div>
+      {/* Summary Cards & Tabs (hidden when drilling down into a division or member) */}
+      {!selectedDivisi && !selectedMemberNim && (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <SummaryCard label="Total Denda Keseluruhan" value={formatRp(totalKeseluruhan)} sub={`${denda.length} catatan denda`} accent="gold" />
+            <SummaryCard label="Belum Lunas" value={formatRp(totalBelumLunas)} sub={`${belumLunasList.length} kasus aktif`} accent="red" />
+            <SummaryCard label="Sudah Lunas" value={formatRp(totalLunas)} sub={`${lunasList.length} kasus selesai`} accent="green" />
+            <SummaryCard label="Anggota PJ Fundraisers" value={`${members.length} Akun`} sub={`${panitia.length} panitia terdata`} accent="neutral" />
+          </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
-        <div className="flex gap-2">
-          <button
-            onClick={() => setActiveTab('divisi')}
-            className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-              activeTab === 'divisi'
-                ? 'bg-gradient-to-r from-[#d49b28] to-[#f5b324] text-[#081c12] shadow-lg'
-                : 'bg-[#05140c]/55 border border-white/20 text-[#c2dec7] hover:text-[#f4ede0]'
-            }`}
-          >
-            🗂️ Divisi &amp; Denda ({divisions.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('anggota')}
-            className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-              activeTab === 'anggota'
-                ? 'bg-gradient-to-r from-[#d49b28] to-[#f5b324] text-[#081c12] shadow-lg'
-                : 'bg-[#05140c]/55 border border-white/20 text-[#c2dec7] hover:text-[#f4ede0]'
-            }`}
-          >
-            👥 Anggota &amp; Plotting PJ ({members.length})
-          </button>
-        </div>
-
-        {activeTab === 'divisi' && panitia.length > 0 && (
-          <button
-            onClick={() => openDendaModal(activePanitia[0]?.nim || panitia[0]?.nim || '')}
-            className="px-4 py-2.5 rounded-xl bg-[#164e2d] hover:bg-[#1e683d] border border-[#d49b28]/60 text-[#fde047] text-sm font-bold transition-all cursor-pointer"
-          >
-            + Input Denda
-          </button>
-        )}
-      </div>
+          {/* Tabs */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+            <div className="flex gap-2">
+              <button
+                onClick={() => {
+                  setActiveTab('divisi');
+                  setSelectedDivisi(null);
+                  setSelectedMemberNim(null);
+                }}
+                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                  activeTab === 'divisi'
+                    ? 'bg-gradient-to-r from-[#d49b28] to-[#f5b324] text-[#081c12] shadow-lg'
+                    : 'bg-[#05140c]/55 border border-white/20 text-[#c2dec7] hover:text-[#f4ede0]'
+                }`}
+              >
+                🗂️ Rekapan Semua Divisi ({divisions.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('anggota')}
+                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                  activeTab === 'anggota'
+                    ? 'bg-gradient-to-r from-[#d49b28] to-[#f5b324] text-[#081c12] shadow-lg'
+                    : 'bg-[#05140c]/55 border border-white/20 text-[#c2dec7] hover:text-[#f4ede0]'
+                }`}
+              >
+                👥 Plotingan &amp; Tambah Akun ({members.length})
+              </button>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* TAB 1: DIVISI & DENDA */}
       {activeTab === 'divisi' && !selectedDivisi && (
@@ -367,6 +378,9 @@ export default function FundingKoorClient() {
             const divNims = new Set(divPanitia.map((p) => p.nim));
             const divDenda = denda.filter((d) => divNims.has(d.nim));
             const divTotal = divDenda.reduce((s, d) => s + Number(d.jumlah_denda || 0), 0);
+            const divLunas = divDenda
+              .filter((d) => d.status_pembayaran === 'Lunas')
+              .reduce((s, d) => s + Number(d.jumlah_denda || 0), 0);
             const divBelum = divDenda
               .filter((d) => d.status_pembayaran === 'Belum Lunas')
               .reduce((s, d) => s + Number(d.jumlah_denda || 0), 0);
@@ -378,7 +392,7 @@ export default function FundingKoorClient() {
               <button
                 key={div.name}
                 onClick={() => setSelectedDivisi(div.name)}
-                className="text-left group bg-[#04120a]/35 backdrop-blur-md hover:bg-[#0e3320] border border-white/20 hover:border-[#d49b28] rounded-2xl p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
+                className="text-left group bg-[#06180e]/78 hover:bg-[#0b2919]/90 border border-white/20 hover:border-[#d49b28] rounded-2xl p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4 shadow-xl"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
@@ -400,6 +414,10 @@ export default function FundingKoorClient() {
                     <span className="font-bold text-[#f4ede0]">{formatRp(divTotal)}</span>
                   </div>
                   <div className="flex justify-between text-xs">
+                    <span className="text-[#c2dec7]">Sudah Lunas</span>
+                    <span className="font-bold text-emerald-400">{formatRp(divLunas)}</span>
+                  </div>
+                  <div className="flex justify-between text-xs">
                     <span className="text-[#c2dec7]">Belum Lunas</span>
                     <span className={`font-bold ${divBelum > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
                       {formatRp(divBelum)}
@@ -418,38 +436,72 @@ export default function FundingKoorClient() {
         </div>
       )}
 
-      {/* TAB 1 DRILL-DOWN: DETAIL DIVISI */}
-      {activeTab === 'divisi' && selectedDivisi && activeDivisiObj && (
+      {/* TAB 1 DRILL-DOWN: LEVEL 2 - DAFTAR ANGGOTA DIVISI */}
+      {activeTab === 'divisi' && selectedDivisi && activeDivisiObj && !selectedMemberNim && (() => {
+        const divTotal = activeDenda.reduce((s, d) => s + Number(d.jumlah_denda || 0), 0);
+        const divLunas = activeDenda
+          .filter((d) => d.status_pembayaran === 'Lunas')
+          .reduce((s, d) => s + Number(d.jumlah_denda || 0), 0);
+        const divBelum = activeDenda
+          .filter((d) => d.status_pembayaran === 'Belum Lunas')
+          .reduce((s, d) => s + Number(d.jumlah_denda || 0), 0);
+        const pjIds = assignments.filter((a) => a.divisi === activeDivisiObj.name).map((a) => a.account_id);
+        const pjNames = members.filter((m) => pjIds.includes(m.id)).map((m) => `@${m.username}`);
+
+        return (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-[#071a10]/95 backdrop-blur-md border border-[#fde047]/40 rounded-2xl p-6">
-            <div>
-              <button
-                onClick={() => setSelectedDivisi(null)}
-                className="text-xs text-[#d49b28] hover:underline mb-2 inline-block cursor-pointer"
-              >
-                ← Kembali ke semua divisi
-              </button>
-              <h2 className="text-2xl font-black text-[#f5b324]" style={{ fontFamily: 'Cinzel, serif' }}>
-                {activeDivisiObj.name} — {activeDivisiObj.fungsi}
-              </h2>
-              <p className="text-xs text-[#c2dec7] mt-1">
-                {activePanitia.length} anggota panitia · {activeDenda.length} catatan denda
-              </p>
+          <div className="bg-[#06180e]/90 border border-[#fde047]/35 shadow-xl rounded-2xl p-6 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <button
+                  onClick={() => {
+                    setSelectedDivisi(null);
+                    setSelectedMemberNim(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#d49b28] hover:text-[#fde047] mb-2 cursor-pointer transition-colors"
+                >
+                  ← Kembali ke semua divisi
+                </button>
+                <h2 className="text-2xl font-black text-[#f5b324]" style={{ fontFamily: 'Cinzel, serif' }}>
+                  {activeDivisiObj.name} — {activeDivisiObj.fungsi}
+                </h2>
+                <p className="text-xs text-[#c2dec7] mt-1">
+                  {activePanitia.length} anggota panitia · {activeDenda.length} catatan denda · PJ:{' '}
+                  <span className="text-[#fde047] font-mono">
+                    {pjNames.length > 0 ? pjNames.join(', ') : 'Belum di-plot'}
+                  </span>
+                </p>
+              </div>
             </div>
-            {activePanitia.length > 0 && (
-              <button
-                onClick={() => openDendaModal(activePanitia[0].nim)}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#d49b28] to-[#f5b324] text-[#081c12] text-sm font-bold cursor-pointer"
-              >
-                + Input Denda di Divisi Ini
-              </button>
-            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-white/10">
+              <div className="rounded-xl bg-[#04120a]/75 border border-white/15 px-4 py-3">
+                <p className="text-[11px] uppercase tracking-wider text-[#c2dec7]/75">Total Denda Divisi</p>
+                <p className="text-lg font-black text-[#f5b324] mt-0.5">{formatRp(divTotal)}</p>
+              </div>
+              <div className="rounded-xl bg-[#04120a]/75 border border-white/15 px-4 py-3">
+                <p className="text-[11px] uppercase tracking-wider text-[#c2dec7]/75">Sudah Lunas</p>
+                <p className="text-lg font-black text-emerald-400 mt-0.5">{formatRp(divLunas)}</p>
+              </div>
+              <div className="rounded-xl bg-[#04120a]/75 border border-white/15 px-4 py-3">
+                <p className="text-[11px] uppercase tracking-wider text-[#c2dec7]/75">Belum Lunas</p>
+                <p className={`text-lg font-black mt-0.5 ${divBelum > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
+                  {formatRp(divBelum)}
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Anggota Divisi */}
-          <div className="bg-[#04120a]/35 backdrop-blur-md border border-white/25 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-white/15 flex items-center justify-between">
-              <h3 className="font-bold text-[#f4ede0]">Daftar Anggota Divisi</h3>
+          {/* Anggota Divisi (klik nama untuk buka rincian & input denda) */}
+          <div className="bg-[#06180e]/82 border border-white/20 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-white/15 flex items-center justify-between bg-[#04120a]/60">
+              <div>
+                <h3 className="font-bold text-[#f4ede0]">Daftar Anggota Divisi</h3>
+                <p className="text-xs text-[#c2dec7]/65 mt-0.5">Klik anggota untuk melihat rincian &amp; input denda</p>
+              </div>
+              <span className="text-xs px-2.5 py-1 rounded-full bg-[#164e2d] text-[#c2dec7] font-semibold">
+                {activePanitia.length} orang
+              </span>
             </div>
             {activePanitia.length === 0 ? (
               <div className="p-8 text-center text-sm text-[#c2dec7]/65">
@@ -458,14 +510,14 @@ export default function FundingKoorClient() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-[#05140c]/55 text-xs uppercase text-[#d49b28]">
+                  <thead className="bg-[#04120a]/75 text-xs uppercase text-[#d49b28]">
                     <tr>
-                      <th className="px-6 py-3">NIM</th>
-                      <th className="px-6 py-3">Nama</th>
+                      <th className="px-6 py-3">Anggota</th>
                       <th className="px-6 py-3">Jabatan</th>
+                      <th className="px-6 py-3">Catatan</th>
                       <th className="px-6 py-3">Total Denda</th>
                       <th className="px-6 py-3">Belum Lunas</th>
-                      <th className="px-6 py-3 text-right">Aksi</th>
+                      <th className="px-6 py-3 text-right">Detail</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/10">
@@ -475,91 +527,47 @@ export default function FundingKoorClient() {
                       const pBelum = pDenda
                         .filter((d) => d.status_pembayaran === 'Belum Lunas')
                         .reduce((s, d) => s + Number(d.jumlah_denda || 0), 0);
+                      const initials = p.nama
+                        .split(' ')
+                        .slice(0, 2)
+                        .map((w) => w[0]?.toUpperCase() || '')
+                        .join('');
                       return (
-                        <tr key={p.id} className="hover:bg-[#164e2d]/20">
-                          <td className="px-6 py-3.5 font-mono text-xs text-[#c2dec7]">{p.nim}</td>
-                          <td className="px-6 py-3.5 font-semibold text-[#f4ede0]">{p.nama}</td>
-                          <td className="px-6 py-3.5 text-xs text-[#d49b28]">{p.jabatan}</td>
+                        <tr
+                          key={p.id}
+                          onClick={() => {
+                            setSelectedMemberNim(p.nim);
+                            setMemberFilter('all');
+                          }}
+                          className="hover:bg-[#164e2d]/30 transition-colors cursor-pointer group"
+                        >
+                          <td className="px-6 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-full bg-[#164e2d] border border-[#d49b28]/45 flex items-center justify-center text-xs font-bold text-[#fde047] shrink-0">
+                                {initials}
+                              </div>
+                              <div>
+                                <p className="font-semibold text-[#f4ede0] group-hover:text-[#f5b324] transition-colors">
+                                  {p.nama}
+                                </p>
+                                <p className="font-mono text-xs text-[#c2dec7]/65">{p.nim}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-3.5">
+                            <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#164e2d]/60 border border-[#d49b28]/30 text-[#fde047]">
+                              {p.jabatan}
+                            </span>
+                          </td>
+                          <td className="px-6 py-3.5 text-xs text-[#c2dec7]">{pDenda.length} catatan</td>
                           <td className="px-6 py-3.5 font-medium">{formatRp(pTotal)}</td>
                           <td className={`px-6 py-3.5 font-bold ${pBelum > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
                             {formatRp(pBelum)}
                           </td>
                           <td className="px-6 py-3.5 text-right">
-                            <button
-                              onClick={() => openDendaModal(p.nim)}
-                              className="px-3 py-1.5 rounded-lg bg-[#164e2d] hover:bg-[#1e683d] text-[#fde047] text-xs font-bold cursor-pointer"
-                            >
-                              + Denda
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-
-          {/* Riwayat Denda Divisi */}
-          <div className="bg-[#04120a]/35 backdrop-blur-md border border-white/25 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-white/15">
-              <h3 className="font-bold text-[#f4ede0]">Riwayat Denda ({activeDivisiObj.name})</h3>
-            </div>
-            {activeDenda.length === 0 ? (
-              <div className="p-8 text-center text-sm text-[#c2dec7]/65">Belum ada catatan denda di divisi ini.</div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-[#05140c]/55 text-xs uppercase text-[#d49b28]">
-                    <tr>
-                      <th className="px-6 py-3">Tanggal</th>
-                      <th className="px-6 py-3">Nama</th>
-                      <th className="px-6 py-3">Jenis &amp; Alasan</th>
-                      <th className="px-6 py-3">Nominal</th>
-                      <th className="px-6 py-3">Status</th>
-                      <th className="px-6 py-3 text-right">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/10">
-                    {activeDenda.map((item) => {
-                      const person = panitiaByNim.get(item.nim);
-                      return (
-                        <tr key={item.id} className="hover:bg-[#164e2d]/20">
-                          <td className="px-6 py-3.5 text-xs text-[#c2dec7] whitespace-nowrap">{item.tanggal_denda}</td>
-                          <td className="px-6 py-3.5">
-                            <p className="font-semibold text-[#f4ede0]">{person?.nama || item.nim}</p>
-                            <p className="text-xs font-mono text-[#c2dec7]/65">{item.nim}</p>
-                          </td>
-                          <td className="px-6 py-3.5">
-                            <p className="font-medium text-[#f5b324] text-xs">{item.jenis_denda}</p>
-                            <p className="text-xs text-[#c2dec7]">{item.alasan_denda}</p>
-                          </td>
-                          <td className="px-6 py-3.5 font-bold whitespace-nowrap">{formatRp(Number(item.jumlah_denda))}</td>
-                          <td className="px-6 py-3.5">
-                            <span
-                              className={`px-2.5 py-1 rounded-full text-xs font-bold ${
-                                item.status_pembayaran === 'Lunas'
-                                  ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-500/40'
-                                  : 'bg-red-900/50 text-red-300 border border-red-500/40'
-                              }`}
-                            >
-                              {item.status_pembayaran}
+                            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#04120a]/80 border border-white/15 group-hover:border-[#f5b324]/60 text-[#fde047] text-xs font-semibold transition-colors">
+                              Lihat →
                             </span>
-                          </td>
-                          <td className="px-6 py-3.5 text-right space-x-2 whitespace-nowrap">
-                            <button
-                              onClick={() => handleToggleStatus(item)}
-                              className="px-3 py-1 rounded-lg border border-white/20 hover:border-[#d49b28] text-xs text-[#f4ede0] cursor-pointer"
-                            >
-                              {item.status_pembayaran === 'Lunas' ? 'Set Belum Lunas' : 'Tandai Lunas'}
-                            </button>
-                            <button
-                              onClick={() => handleDeleteDenda(item.id)}
-                              className="px-2.5 py-1 rounded-lg border border-red-500/30 hover:bg-red-900/30 text-xs text-red-300 cursor-pointer"
-                            >
-                              Hapus
-                            </button>
                           </td>
                         </tr>
                       );
@@ -570,7 +578,234 @@ export default function FundingKoorClient() {
             )}
           </div>
         </div>
-      )}
+        );
+      })()}
+
+      {/* TAB 1 DRILL-DOWN: LEVEL 3 - DETAIL PER ANGGOTA */}
+      {activeTab === 'divisi' && selectedDivisi && activeDivisiObj && selectedMemberNim && (() => {
+        const memberObj = activePanitia.find((p) => p.nim === selectedMemberNim) || panitiaByNim.get(selectedMemberNim);
+        if (!memberObj) return null;
+
+        const memberDenda = activeDenda.filter((d) => d.nim === memberObj.nim);
+        const mTotal = memberDenda.reduce((s, d) => s + Number(d.jumlah_denda || 0), 0);
+        const mLunasList = memberDenda.filter((d) => d.status_pembayaran === 'Lunas');
+        const mBelumList = memberDenda.filter((d) => d.status_pembayaran === 'Belum Lunas');
+        const mLunas = mLunasList.reduce((s, d) => s + Number(d.jumlah_denda || 0), 0);
+        const mBelum = mBelumList.reduce((s, d) => s + Number(d.jumlah_denda || 0), 0);
+        const lunasPct = mTotal > 0 ? Math.round((mLunas / mTotal) * 100) : 100;
+
+        const filteredDenda =
+          memberFilter === 'lunas'
+            ? mLunasList
+            : memberFilter === 'belum'
+              ? mBelumList
+              : memberDenda;
+
+        const initials = memberObj.nama
+          .split(' ')
+          .slice(0, 2)
+          .map((w) => w[0]?.toUpperCase() || '')
+          .join('');
+
+        const ringRadius = 26;
+        const ringCirc = 2 * Math.PI * ringRadius;
+        const ringOffset = ringCirc - (lunasPct / 100) * ringCirc;
+
+        return (
+        <div className="space-y-6">
+          {/* Back button */}
+          <button
+            onClick={() => setSelectedMemberNim(null)}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#06180e]/85 border border-white/20 hover:border-[#d49b28]/60 text-xs font-bold uppercase tracking-wider text-[#d49b28] hover:text-[#fde047] cursor-pointer transition-colors"
+          >
+            ← Kembali ke {activeDivisiObj.name}
+          </button>
+
+          {/* Member Profile Header */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#1b5e38] to-[#0c2d1b] border-2 border-[#f5b324]/60 flex items-center justify-center text-lg font-black text-[#fde047] shadow-lg shrink-0">
+                {initials}
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2 className="text-2xl font-black text-[#f4ede0]" style={{ fontFamily: 'Cinzel, serif' }}>
+                    {memberObj.nama}
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#164e2d] border border-[#f5b324]/45 text-[#fde047]">
+                    {memberObj.jabatan}
+                  </span>
+                </div>
+                <p className="text-xs font-mono text-[#c2dec7]/75 mt-1">
+                  {memberObj.nim} · {activeDivisiObj.name.toUpperCase()} ({activeDivisiObj.fungsi.toUpperCase()})
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Ring + 3 Stat Boxes */}
+          <div className="bg-[#06180e]/85 border border-white/20 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row items-center gap-5">
+            <div className="flex items-center justify-center relative w-20 h-20 shrink-0">
+              <svg className="w-20 h-20 -rotate-90" viewBox="0 0 64 64">
+                <circle
+                  cx="32"
+                  cy="32"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.1)"
+                  strokeWidth="5"
+                />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r={ringRadius}
+                  fill="none"
+                  stroke={lunasPct === 100 ? '#34d399' : '#f5b324'}
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCirc}
+                  strokeDashoffset={ringOffset}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="text-sm font-black text-[#f4ede0] leading-none">{lunasPct}%</span>
+                <span className="text-[9px] font-bold uppercase tracking-wider text-[#c2dec7]/75 mt-0.5">
+                  Lunas
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full">
+              <div className="rounded-xl bg-[#04120a]/80 border border-white/15 px-4 py-3.5">
+                <p className="text-[11px] uppercase tracking-wider text-[#c2dec7]/75">Total Denda</p>
+                <p className="text-xl font-black text-[#f5b324] mt-1">{formatRp(mTotal)}</p>
+              </div>
+              <div className="rounded-xl bg-[#04120a]/80 border border-white/15 px-4 py-3.5">
+                <p className="text-[11px] uppercase tracking-wider text-[#c2dec7]/75">Perlu Dibayar</p>
+                <p className={`text-xl font-black mt-1 ${mBelum > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
+                  {formatRp(mBelum)}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#04120a]/80 border border-white/15 px-4 py-3.5">
+                <p className="text-[11px] uppercase tracking-wider text-[#c2dec7]/75">Sudah Dibayar</p>
+                <p className="text-xl font-black text-emerald-400 mt-1">{formatRp(mLunas)}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Filter + Tambah Denda */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-2">
+              <p className="text-xs font-bold uppercase tracking-[2px] text-[#c2dec7]/75">
+                Rincian Catatan Denda
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => setMemberFilter('all')}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
+                    memberFilter === 'all'
+                      ? 'bg-[#164e2d] border-[#f5b324] text-[#fde047]'
+                      : 'bg-[#06180e]/75 border-white/15 text-[#c2dec7] hover:border-white/30'
+                  }`}
+                >
+                  Semua ({memberDenda.length})
+                </button>
+                <button
+                  onClick={() => setMemberFilter('lunas')}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
+                    memberFilter === 'lunas'
+                      ? 'bg-emerald-900/60 border-emerald-400 text-emerald-300'
+                      : 'bg-[#06180e]/75 border-white/15 text-[#c2dec7] hover:border-white/30'
+                  }`}
+                >
+                  Sudah Lunas ({mLunasList.length})
+                </button>
+                <button
+                  onClick={() => setMemberFilter('belum')}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
+                    memberFilter === 'belum'
+                      ? 'bg-red-900/60 border-red-400 text-red-300'
+                      : 'bg-[#06180e]/75 border-white/15 text-[#c2dec7] hover:border-white/30'
+                  }`}
+                >
+                  Belum Lunas ({mBelumList.length})
+                </button>
+              </div>
+            </div>
+
+            <button
+              onClick={() => openDendaModal(memberObj.nim)}
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#d49b28] to-[#f5b324] hover:brightness-110 text-[#081c12] text-xs font-black uppercase tracking-wider cursor-pointer shadow-lg transition-all"
+            >
+              + Tambah Denda
+            </button>
+          </div>
+
+          {/* Tabel Catatan Denda Anggota */}
+          <div className="bg-[#06180e]/85 border border-white/20 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl overflow-hidden">
+            {filteredDenda.length === 0 ? (
+              <div className="p-8 text-center text-sm text-[#c2dec7]/65">
+                Belum ada catatan denda untuk filter ini.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="bg-[#04120a]/75 text-xs uppercase text-[#d49b28]">
+                    <tr>
+                      <th className="px-6 py-3">Tanggal Denda</th>
+                      <th className="px-6 py-3">Jenis Denda</th>
+                      <th className="px-6 py-3">Alasan Kena Denda</th>
+                      <th className="px-6 py-3">Tgl Bayar</th>
+                      <th className="px-6 py-3">Nominal</th>
+                      <th className="px-6 py-3">Status</th>
+                      <th className="px-6 py-3 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/10">
+                    {filteredDenda.map((item) => (
+                      <tr key={item.id} className="hover:bg-[#164e2d]/20">
+                        <td className="px-6 py-3.5 text-xs text-[#c2dec7] whitespace-nowrap">{item.tanggal_denda}</td>
+                        <td className="px-6 py-3.5 font-semibold text-[#f5b324] text-xs whitespace-nowrap">{item.jenis_denda}</td>
+                        <td className="px-6 py-3.5 text-xs text-[#f4ede0]">{item.alasan_denda}</td>
+                        <td className="px-6 py-3.5 text-xs text-[#c2dec7] whitespace-nowrap">
+                          {item.tanggal_pembayaran || '—'}
+                        </td>
+                        <td className="px-6 py-3.5 font-bold whitespace-nowrap">{formatRp(Number(item.jumlah_denda))}</td>
+                        <td className="px-6 py-3.5">
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
+                              item.status_pembayaran === 'Lunas'
+                                ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-500/40'
+                                : 'bg-red-900/50 text-red-300 border border-red-500/40'
+                            }`}
+                          >
+                            {item.status_pembayaran}
+                          </span>
+                        </td>
+                        <td className="px-6 py-3.5 text-right space-x-2 whitespace-nowrap">
+                          <button
+                            onClick={() => handleToggleStatus(item)}
+                            className="px-3 py-1 rounded-lg border border-white/20 hover:border-[#d49b28] text-xs text-[#f4ede0] cursor-pointer"
+                          >
+                            {item.status_pembayaran === 'Lunas' ? 'Set Belum Lunas' : 'Tandai Lunas'}
+                          </button>
+                          <button
+                            onClick={() => handleDeleteDenda(item.id)}
+                            className="px-2.5 py-1 rounded-lg border border-red-500/30 hover:bg-red-900/30 text-xs text-red-300 cursor-pointer"
+                          >
+                            Hapus
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+        );
+      })()}
 
       {/* TAB 2: ANGGOTA FUNDRAISERS & PLOTTING */}
       {activeTab === 'anggota' && (
@@ -578,7 +813,7 @@ export default function FundingKoorClient() {
           {/* Form buat akun baru */}
           <form
             onSubmit={handleCreateMember}
-            className="bg-[#04120a]/40 backdrop-blur-md border border-[#fde047]/35 shadow-xl rounded-2xl p-6 space-y-4"
+            className="bg-[#06180e]/80 border border-[#fde047]/35 shadow-xl rounded-2xl p-6 space-y-4"
           >
             <div>
               <h3 className="text-lg font-bold text-[#f5b324]">Buat Akun Anggota Fundraisers</h3>
@@ -624,14 +859,14 @@ export default function FundingKoorClient() {
           <div className="space-y-4">
             <h3 className="text-lg font-bold text-[#f4ede0]">Plotting Divisi per Anggota ({members.length})</h3>
             {members.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-[#04120a]/30 backdrop-blur-md border border-white/20 shadow-lg text-center text-sm text-[#c2dec7]/65">
+              <div className="p-8 rounded-2xl bg-[#06180e]/78 border border-white/20 shadow-lg text-center text-sm text-[#c2dec7]/65">
                 Belum ada akun anggota Fundraisers. Buat akun baru di atas terlebih dahulu.
               </div>
             ) : (
               members.map((m) => {
                 const selectedList = draftAssignments[m.id] || [];
                 return (
-                  <div key={m.id} className="bg-[#04120a]/35 backdrop-blur-md border border-white/25 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl p-6 space-y-4">
+                  <div key={m.id} className="bg-[#06180e]/78 border border-white/25 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl p-6 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <p className="font-mono font-bold text-base text-[#f5b324]">@{m.username}</p>
@@ -855,7 +1090,7 @@ function SummaryCard({
           : 'text-[#f4ede0]';
 
   return (
-    <div className="bg-[#04120a]/35 backdrop-blur-md border border-white/25 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl p-5">
+    <div className="bg-[#06180e]/78 border border-white/25 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl p-5">
       <p className="text-xs text-[#c2dec7] uppercase tracking-wider mb-1">{label}</p>
       <p className={`text-2xl font-black ${valueColor}`}>{value}</p>
       <p className="text-xs text-[#c2dec7]/65 mt-1">{sub}</p>

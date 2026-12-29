@@ -92,11 +92,14 @@ export default function WaterDrips() {
     };
 
     let rafId = 0;
+    let lastTime = performance.now();
     let isVisible = true;
+    let wasIdle = false;
     const io = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
-        if (isVisible && !rafId) {
+        if (isVisible && !rafId && !document.hidden) {
+          lastTime = performance.now();
           rafId = requestAnimationFrame(animate);
         }
       },
@@ -104,11 +107,39 @@ export default function WaterDrips() {
     );
     io.observe(canvas);
 
-    const animate = () => {
-      if (!isVisible) {
+    const onVisibility = () => {
+      if (!document.hidden && isVisible && !rafId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    const animate = (now: number) => {
+      if (!isVisible || document.hidden) {
         rafId = 0;
         return;
       }
+      if (now - lastTime < 32) {
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
+      lastTime = now;
+
+      const anyActiveDrop = drops.some((d) => d.delay <= 0);
+      if (!anyActiveDrop && splashes.length === 0) {
+        if (!wasIdle) {
+          ctx.clearRect(0, 0, cw, ch);
+          wasIdle = true;
+        }
+        for (let i = 0; i < drops.length; i++) {
+          drops[i].delay -= 1;
+        }
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
+
+      wasIdle = false;
       ctx.clearRect(0, 0, cw, ch);
 
       drops.forEach((d, idx) => {
@@ -164,6 +195,7 @@ export default function WaterDrips() {
     return () => {
       io.disconnect();
       ro.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
