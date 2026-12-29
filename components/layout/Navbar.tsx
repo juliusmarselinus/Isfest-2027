@@ -42,6 +42,7 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [portalOpen, setPortalOpen] = useState(false);
   const [oprecOpen, setOprecOpen] = useState(false);
+  const [oprecLoading, setOprecLoading] = useState(true);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -58,7 +59,10 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
           setOprecOpen(data.enabled);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setOprecLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -73,7 +77,10 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
           setUser(data?.user ?? null);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setOprecLoading(false);
+      });
     setPortalOpen(false);
     setMobileMenuOpen(false);
     return () => {
@@ -153,6 +160,12 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
                 {link.isActive && <JungleLeafMarker className="w-3.5 h-3.5 text-[#fde047] shrink-0" />}
               </Link>
             ))}
+            {oprecLoading && (
+              <span
+                aria-hidden="true"
+                className="inline-block w-12 h-3.5 rounded-md bg-[#164e2d]/80 border border-[#d49b28]/25 animate-pulse"
+              />
+            )}
           </nav>
 
           {/* Right: Portal Dropdown (if logged in) OR MASUK & DAFTAR */}
@@ -250,6 +263,14 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
                   {link.isActive && <JungleLeafMarker className="w-3.5 h-3.5 text-[#fde047]" />}
                 </Link>
               ))}
+              {oprecLoading && (
+                <div
+                  aria-hidden="true"
+                  className="h-9 w-full rounded-xl bg-[#164e2d]/45 border border-[#d49b28]/20 px-3.5 flex items-center animate-pulse"
+                >
+                  <div className="w-14 h-3 rounded bg-[#2a6e3f]/75" />
+                </div>
+              )}
 
               <div className="flex flex-col gap-2 mt-2 pt-2 border-t border-[#d49b28]/20">
                 {user ? (

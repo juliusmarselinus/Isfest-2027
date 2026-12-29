@@ -66,6 +66,11 @@ function getProxyUrl(rawUrl: string) {
   return `/api/bph/file?url=${encodeURIComponent(rawUrl)}`;
 }
 
+function getTxKey(p: KasPayment) {
+  const batchSec = Math.floor(new Date(p.created_at).getTime() / 3000);
+  return `${p.nim}|${p.bukti_transfer_url}|${batchSec}`;
+}
+
 const VERIF_PAGE_SIZE = 15;
 
 export default function AdminKasClient() {
@@ -91,8 +96,8 @@ export default function AdminKasClient() {
   const [rekapDivisi, setRekapDivisi] = useState('ALL');
   const [rekapProgress, setRekapProgress] = useState<'ALL' | 'belum' | 'cicil' | 'lunas'>('ALL');
 
-  // Verify / Edit Nominal Modal
-  const [selectedPayment, setSelectedPayment] = useState<KasPayment | null>(null);
+  // Verify / Edit Nominal Modal (can hold 1 or multiple months in the same transaction)
+  const [selectedTx, setSelectedTx] = useState<KasPayment[] | null>(null);
   const [editKas, setEditKas] = useState<string>('25000');
   const [editDenda, setEditDenda] = useState<string>('0');
   const [savingVerif, setSavingVerif] = useState(false);
@@ -151,35 +156,57 @@ export default function AdminKasClient() {
     };
   }, []);
 
-  function openVerifyModal(item: KasPayment) {
-    setSelectedPayment(item);
-    const defaultKas =
-      item.nominal_kas !== undefined && item.nominal_kas !== null
-        ? item.nominal_kas
-        : KAS_NOMINAL_PER_BULAN;
-    const autoDenda = calculateKasDendaForMonth(item.bulan).denda;
-    const defaultDenda =
-      item.nominal_denda !== undefined && item.nominal_denda !== null
-        ? item.nominal_denda
-        : autoDenda;
+  function openVerifyModal(itemOrList: KasPayment | KasPayment[]) {
+    const rawList = Array.isArray(itemOrList)
+      ? itemOrList
+      : payments.filter((p) => getTxKey(p) === getTxKey(itemOrList));
+    const list = [...(rawList.length > 0 ? rawList : [itemOrList as KasPayment])].sort((a, b) =>
+      a.bulan.localeCompare(b.bulan)
+    );
+    setSelectedTx(list);
 
-    setEditKas(String(defaultKas));
-    setEditDenda(String(defaultDenda));
+    const totalKas = list.reduce(
+      (sum, item) =>
+        sum +
+        (item.nominal_kas !== undefined && item.nominal_kas !== null
+          ? Number(item.nominal_kas)
+          : KAS_NOMINAL_PER_BULAN),
+      0
+    );
+    const totalDenda = list.reduce((sum, item) => {
+      const autoDenda = calculateKasDendaForMonth(item.bulan).denda;
+      return (
+        sum +
+        (item.nominal_denda !== undefined && item.nominal_denda !== null
+          ? Number(item.nominal_denda)
+          : autoDenda)
+      );
+    }, 0);
+
+    setEditKas(String(totalKas));
+    setEditDenda(String(totalDenda));
   }
 
   async function submitVerify(status: 'verified' | 'rejected') {
-    if (!selectedPayment) return;
+    if (!selectedTx || selectedTx.length === 0) return;
     setSavingVerif(true);
     try {
+      const totalKas = Math.max(0, Math.round(Number(editKas || 0)));
+      const totalDenda = status === 'rejected' ? 0 : Math.max(0, Math.round(Number(editDenda || 0)));
+      const n = selectedTx.length;
+      const baseKas = Math.floor(totalKas / n);
+      const remKas = totalKas - baseKas * n;
+
+      const items = selectedTx.map((item, idx) => ({
+        id: item.id,
+        nominal_kas: idx === 0 ? baseKas + remKas : baseKas,
+        nominal_denda: idx === 0 ? totalDenda : 0,
+      }));
+
       const res = await fetch('/api/bph/kas', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: selectedPayment.id,
-          status,
-          nominal_kas: Number(editKas || 0),
-          nominal_denda: status === 'rejected' ? 0 : Number(editDenda || 0),
-        }),
+        body: JSON.stringify({ status, items }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -189,11 +216,11 @@ export default function AdminKasClient() {
       if (data.migrationNeeded) {
         setMigrationWarning(true);
       }
-      setSelectedPayment(null);
+      setSelectedTx(null);
       showToast(
         status === 'verified'
-          ? 'Pembayaran diverifikasi & nominal dicatat'
-          : 'Pembayaran kas ditolak'
+          ? `${n > 1 ? `${n} bulan ` : ''}pembayaran diverifikasi & nominal dicatat`
+          : `${n > 1 ? `${n} bulan ` : ''}pembayaran kas ditolak`
       );
       await loadData();
     } finally {
@@ -201,14 +228,21 @@ export default function AdminKasClient() {
     }
   }
 
-  async function handleDeletePayment(id: string) {
-    if (!confirm('Hapus catatan pembayaran kas ini?')) return;
-    const res = await fetch(`/api/bph/kas?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+  async function handleDeleteTx(items: KasPayment[]) {
+    const label =
+      items.length > 1
+        ? `Hapus seluruh transaksi (${items.length} bulan) ini?`
+        : 'Hapus catatan pembayaran kas ini?';
+    if (!confirm(label)) return;
+    const ids = items.map((i) => i.id).join(',');
+    const res = await fetch(`/api/bph/kas?ids=${encodeURIComponent(ids)}`, { method: 'DELETE' });
     if (!res.ok) {
       alert('Gagal menghapus pembayaran');
       return;
     }
-    if (selectedPayment?.id === id) setSelectedPayment(null);
+    if (selectedTx && items.some((i) => selectedTx.some((s) => s.id === i.id))) {
+      setSelectedTx(null);
+    }
     showToast('Catatan pembayaran dihapus');
     await loadData();
   }
@@ -271,17 +305,54 @@ export default function AdminKasClient() {
     };
   });
 
-  // --- VERIFIKASI FILTERING & PAGINATION ---
-  const filteredVerif = payments.filter((item) => {
-    const person = panitiaByNim.get(item.nim);
+  // --- VERIFIKASI GROUPED BY TRANSACTION + PAGINATION ---
+  const txGroupMap = new Map<string, KasPayment[]>();
+  for (const item of payments) {
+    const key = getTxKey(item);
+    const arr = txGroupMap.get(key) || [];
+    arr.push(item);
+    txGroupMap.set(key, arr);
+  }
+
+  const allTxGroups = Array.from(txGroupMap.entries()).map(([key, rawItems]) => {
+    const items = [...rawItems].sort((a, b) => a.bulan.localeCompare(b.bulan));
+    const first = items[0];
+    const totalKas = items.reduce(
+      (s, i) => s + Number(i.nominal_kas ?? KAS_NOMINAL_PER_BULAN),
+      0
+    );
+    const totalDenda = items.reduce((s, i) => s + Number(i.nominal_denda ?? 0), 0);
+    const hasPending = items.some((i) => i.status === 'pending');
+    const allVerified = items.every((i) => i.status === 'verified');
+    const allRejected = items.every((i) => i.status === 'rejected');
+    const status: 'pending' | 'verified' | 'rejected' = hasPending
+      ? 'pending'
+      : allVerified
+        ? 'verified'
+        : allRejected
+          ? 'rejected'
+          : 'pending';
+    return {
+      key,
+      nim: first.nim,
+      created_at: first.created_at,
+      items,
+      totalKas,
+      totalDenda,
+      status,
+    };
+  });
+
+  const filteredVerif = allTxGroups.filter((tx) => {
+    const person = panitiaByNim.get(tx.nim);
     const q = verifSearch.toLowerCase().trim();
     const matchSearch =
       !q ||
-      item.nim.includes(q) ||
+      tx.nim.includes(q) ||
       (person?.nama || '').toLowerCase().includes(q) ||
       (person?.divisi || '').toLowerCase().includes(q);
-    const matchBulan = verifBulan === 'ALL' || item.bulan === verifBulan;
-    const matchStatus = verifStatus === 'ALL' || item.status === verifStatus;
+    const matchBulan = verifBulan === 'ALL' || tx.items.some((i) => i.bulan === verifBulan);
+    const matchStatus = verifStatus === 'ALL' || tx.status === verifStatus;
     return matchSearch && matchBulan && matchStatus;
   });
 
@@ -680,56 +751,65 @@ export default function AdminKasClient() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/10">
-                    {pagedVerif.map((item) => {
-                      const person = panitiaByNim.get(item.nim);
-                      const nomKas = Number(item.nominal_kas ?? KAS_NOMINAL_PER_BULAN);
-                      const nomDenda = Number(item.nominal_denda ?? 0);
+                    {pagedVerif.map((tx) => {
+                      const person = panitiaByNim.get(tx.nim);
+                      const firstMonth = tx.items[0]?.bulan;
+                      const lastMonth = tx.items[tx.items.length - 1]?.bulan;
+                      const monthLabel =
+                        tx.items.length === 1
+                          ? formatMonth(firstMonth)
+                          : `${formatMonth(firstMonth)} – ${formatMonth(lastMonth)}`;
                       return (
-                        <tr key={item.id} className="hover:bg-white/[0.04]">
+                        <tr key={tx.key} className="hover:bg-white/[0.04]">
                           <td className="px-5 py-3.5">
-                            <p className="font-semibold text-[#fff8ea]">{person?.nama || item.nim}</p>
+                            <p className="font-semibold text-[#fff8ea]">{person?.nama || tx.nim}</p>
                             <p className="text-xs text-[#b7d3bd]">
-                              <span className="font-mono">{item.nim}</span> · {person?.divisi || '-'}
+                              <span className="font-mono">{tx.nim}</span> · {person?.divisi || '-'}
                             </p>
                           </td>
                           <td className="px-5 py-3.5 text-xs text-[#e6f2e8]">
-                            {formatMonth(item.bulan)}
+                            <span className="font-medium">{monthLabel}</span>
+                            {tx.items.length > 1 && (
+                              <span className="ml-2 px-2 py-0.5 rounded-full bg-[#164e2d]/80 border border-[#fde047]/35 text-[10px] font-bold text-[#fde047]">
+                                {tx.items.length} bln
+                              </span>
+                            )}
                           </td>
                           <td className="px-5 py-3.5 text-xs">
                             <span className="font-bold text-[#fde047]">
-                              {formatRp(nomKas + nomDenda)}
+                              {formatRp(tx.totalKas + tx.totalDenda)}
                             </span>
-                            {nomDenda > 0 && (
+                            {tx.totalDenda > 0 && (
                               <span className="block text-[10px] text-amber-300">
-                                (Kas {formatRp(nomKas)} + Denda {formatRp(nomDenda)})
+                                (Kas {formatRp(tx.totalKas)} + Denda {formatRp(tx.totalDenda)})
                               </span>
                             )}
                           </td>
                           <td className="px-5 py-3.5">
                             <span
                               className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${
-                                item.status === 'verified'
+                                tx.status === 'verified'
                                   ? 'bg-emerald-900/60 text-emerald-200 border-emerald-400/50'
-                                  : item.status === 'rejected'
+                                  : tx.status === 'rejected'
                                     ? 'bg-red-900/60 text-red-200 border-red-400/50'
                                     : 'bg-amber-900/60 text-amber-200 border-amber-400/50'
                               }`}
                             >
-                              {item.status}
+                              {tx.status}
                             </span>
                           </td>
                           <td className="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                             <button
                               type="button"
-                              onClick={() => openVerifyModal(item)}
+                              onClick={() => openVerifyModal(tx.items)}
                               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#164e2d] hover:bg-[#1e683d] border border-[#fde047]/35 text-[#fde047] text-xs font-bold cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
-                              <span>{item.status === 'pending' ? 'Cek & Verif' : 'Detail / Edit'}</span>
+                              <span>{tx.status === 'pending' ? 'Cek & Verif' : 'Detail / Edit'}</span>
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleDeletePayment(item.id)}
+                              onClick={() => handleDeleteTx(tx.items)}
                               className="px-2.5 py-1.5 rounded-lg border border-red-400/35 text-red-300 hover:bg-red-950/40 text-xs cursor-pointer"
                             >
                               Hapus
@@ -971,9 +1051,19 @@ export default function AdminKasClient() {
       )}
 
       {/* VERIFY & INPUT ACTUAL DENDA MODAL */}
-      {selectedPayment && (
+      {selectedTx && selectedTx.length > 0 && (() => {
+        const primary = selectedTx[0];
+        const last = selectedTx[selectedTx.length - 1];
+        const hasPending = selectedTx.some((i) => i.status === 'pending');
+        const allVerified = selectedTx.every((i) => i.status === 'verified');
+        const modalStatus = hasPending ? 'pending' : allVerified ? 'verified' : 'rejected';
+        const rangeLabel =
+          selectedTx.length === 1
+            ? formatMonth(primary.bulan)
+            : `${formatMonth(primary.bulan)} – ${formatMonth(last.bulan)} (${selectedTx.length} bulan)`;
+        return (
         <div
-          onClick={() => setSelectedPayment(null)}
+          onClick={() => setSelectedTx(null)}
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
@@ -988,36 +1078,53 @@ export default function AdminKasClient() {
                   </h3>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                      selectedPayment.status === 'verified'
+                      modalStatus === 'verified'
                         ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40'
-                        : selectedPayment.status === 'rejected'
+                        : modalStatus === 'rejected'
                           ? 'bg-red-500/25 text-red-300 border border-red-400/40'
                           : 'bg-amber-500/25 text-amber-200 border border-amber-400/40'
                     }`}
                   >
-                    {selectedPayment.status}
+                    {modalStatus}
                   </span>
                 </div>
                 <p className="text-xs text-[#cde3d2]">
-                  {panitiaByNim.get(selectedPayment.nim)?.nama || selectedPayment.nim} ·{' '}
-                  {formatMonth(selectedPayment.bulan)}
+                  {panitiaByNim.get(primary.nim)?.nama || primary.nim} · {rangeLabel}
                 </p>
                 <p className="text-[11px] text-[#9dc0a6]">
                   Dikirim:{' '}
-                  {new Date(selectedPayment.created_at).toLocaleString('id-ID', {
+                  {new Date(primary.created_at).toLocaleString('id-ID', {
                     dateStyle: 'medium',
                     timeStyle: 'short',
                   })}
-                  {selectedPayment.verified_at &&
-                    ` · Diverifikasi: ${new Date(selectedPayment.verified_at).toLocaleString('id-ID', {
+                  {primary.verified_at &&
+                    ` · Diverifikasi: ${new Date(primary.verified_at).toLocaleString('id-ID', {
                       dateStyle: 'medium',
                       timeStyle: 'short',
                     })}`}
                 </p>
+                {selectedTx.length > 1 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {selectedTx.map((mItem) => (
+                      <span
+                        key={mItem.id}
+                        className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                          mItem.status === 'verified'
+                            ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+                            : mItem.status === 'rejected'
+                              ? 'bg-red-500/20 border-red-400/40 text-red-200'
+                              : 'bg-amber-500/20 border-amber-400/40 text-amber-200'
+                        }`}
+                      >
+                        {formatMonth(mItem.bulan)} ({mItem.status})
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedPayment(null)}
+                onClick={() => setSelectedTx(null)}
                 className="p-1.5 rounded-lg text-[#cde3d2] hover:text-white hover:bg-white/10 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1025,11 +1132,11 @@ export default function AdminKasClient() {
             </div>
 
             {/* Proof Image */}
-            {selectedPayment.bukti_transfer_url.startsWith('http') && (
+            {primary.bukti_transfer_url.startsWith('http') && (
               <div className="rounded-xl overflow-hidden bg-black/55 border border-white/15 flex items-center justify-center max-h-[45vh]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={getProxyUrl(selectedPayment.bukti_transfer_url)}
+                  src={getProxyUrl(primary.bukti_transfer_url)}
                   alt="Bukti Transfer Kas"
                   className="max-h-[45vh] w-auto object-contain"
                 />

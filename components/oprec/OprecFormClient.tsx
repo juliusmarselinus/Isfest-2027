@@ -281,6 +281,32 @@ export default function OprecFormClient() {
   const allChecked =
     checks.dataValid && checks.attendInterview && checks.commitDuty && checks.joinedLine;
 
+  if (loading) {
+    return (
+      <div
+        className="rounded-3xl border border-white/15 bg-[#0f2c1f]/75 p-6 sm:p-10 space-y-6 animate-pulse"
+        aria-busy="true"
+        aria-label="Memuat formulir Open Recruitment"
+      >
+        <div className="flex flex-col items-center space-y-3 border-b border-white/10 pb-6">
+          <div className="w-40 h-6 rounded-full bg-[#164e2d]/80" />
+          <div className="w-64 h-8 rounded-xl bg-[#164e2d]/70" />
+          <div className="w-80 max-w-full h-4 rounded-lg bg-[#164e2d]/50" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="h-12 rounded-xl bg-[#164e2d]/60" />
+          <div className="h-12 rounded-xl bg-[#164e2d]/60" />
+          <div className="h-12 rounded-xl bg-[#164e2d]/50" />
+          <div className="h-12 rounded-xl bg-[#164e2d]/50" />
+        </div>
+        <div className="h-28 rounded-2xl bg-[#164e2d]/45" />
+        <div className="flex justify-end">
+          <div className="w-36 h-11 rounded-xl bg-[#164e2d]/80" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       {/* Dynamic Background per Step (Pagi -> Siang -> Sore -> Malam) */}
@@ -308,12 +334,7 @@ export default function OprecFormClient() {
 
       {/* Foreground Content */}
       <div className="relative z-10">
-        {loading ? (
-          <div className="rounded-3xl border border-white/25 bg-[#04120a]/30 p-12 text-center shadow-2xl">
-            <Loader2 className="w-8 h-8 text-[#fde047] animate-spin mx-auto mb-3" />
-            <p className="text-sm text-[#e6f2e8]">Memeriksa status Open Recruitment Panitia...</p>
-          </div>
-        ) : loadError ? (
+        {loadError ? (
           <div className="rounded-3xl border border-red-500/45 bg-[#140d0c]/55 p-8 text-center shadow-2xl">
             <AlertCircle className="w-10 h-10 text-red-400 mx-auto mb-3" />
             <h2 className="text-lg font-bold text-[#f4ede0] mb-1">Terjadi Kesalahan</h2>
