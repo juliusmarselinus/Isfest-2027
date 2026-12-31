@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
-import LoAnggotaClient from '@/app/admin/(protected)/loxregis/lo/anggota/LoAnggotaClient';
+import LoAnggotaClient from '@/app/admin/(protected)/loxregis/lo/anggota/components/LoAnggotaClient';
 
 export const metadata: Metadata = {
   title: 'Lihat Anggota',

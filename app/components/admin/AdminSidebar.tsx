@@ -38,7 +38,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       {
         label: 'Oprec Panitia',
-        href: '/admin/bph/oprec',
+        href: '/admin/bph/oprecpanitia',
         color: '#f5d78e',
         rgb: '245,215,142',
         roles: ['bph'],
@@ -94,14 +94,14 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       {
         label: 'Dashboard',
-        href: '/admin/loxregis',
+        href: '/admin/loxregis/regis',
         color: '#34d399',
         rgb: '52,211,153',
         roles: ['bph', 'lo'],
       },
       {
         label: 'Semua Pendaftar',
-        href: '/admin/loxregis/peserta',
+        href: '/admin/loxregis/regis/peserta',
         color: '#6ee7b7',
         rgb: '110,231,183',
         roles: ['bph', 'lo'],
@@ -173,7 +173,7 @@ const BOTTOM_ITEMS: NavItem[] = [
 ];
 
 function getAdminBackground(pathname: string): string {
-  if (pathname.startsWith('/admin/bph/oprec')) return '/assets/adventure/oprec-bg.webp';
+  if (pathname.startsWith('/admin/bph/oprecpanitia')) return '/assets/adventure/oprec-bg.webp';
   if (pathname.startsWith('/admin/bph/kas')) return '/assets/adventure/kas-bg.webp';
   if (pathname.startsWith('/admin/bph/panitia')) return '/assets/adventure/valley-camp-bg.webp';
   if (pathname.startsWith('/admin/aka')) return '/assets/adventure/oprec-siang.webp';
@@ -182,7 +182,7 @@ function getAdminBackground(pathname: string): string {
   if (pathname.startsWith('/admin/loxregis/lo/plotting')) return '/assets/adventure/oprec-siang.webp';
   if (pathname.startsWith('/admin/loxregis/lo/approval')) return '/assets/adventure/oprec-sore.webp';
   if (pathname.startsWith('/admin/loxregis/lo/anggota')) return '/assets/adventure/login-bg-1.webp';
-  if (pathname.startsWith('/admin/loxregis/peserta')) return '/assets/adventure/login-bg-2.webp';
+  if (pathname.startsWith('/admin/loxregis/regis/peserta')) return '/assets/adventure/login-bg-2.webp';
   if (pathname.startsWith('/admin/loxregis')) return '/assets/admin/jungle-lanterns.webp';
   if (pathname.startsWith('/admin/sponsorfunding')) return '/assets/adventure/login-bg-2.webp';
   if (pathname === '/admin') return '/assets/admin/cabin-day.webp';
@@ -253,7 +253,7 @@ export default function AdminSidebar({
       isActive = pathname === itemPath && currentTab === itemTab;
     } else {
       isActive =
-        item.href === '/admin' || item.href === '/' || item.href === '/admin/loxregis'
+        item.href === '/admin' || item.href === '/' || item.href === '/admin/loxregis/regis'
           ? pathname === item.href
           : pathname.startsWith(item.href);
     }

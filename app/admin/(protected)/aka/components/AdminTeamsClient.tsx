@@ -45,7 +45,7 @@ export default function AdminTeamsClient({
     try {
       setLoading(true);
       setError('');
-      const endpoint = category === 'akademik' ? '/api/aka/tim' : '/api/nonaka/tim';
+      const endpoint = category === 'akademik' ? '/api/admin/aka/tim' : '/api/admin/nonaka/tim';
       const res = await fetch(endpoint);
       const data = await res.json();
       if (!res.ok) {

@@ -45,7 +45,7 @@ let oprecFetchPromise: Promise<boolean> | null = null;
 
 function fetchOprecStatusCached(): Promise<boolean> {
   if (!oprecFetchPromise) {
-    oprecFetchPromise = fetch('/api/oprec/status', { cache: 'no-store' })
+    oprecFetchPromise = fetch('/api/oprecpanitia/status', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         const enabled = Boolean(data && typeof data.enabled === 'boolean' ? data.enabled : false);
@@ -150,14 +150,14 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
     : isOprec
       ? 'Data Oprec Panitia'
       : 'Masuk Portal Admin';
-  const portalHref = isPeserta ? '/peserta' : isOprec ? '/admin/bph/oprec' : '/admin';
+  const portalHref = isPeserta ? '/peserta' : isOprec ? '/admin/bph/oprecpanitia' : '/admin';
 
   const navLinks = [
     { name: 'HOME', href: '/', isActive: pathname === '/' },
     { name: 'TENTANG', href: '/tentang', isActive: pathname === '/tentang' },
     { name: 'LOMBA', href: '/lomba', isActive: pathname.startsWith('/lomba') },
     { name: 'DIVISI', href: '/divisi', isActive: pathname === '/divisi' },
-    ...(oprecOpen ? [{ name: 'OPREC', href: '/oprec', isActive: pathname === '/oprec' }] : []),
+    ...(oprecOpen ? [{ name: 'OPREC', href: '/oprecpanitia', isActive: pathname === '/oprecpanitia' }] : []),
   ];
 
   return (

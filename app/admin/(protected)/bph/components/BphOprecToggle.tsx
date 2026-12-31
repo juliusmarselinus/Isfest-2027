@@ -13,7 +13,7 @@ export default function BphOprecToggle() {
     let active = true;
     async function load() {
       try {
-        const res = await fetch('/api/bph/settings/oprec', { cache: 'no-store' });
+        const res = await fetch('/api/admin/bph/settings/oprecpanitia', { cache: 'no-store' });
         const data = await res.json();
         if (!active) return;
         if (res.ok) {
@@ -37,7 +37,7 @@ export default function BphOprecToggle() {
     setSaving(true);
     setError('');
     try {
-      const res = await fetch('/api/bph/settings/oprec', {
+      const res = await fetch('/api/admin/bph/settings/oprecpanitia', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ enabled: next }),
@@ -74,7 +74,7 @@ export default function BphOprecToggle() {
         <div className="rounded-2xl border border-white/20 bg-[#05140c]/45 p-4 flex flex-col justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#f4ede0]">Oprec Panitia (/oprec)</span>
+              <span className="text-xs font-bold text-[#f4ede0]">Oprec Panitia (/oprecpanitia)</span>
               {!loading && (
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${

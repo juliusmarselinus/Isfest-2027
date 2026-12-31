@@ -15,14 +15,14 @@ export default function BphDashboardClient() {
   const [oprecSaving, setOprecSaving] = useState(false);
 
   useEffect(() => {
-    fetch('/api/bph/dashboard')
+    fetch('/api/admin/bph/dashboard')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d && typeof d.total === 'number') setStats(d);
       })
       .catch(() => {});
 
-    fetch('/api/bph/settings/oprec', { cache: 'no-store' })
+    fetch('/api/admin/bph/settings/oprecpanitia', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d && typeof d.enabled === 'boolean') setOprecOpen(d.enabled);
@@ -36,7 +36,7 @@ export default function BphDashboardClient() {
     setOprecSaving(true);
     const next = !oprecOpen;
     try {
-      const res = await fetch('/api/bph/settings/oprec', {
+      const res = await fetch('/api/admin/bph/settings/oprecpanitia', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ enabled: next }),
@@ -136,7 +136,7 @@ export default function BphDashboardClient() {
                 {oprecLoading
                   ? 'Memeriksa status...'
                   : oprecOpen
-                    ? 'Menu OPREC tampil di Navbar & form /oprec dibuka'
+                    ? 'Menu OPREC tampil di Navbar & form /oprecpanitia dibuka'
                     : 'Menu OPREC disembunyikan & pendaftaran ditutup'}
               </p>
             </div>

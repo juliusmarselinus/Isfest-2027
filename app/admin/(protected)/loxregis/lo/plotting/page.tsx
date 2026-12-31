@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
-import LoPlottingClient from '@/app/admin/(protected)/loxregis/lo/plotting/LoPlottingClient';
+import LoPlottingClient from '@/app/admin/(protected)/loxregis/lo/plotting/components/LoPlottingClient';
 
 export const metadata: Metadata = {
   title: 'Plotting Anggota LO',

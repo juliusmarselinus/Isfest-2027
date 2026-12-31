@@ -36,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/oprec`,
+      url: `${baseUrl}/oprecpanitia`,
       lastModified,
       changeFrequency: 'weekly',
       priority: 0.7,

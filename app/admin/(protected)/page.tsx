@@ -22,7 +22,7 @@ export default async function AdminDashboardPage() {
   const session = await getSession();
 
   if (session!.role === 'oprec') {
-    redirect('/admin/bph/oprec');
+    redirect('/admin/bph/oprecpanitia');
   }
 
   if (session!.role === 'sponsorfunding') {
@@ -30,7 +30,7 @@ export default async function AdminDashboardPage() {
   }
 
   if (session!.role === 'lo') {
-    redirect('/admin/loxregis');
+    redirect('/admin/loxregis/regis');
   }
 
   if (session!.role === 'lo_anggota') {
@@ -77,7 +77,7 @@ export default async function AdminDashboardPage() {
             <MenuCard emoji="🤝" title="LO x Regis" desc="Ringkasan tim peserta & pendaftar oprec" href="/admin/loxregis" />
           )}
           {session!.role === 'lo' && (
-            <MenuCard emoji="📋" title="Data Oprec Panitia" desc="Lihat & terima pendaftar open recruitment" href="/admin/bph/oprec" />
+            <MenuCard emoji="📋" title="Data Oprec Panitia" desc="Lihat & terima pendaftar open recruitment" href="/admin/bph/oprecpanitia" />
           )}
           {session!.role === 'sponsorfunding' && (
             <MenuCard

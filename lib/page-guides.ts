@@ -122,7 +122,7 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; steps: GuideStep[]
     ],
   },
   {
-    match: (p) => p === '/oprec',
+    match: (p) => p === '/oprecpanitia',
     steps: [
       {
         title: '🏕️ Pendaftaran Penjelajah Baru',
@@ -252,7 +252,7 @@ const ROUTE_GUIDES: Array<{ match: (path: string) => boolean; steps: GuideStep[]
     ],
   },
   {
-    match: (p) => p === '/admin/bph/oprec',
+    match: (p) => p === '/admin/bph/oprecpanitia',
     steps: [
       {
         title: '🏕️ Pusat Kontrol Oprec',

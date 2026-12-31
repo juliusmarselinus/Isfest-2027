@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
-import LoPemantauanClient from '@/app/admin/(protected)/loxregis/lo/pemantauan/LoPemantauanClient';
+import LoPemantauanClient from '@/app/admin/(protected)/loxregis/lo/pemantauan/components/LoPemantauanClient';
 
 export const metadata: Metadata = {
   title: 'Pemantauan LO',

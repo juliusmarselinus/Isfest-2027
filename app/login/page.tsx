@@ -50,7 +50,7 @@ export default function LoginPage() {
         data.role === 'peserta'
           ? '/peserta'
           : data.role === 'oprec'
-            ? '/admin/bph/oprec'
+            ? '/admin/bph/oprecpanitia'
             : '/admin'
       );
       router.refresh();

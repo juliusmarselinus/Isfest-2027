@@ -3,7 +3,7 @@
 import React, { useState, FormEvent } from 'react';
 import Navbar from '@/app/components/layout/Navbar';
 import Footer from '@/app/components/layout/Footer';
-import CustomSelect from '@/app/components/oprec/CustomSelect';
+import CustomSelect from '@/app/components/oprecpanitia/CustomSelect';
 import { KAS_KODE_UNIK, KAS_NOMINAL_PER_BULAN } from '@/lib/kas-config';
 import {
   ArrowLeft,
@@ -81,7 +81,7 @@ export default function KasPublicPage() {
     if (advanceStep) setSubmitMsg('');
 
     try {
-      const res = await fetch(`/api/kas?q=${encodeURIComponent(clean)}`);
+      const res = await fetch(`/api/bayar-kas?q=${encodeURIComponent(clean)}`);
       const data = await res.json();
       if (!res.ok) {
         setLookupError(data.error || 'Data panitia tidak ditemukan.');
@@ -169,7 +169,7 @@ export default function KasPublicPage() {
       fd.append('toBulan', toBulan);
       fd.append('file', file);
 
-      const res = await fetch('/api/kas', { method: 'POST', body: fd });
+      const res = await fetch('/api/bayar-kas', { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) {
         setSubmitErr(data.error || 'Gagal mengirim bukti kas');

@@ -28,7 +28,7 @@ export default function AkaResourcesManager() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/aka/resources', { cache: 'no-store' });
+      const res = await fetch('/api/admin/aka/resources', { cache: 'no-store' });
       const data = await res.json();
       if (res.ok && data.resources) {
         setBundle(data.resources);
@@ -59,7 +59,7 @@ export default function AkaResourcesManager() {
     if (!bundle) return;
     setSavingComp(comp);
     try {
-      const res = await fetch('/api/aka/resources', {
+      const res = await fetch('/api/admin/aka/resources', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ comp, config: bundle[comp] }),
@@ -89,7 +89,7 @@ export default function AkaResourcesManager() {
       form.append('comp', comp);
       form.append('field', field);
 
-      const res = await fetch('/api/aka/resources', { method: 'POST', body: form });
+      const res = await fetch('/api/admin/aka/resources', { method: 'POST', body: form });
       const data = await res.json();
       if (!res.ok) {
         showToast('error', data.error || 'Gagal mengunggah file');

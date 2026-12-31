@@ -63,7 +63,7 @@ export default function FundingAnggotaClient({ username }: { username: string })
     try {
       setLoading(true);
       setError('');
-      const res = await fetch('/api/sponsorfunding/overview');
+      const res = await fetch('/api/admin/sponsorfunding/overview');
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Gagal memuat data');
@@ -98,7 +98,7 @@ export default function FundingAnggotaClient({ username }: { username: string })
     e.preventDefault();
     setSubmittingDenda(true);
     try {
-      const res = await fetch('/api/sponsorfunding/denda', {
+      const res = await fetch('/api/admin/sponsorfunding/denda', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -125,7 +125,7 @@ export default function FundingAnggotaClient({ username }: { username: string })
 
   async function handleToggleStatus(item: Denda) {
     const nextStatus = item.status_pembayaran === 'Lunas' ? 'Belum Lunas' : 'Lunas';
-    const res = await fetch('/api/sponsorfunding/denda', {
+    const res = await fetch('/api/admin/sponsorfunding/denda', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: item.id, status_pembayaran: nextStatus }),

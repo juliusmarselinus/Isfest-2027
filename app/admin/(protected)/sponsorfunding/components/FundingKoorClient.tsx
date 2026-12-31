@@ -105,7 +105,7 @@ export default function FundingKoorClient() {
     try {
       setLoading(true);
       setError('');
-      const res = await fetch('/api/sponsorfunding/overview');
+      const res = await fetch('/api/admin/sponsorfunding/overview');
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Gagal memuat data');
@@ -160,7 +160,7 @@ export default function FundingKoorClient() {
     e.preventDefault();
     setSubmittingDenda(true);
     try {
-      const res = await fetch('/api/sponsorfunding/denda', {
+      const res = await fetch('/api/admin/sponsorfunding/denda', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -187,7 +187,7 @@ export default function FundingKoorClient() {
 
   async function handleToggleStatus(item: Denda) {
     const nextStatus = item.status_pembayaran === 'Lunas' ? 'Belum Lunas' : 'Lunas';
-    const res = await fetch('/api/sponsorfunding/denda', {
+    const res = await fetch('/api/admin/sponsorfunding/denda', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: item.id, status_pembayaran: nextStatus }),
@@ -200,7 +200,7 @@ export default function FundingKoorClient() {
 
   async function handleDeleteDenda(id: number) {
     if (!confirm('Hapus catatan denda ini?')) return;
-    const res = await fetch(`/api/sponsorfunding/denda?id=${id}`, { method: 'DELETE' });
+    const res = await fetch(`/api/admin/sponsorfunding/denda?id=${id}`, { method: 'DELETE' });
     if (res.ok) {
       showToast('Denda dihapus');
       await loadData();
@@ -211,7 +211,7 @@ export default function FundingKoorClient() {
     e.preventDefault();
     setCreatingMember(true);
     try {
-      const res = await fetch('/api/sponsorfunding/members', {
+      const res = await fetch('/api/admin/sponsorfunding/members', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: newUsername, password: newPassword }),
@@ -235,7 +235,7 @@ export default function FundingKoorClient() {
       alert('Password minimal 6 karakter');
       return;
     }
-    const res = await fetch('/api/sponsorfunding/members', {
+    const res = await fetch('/api/admin/sponsorfunding/members', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password: resetPasswordVal }),
@@ -252,7 +252,7 @@ export default function FundingKoorClient() {
 
   async function handleDeleteMember(m: FundingMember) {
     if (!confirm(`Hapus akun anggota @${m.username}? Plotting divisinya juga akan terhapus.`)) return;
-    const res = await fetch(`/api/sponsorfunding/members?id=${m.id}`, { method: 'DELETE' });
+    const res = await fetch(`/api/admin/sponsorfunding/members?id=${m.id}`, { method: 'DELETE' });
     if (res.ok) {
       showToast(`Akun @${m.username} dihapus`);
       await loadData();
@@ -273,7 +273,7 @@ export default function FundingKoorClient() {
   async function handleSaveAssignment(accountId: string) {
     setSavingAssignId(accountId);
     try {
-      const res = await fetch('/api/sponsorfunding/assignments', {
+      const res = await fetch('/api/admin/sponsorfunding/assignments', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ account_id: accountId, divisions: draftAssignments[accountId] || [] }),
