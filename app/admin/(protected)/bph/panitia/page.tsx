@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
-import AdminPanitiaClient from '@/components/admin/AdminPanitiaClient';
+import AdminPanitiaClient from '@/app/admin/(protected)/bph/panitia/AdminPanitiaClient';
 
 export const metadata: Metadata = {
   title: 'Divisi & Panitia',

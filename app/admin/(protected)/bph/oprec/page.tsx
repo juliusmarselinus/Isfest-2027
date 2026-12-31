@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
-import AdminOprecClient from '@/components/admin/AdminOprecClient';
+import AdminOprecClient from '@/app/admin/(protected)/bph/oprec/AdminOprecClient';
 
 export const metadata: Metadata = {
   title: 'Data Oprec',

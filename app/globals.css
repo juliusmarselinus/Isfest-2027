@@ -78,15 +78,18 @@ body::-webkit-scrollbar,
   }
 }
 
-/* Custom Cat Paw Cursor & Fading Trail (Desktop / Laptop only) */
-@media (pointer: fine) {
-  html,
-  body,
-  *,
-  *::before,
-  *::after {
-    cursor: none !important;
+@keyframes kikoFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
   }
+  50% {
+    transform: translateY(-7px) rotate(-2deg);
+  }
+}
+
+.animate-kiko-float {
+  animation: kikoFloat 2.8s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes pawFadeOut {

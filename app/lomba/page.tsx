@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Navbar from '@/components/layout/Navbar';
-import CompetitionSection from '@/components/lomba/CompetitionSection';
-import Footer from '@/components/layout/Footer';
-import CompetitionDetailModal from '@/components/lomba/CompetitionDetailModal';
+import Navbar from '@/app/components/layout/Navbar';
+import CompetitionSection from '@/app/components/lomba/CompetitionSection';
+import Footer from '@/app/components/layout/Footer';
+import CompetitionDetailModal from '@/app/components/lomba/CompetitionDetailModal';
 import { Competition, COMPETITIONS_DATA } from '@/lib/competitions-data';
 import Link from 'next/link';
 import { Trophy, MapPin } from 'lucide-react';
-import { AdventureBadgeIcon, JungleLeafIcon } from '@/components/shared/AdventureSvg';
+import { AdventureBadgeIcon, JungleLeafIcon } from '@/app/components/shared/AdventureSvg';
 
 export default function LombaPage() {
   const [selectedCompForDetail, setSelectedCompForDetail] = useState<Competition | null>(null);

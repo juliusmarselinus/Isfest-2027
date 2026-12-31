@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
-import FundingKoorClient from '@/components/admin/FundingKoorClient';
-import FundingAnggotaClient from '@/components/admin/FundingAnggotaClient';
+import FundingKoorClient from '@/app/admin/(protected)/sponsorfunding/components/FundingKoorClient';
+import FundingAnggotaClient from '@/app/admin/(protected)/sponsorfunding/components/FundingAnggotaClient';
 
 export const metadata: Metadata = {
   title: 'Sponsor & Funding',

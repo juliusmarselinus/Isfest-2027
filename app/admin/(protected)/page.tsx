@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
-import FundingAnggotaClient from '@/components/admin/FundingAnggotaClient';
-import BphDashboardClient from '@/components/admin/BphDashboardClient';
+import FundingAnggotaClient from '@/app/admin/(protected)/sponsorfunding/components/FundingAnggotaClient';
+import BphDashboardClient from '@/app/admin/(protected)/bph/components/BphDashboardClient';
 
 export const metadata: Metadata = {
   title: 'Portal Admin',
@@ -27,6 +27,14 @@ export default async function AdminDashboardPage() {
 
   if (session!.role === 'sponsorfunding') {
     redirect('/admin/sponsorfunding');
+  }
+
+  if (session!.role === 'lo') {
+    redirect('/admin/loxregis');
+  }
+
+  if (session!.role === 'lo_anggota') {
+    redirect('/admin/loxregis/lo/anggota');
   }
 
   if (session!.role === 'bph') {

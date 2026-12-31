@@ -1,7 +1,14 @@
+import type { Metadata } from 'next';
 import React from 'react';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import DivisionTrailMap from '@/components/divisi/DivisionTrailMap';
+import Navbar from '@/app/components/layout/Navbar';
+import Footer from '@/app/components/layout/Footer';
+import DivisionTrailMap from '@/app/components/divisi/DivisionTrailMap';
+
+export const metadata: Metadata = {
+  title: 'Divisi',
+  description:
+    'Jelajahi struktur divisi panitia Information Systems Festival (ISFEST) 2027 Universitas Multimedia Nusantara.',
+};
 
 export default function DivisiPage() {
   return (

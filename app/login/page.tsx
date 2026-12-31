@@ -3,7 +3,7 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Compass, Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react';
-import Navbar from '@/components/layout/Navbar';
+import Navbar from '@/app/components/layout/Navbar';
 
 const LOGIN_BACKGROUNDS = [
   '/assets/adventure/login-bg-1.webp',

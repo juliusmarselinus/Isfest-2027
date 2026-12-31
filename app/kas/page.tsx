@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, FormEvent } from 'react';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import CustomSelect from '@/components/oprec/CustomSelect';
+import Navbar from '@/app/components/layout/Navbar';
+import Footer from '@/app/components/layout/Footer';
+import CustomSelect from '@/app/components/oprec/CustomSelect';
 import { KAS_KODE_UNIK, KAS_NOMINAL_PER_BULAN } from '@/lib/kas-config';
 import {
   ArrowLeft,

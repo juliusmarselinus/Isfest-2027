@@ -5,18 +5,32 @@ import { getBackblazeClient } from '@/lib/backblaze';
 
 const ALLOWED_ROLES = ['bph', 'lo', 'akademik', 'nonakademik', 'sponsorfunding'];
 const bucketName = process.env.BACKBLAZE_BUCKET_NAME || 'isfest2027-storage';
+const SAFE_INLINE_CONTENT_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'application/pdf',
+]);
 
 function extractKeyFromUrl(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl);
+    if (!parsed.hostname.endsWith('.backblazeb2.com')) {
+      return null;
+    }
     // Format: https://s3.<region>.backblazeb2.com/<bucketName>/<key>
     const parts = parsed.pathname.replace(/^\/+/, '').split('/');
-    if (parts[0] === bucketName && parts.length > 1) {
-      return decodeURIComponent(parts.slice(1).join('/'));
-    }
-    return decodeURIComponent(parsed.pathname.replace(/^\/+/, ''));
+    const key =
+      parts[0] === bucketName && parts.length > 1
+        ? decodeURIComponent(parts.slice(1).join('/'))
+        : decodeURIComponent(parsed.pathname.replace(/^\/+/, ''));
+    if (!key || key.includes('..')) return null;
+    return key;
   } catch {
-    return rawUrl.replace(/^\/+/, '') || null;
+    const key = rawUrl.replace(/^\/+/, '');
+    if (!key || key.includes('..')) return null;
+    return key;
   }
 }
 
@@ -54,10 +68,15 @@ export async function GET(req: NextRequest) {
       return new Response('File empty', { status: 404 });
     }
 
+    const rawType = (obj.ContentType || '').split(';')[0].trim().toLowerCase();
+    const isSafeInline = SAFE_INLINE_CONTENT_TYPES.has(rawType);
+
     return new Response(Buffer.from(bytes), {
       status: 200,
       headers: {
-        'Content-Type': obj.ContentType || 'image/webp',
+        'Content-Type': isSafeInline ? rawType : 'application/octet-stream',
+        'Content-Disposition': isSafeInline ? 'inline' : 'attachment',
+        'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'private, max-age=300',
       },
     });

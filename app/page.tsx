@@ -2,35 +2,80 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Navbar from '@/components/layout/Navbar';
-import ParallaxHero from '@/components/home/ParallaxHero';
-import SponsorSection from '@/components/home/SponsorSection';
-import Footer from '@/components/layout/Footer';
-import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
+import Navbar from '@/app/components/layout/Navbar';
+import ParallaxHero from '@/app/components/home/ParallaxHero';
+import SponsorSection from '@/app/components/home/SponsorSection';
+import Footer from '@/app/components/layout/Footer';
+import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
+
+const CRITICAL_HOME_ASSETS = [
+  '/assets/adventure/layers/layer-1-bg.webp',
+  '/assets/adventure/layers/layer-2-waterfall.webp',
+  '/assets/adventure/layers/layer-3-water.webp',
+  '/assets/adventure/layers/layer-4-foreground.webp',
+  '/assets/adventure/layers/layer-5-trees.webp',
+  '/assets/adventure/cat-mascot.webp',
+  '/assets/adventure/valley-camp-top.webp',
+  '/assets/adventure/valley-river-bottom.webp',
+];
+
+let homeAssetsReady = false;
+
+function preloadAndDecodeImages(urls: string[]): Promise<void> {
+  return Promise.all(
+    urls.map(
+      (src) =>
+        new Promise<void>((resolve) => {
+          const img = new window.Image();
+          img.src = src;
+          const finish = () => {
+            if (typeof img.decode === 'function') {
+              img.decode().catch(() => {}).finally(resolve);
+            } else {
+              resolve();
+            }
+          };
+          if (img.complete) {
+            finish();
+          } else {
+            img.onload = finish;
+            img.onerror = () => resolve();
+          }
+        })
+    )
+  ).then(() => undefined);
+}
 
 export default function HomePage() {
   const router = useRouter();
-  const [loaderState, setLoaderState] = useState<'visible' | 'fading' | 'gone'>('visible');
+  const [loaderState, setLoaderState] = useState<'visible' | 'fading' | 'gone'>(() =>
+    homeAssetsReady ? 'gone' : 'visible'
+  );
 
   useEffect(() => {
-    let done = false;
+    if (homeAssetsReady) return;
+    let cancelled = false;
+
     const finish = () => {
-      if (done) return;
-      done = true;
+      if (cancelled) return;
+      homeAssetsReady = true;
       setLoaderState('fading');
-      setTimeout(() => setLoaderState('gone'), 500);
+      setTimeout(() => {
+        if (!cancelled) setLoaderState('gone');
+      }, 400);
     };
 
-    if (document.readyState === 'complete') {
-      const t = setTimeout(finish, 450);
-      return () => clearTimeout(t);
-    }
+    // Wait for all hero & camp images to download and decode before revealing page
+    const minDisplay = new Promise<void>((r) => setTimeout(r, 350));
+    const maxWait = new Promise<void>((r) => setTimeout(r, 4500));
 
-    window.addEventListener('load', finish, { once: true });
-    const fallback = setTimeout(finish, 1400);
+    Promise.race([
+      Promise.all([preloadAndDecodeImages(CRITICAL_HOME_ASSETS), minDisplay]),
+      maxWait,
+    ]).then(finish);
+
     return () => {
-      window.removeEventListener('load', finish);
-      clearTimeout(fallback);
+      cancelled = true;
     };
   }, []);
 

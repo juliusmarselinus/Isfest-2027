@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
-import AdminKasClient from '@/components/admin/AdminKasClient';
+import AdminKasClient from '@/app/admin/(protected)/bph/kas/AdminKasClient';
 
 export const metadata: Metadata = {
   title: 'Kas Panitia',

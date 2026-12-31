@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import React from 'react';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import OprecFormClient from '@/components/oprec/OprecFormClient';
+import Navbar from '@/app/components/layout/Navbar';
+import Footer from '@/app/components/layout/Footer';
+import OprecFormClient from '@/app/components/oprec/OprecFormClient';
 
 export const metadata: Metadata = {
   title: 'Oprec Panitia',

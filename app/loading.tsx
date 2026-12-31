@@ -1,4 +1,4 @@
-import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
+import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
 
 export default function Loading() {
   return <ExpeditionLoader />;

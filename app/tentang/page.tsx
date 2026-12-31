@@ -1,9 +1,16 @@
+import type { Metadata } from 'next';
 import React from 'react';
 import Image from 'next/image';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import { CompassIcon, ScrollMapIcon } from '@/components/shared/AdventureSvg';
+import Navbar from '@/app/components/layout/Navbar';
+import Footer from '@/app/components/layout/Footer';
+import { CompassIcon, ScrollMapIcon } from '@/app/components/shared/AdventureSvg';
 import { Compass, Target } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'Tentang Kami',
+  description:
+    'ISFEST adalah program kerja tahunan Himpunan Mahasiswa Sistem Informasi (HIMSI) Universitas Multimedia Nusantara. Kenali lebih dekat visi, misi, dan tema ISFEST UMN 2027.',
+};
 
 export default function TentangPage() {
   return (

@@ -2,12 +2,12 @@
 
 import React, { Suspense, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
-import RegistrationModal from '@/components/registration/RegistrationModal';
+import Navbar from '@/app/components/layout/Navbar';
+import Footer from '@/app/components/layout/Footer';
+import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
+import RegistrationModal from '@/app/components/registration/RegistrationModal';
 import { COMPETITIONS_DATA } from '@/lib/competitions-data';
-import { AdventureBadgeIcon } from '@/components/shared/AdventureSvg';
+import { AdventureBadgeIcon } from '@/app/components/shared/AdventureSvg';
 
 const DAFTAR_BACKGROUNDS: Record<number, string> = {
   1: '/assets/adventure/oprec-bg.webp',

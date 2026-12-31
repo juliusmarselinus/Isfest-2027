@@ -1,7 +1,14 @@
-import { createHmac } from 'crypto';
+import { createHmac, timingSafeEqual } from 'crypto';
 import { cookies } from 'next/headers';
 
-const SECRET = process.env.SESSION_SECRET || 'isfest2027-fallback-secret';
+function getSessionSecret(): string {
+  const secret = process.env.SESSION_SECRET;
+  if (secret && secret.length >= 16) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET must be configured in production');
+  }
+  return 'isfest2027-dev-fallback-secret';
+}
 const COOKIE_NAME = 'isfest_session';
 const MAX_AGE = 60 * 60 * 8; // 8 jam
 
@@ -12,7 +19,7 @@ export interface SessionData {
 }
 
 function sign(data: string): string {
-  return createHmac('sha256', SECRET).update(data).digest('hex');
+  return createHmac('sha256', getSessionSecret()).update(data).digest('hex');
 }
 
 export function createSessionToken(session: SessionData): string {
@@ -26,8 +33,12 @@ export function verifySessionToken(token: string): SessionData | null {
   if (parts.length !== 2) return null;
   const [payload, sig] = parts;
   if (!payload || !sig) return null;
-  if (sign(payload) !== sig) return null;
   try {
+    const expected = Buffer.from(sign(payload), 'hex');
+    const actual = Buffer.from(sig, 'hex');
+    if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+      return null;
+    }
     return JSON.parse(Buffer.from(payload, 'base64url').toString()) as SessionData;
   } catch {
     return null;

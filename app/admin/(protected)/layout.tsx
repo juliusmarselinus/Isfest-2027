@@ -1,9 +1,9 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
-import AdminSidebar from '@/components/admin/AdminSidebar';
-import Navbar from '@/components/layout/Navbar';
-import ExpeditionLoader from '@/components/layout/ExpeditionLoader';
+import AdminSidebar from '@/app/components/admin/AdminSidebar';
+import Navbar from '@/app/components/layout/Navbar';
+import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
 
 async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
   const session = await getSession();

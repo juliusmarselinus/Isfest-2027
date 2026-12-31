@@ -2,9 +2,18 @@ import { NextRequest } from 'next/server';
 import { cookies } from 'next/headers';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { createSessionToken, makeSessionCookie } from '@/lib/session';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
   try {
+    const rate = checkRateLimit(req, 'login', { limit: 10, windowMs: 60 * 1000 });
+    if (!rate.allowed) {
+      return Response.json(
+        { error: 'Terlalu banyak percobaan login. Silakan tunggu beberapa menit.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+      );
+    }
+
     const body = await req.json();
     const username: string = (body.username || '').toLowerCase().trim();
     const password: string = body.password || '';
