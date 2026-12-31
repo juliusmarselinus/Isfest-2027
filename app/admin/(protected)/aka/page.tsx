@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/session';
-import AdminTeamsClient from '@/app/admin/(protected)/aka/components/AdminTeamsClient';
+import AdminTeamsClient from '@/app/components/admin/AdminTeamsClient';
 
 export const metadata: Metadata = {
   title: 'Tim Akademik',
