@@ -6,6 +6,7 @@ import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
 import type { CpItem, LombaKey, RegistrationSettings } from '@/lib/registration-settings';
 import { DEFAULT_REGISTRATION_SETTINGS } from '@/lib/registration-settings';
 import type { LoMember, LoTeam, LoTeamMember } from '@/lib/loxregis-types';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 
 const LOMBA_TOGGLES: Array<{ key: LombaKey; label: string }> = [
   { key: 'uiux', label: 'UI/UX' },
@@ -27,8 +28,8 @@ export default function RegisDashboardClient() {
   const [editingCp, setEditingCp] = useState(false);
   const [cpDraft, setCpDraft] = useState<[CpItem, CpItem, CpItem]>(DEFAULT_REGISTRATION_SETTINGS.contacts);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const [teamsRes, settingsRes] = await Promise.all([
@@ -37,7 +38,7 @@ export default function RegisDashboardClient() {
       ]);
       const data = await teamsRes.json();
       if (!teamsRes.ok) {
-        setError(data.error || 'Gagal memuat dashboard registrasi');
+        if (!silent) setError(data.error || 'Gagal memuat dashboard registrasi');
         return;
       }
       setTeams(data.teams || []);
@@ -48,19 +49,24 @@ export default function RegisDashboardClient() {
         const sData = await settingsRes.json();
         if (sData.settings) {
           setRegSettings(sData.settings);
-          setCpDraft(sData.settings.contacts);
+          if (!silent) setCpDraft(sData.settings.contacts);
         }
       }
     } catch {
-      setError('Gagal menghubungi server');
+      if (!silent) setError('Gagal menghubungi server');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useRealtimeSync(() => load(true), {
+    topic: 'teams',
+    intervalMs: 5000,
+  });
 
   async function saveSettings(nextSettings: RegistrationSettings) {
     setSavingSettings(true);
@@ -124,7 +130,7 @@ export default function RegisDashboardClient() {
         </div>
         <button
           type="button"
-          onClick={load}
+          onClick={() => load(false)}
           className="px-4 py-2 rounded-xl bg-[#04120a]/60 border border-white/20 hover:border-[#fde047]/60 text-xs font-bold text-[#fde047] cursor-pointer transition"
         >
           ↻ Refresh

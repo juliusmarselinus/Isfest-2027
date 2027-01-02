@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
 import type { LoMember, LoTeam } from '@/lib/loxregis-types';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 
 export default function LoPemantauanClient() {
   const [teams, setTeams] = useState<LoTeam[]>([]);
@@ -14,28 +15,33 @@ export default function LoPemantauanClient() {
   const [filterCheck, setFilterCheck] = useState<'all' | 'checked' | 'unchecked'>('all');
   const [savingId, setSavingId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await fetch('/api/admin/loxregis/teams', { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Gagal memuat pemantauan LO');
+        if (!silent) setError(data.error || 'Gagal memuat pemantauan LO');
         return;
       }
       setTeams(((data.teams || []) as LoTeam[]).filter((t) => t.payment_status === 'verified'));
       setLoMembers(data.loMembers || []);
     } catch {
-      setError('Gagal menghubungi server');
+      if (!silent) setError('Gagal menghubungi server');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useRealtimeSync(() => load(true), {
+    topic: 'teams',
+    intervalMs: 5000,
+  });
 
   const loMap = useMemo(() => {
     const m = new Map<string, LoMember>();
@@ -98,7 +104,7 @@ export default function LoPemantauanClient() {
         </div>
         <button
           type="button"
-          onClick={load}
+          onClick={() => load(false)}
           className="px-4 py-2 rounded-xl bg-[#04120a]/60 border border-white/20 hover:border-[#fde047]/60 text-xs font-bold text-[#fde047] cursor-pointer"
         >
           ↻ Refresh

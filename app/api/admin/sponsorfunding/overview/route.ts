@@ -67,9 +67,15 @@ export async function GET() {
       dendaList = dendaData || [];
     }
 
+    const sortedDivs = [...(divRes.data || [])].sort((a, b) => {
+      if (a.name === 'Guiders') return -1;
+      if (b.name === 'Guiders') return 1;
+      return a.name.localeCompare(b.name);
+    });
+
     return Response.json({
       isPlotted: true,
-      divisions: divRes.data || [],
+      divisions: sortedDivs,
       panitia: panitiaList,
       denda: dendaList,
       jenisDenda: normalizeJenisDenda(jenisRes.data?.value),
@@ -95,8 +101,14 @@ export async function GET() {
 
   const migrationMissing = Boolean(assignRes.error && assignRes.error.message.includes('funding_assignments'));
 
+  const sortedDivs = [...(divRes.data || [])].sort((a, b) => {
+    if (a.name === 'Guiders') return -1;
+    if (b.name === 'Guiders') return 1;
+    return a.name.localeCompare(b.name);
+  });
+
   return Response.json({
-    divisions: divRes.data || [],
+    divisions: sortedDivs,
     panitia: panitiaRes.data || [],
     denda: dendaRes.data || [],
     members: KOOR_ROLES.includes(session.role) ? (membersRes.data || []) : [],

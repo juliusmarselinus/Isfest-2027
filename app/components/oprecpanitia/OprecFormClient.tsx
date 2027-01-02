@@ -18,6 +18,7 @@ import Step1Identity from './Step1Identity';
 import Step2Divisions from './Step2Divisions';
 import Step3Motivation from './Step3Motivation';
 import Step4Confirm, { CommitmentChecks } from './Step4Confirm';
+import { OprecErrorContext } from './FormField';
 import {
   Division,
   isPortfolioDivision,
@@ -507,28 +508,30 @@ export default function OprecFormClient() {
             )}
 
             {/* Modular Step Content */}
-            {step === 1 && <Step1Identity values={values} errorField={errorField} onChange={updateField} />}
-            {step === 2 && (
-              <Step2Divisions
-                values={values}
-                divisions={divisions}
-                errorField={errorField}
-                onChange={updateField}
-              />
-            )}
-            {step === 3 && <Step3Motivation values={values} errorField={errorField} onChange={updateField} />}
-            {step === 4 && (
-              <Step4Confirm
-                checks={checks}
-                errorField={errorField}
-                onToggleCheck={toggleCheck}
-                onJumpToStep={(target) => {
-                  setFormError('');
-                  setErrorField(null);
-                  setStep(target);
-                }}
-              />
-            )}
+            <OprecErrorContext.Provider value={{ errorField, formError }}>
+              {step === 1 && <Step1Identity values={values} errorField={errorField} onChange={updateField} />}
+              {step === 2 && (
+                <Step2Divisions
+                  values={values}
+                  divisions={divisions}
+                  errorField={errorField}
+                  onChange={updateField}
+                />
+              )}
+              {step === 3 && <Step3Motivation values={values} errorField={errorField} onChange={updateField} />}
+              {step === 4 && (
+                <Step4Confirm
+                  checks={checks}
+                  errorField={errorField}
+                  onToggleCheck={toggleCheck}
+                  onJumpToStep={(target) => {
+                    setFormError('');
+                    setErrorField(null);
+                    setStep(target);
+                  }}
+                />
+              )}
+            </OprecErrorContext.Provider>
 
             {/* Navigation Buttons */}
             <div className="pt-4 flex items-center justify-between gap-3 border-t border-[#fde047]/20">

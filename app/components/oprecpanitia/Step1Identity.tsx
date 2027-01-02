@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { User } from 'lucide-react';
 import { ANGKATAN_OPTIONS, getInputClass, OprecFormValues, PRODI_OPTIONS } from './types';
 import { Field } from './FormField';
@@ -39,13 +40,29 @@ export default function Step1Identity({ values, errorField, onChange }: Step1Ide
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Field label="Nama Lengkap" name="nama_lengkap" error={errorField === 'nama_lengkap'} required>
-          <input
-            type="text"
-            value={values.nama_lengkap}
-            onChange={(e) => onChange('nama_lengkap', e.target.value)}
-            placeholder="Contoh: Budi Santoso"
-            className={getInputClass(errorField === 'nama_lengkap')}
-          />
+          <div className="relative">
+            {values.nama_lengkap.trim().length > 0 && errorField !== 'nama_lengkap' && (
+              <div className="pointer-events-none absolute -top-13 right-1.5 z-20 flex items-end gap-1.5 animate-in fade-in slide-in-from-bottom-1 duration-200">
+                <div className="mb-2 rounded-xl rounded-br-sm bg-[#0b2618]/95 border border-[#fde047]/55 px-3 py-1.5 text-xs font-semibold text-[#fef3c7] shadow-lg whitespace-nowrap max-w-[220px] truncate">
+                  Meow! Halo {values.nama_lengkap.trim().split(/\s+/)[0]}! 🐾
+                </div>
+                <Image
+                  src="/assets/adventure/cat-mascot.webp"
+                  alt="Kiko"
+                  width={56}
+                  height={56}
+                  className="w-13 h-13 sm:w-14 sm:h-14 object-contain animate-kiko-float drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)]"
+                />
+              </div>
+            )}
+            <input
+              type="text"
+              value={values.nama_lengkap}
+              onChange={(e) => onChange('nama_lengkap', e.target.value)}
+              placeholder="Contoh: Budi Santoso"
+              className={getInputClass(errorField === 'nama_lengkap')}
+            />
+          </div>
         </Field>
 
         <Field label="NIM (Hanya Angka)" name="nim" error={errorField === 'nim'} required>

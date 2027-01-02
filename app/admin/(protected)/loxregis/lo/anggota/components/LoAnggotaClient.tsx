@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
 import type { LoMember, LoTeam, LoTeamMember } from '@/lib/loxregis-types';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 
 export default function LoAnggotaClient() {
   const [teams, setTeams] = useState<LoTeam[]>([]);
@@ -27,29 +28,34 @@ export default function LoAnggotaClient() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await fetch('/api/admin/loxregis/teams', { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Gagal memuat data tim');
+        if (!silent) setError(data.error || 'Gagal memuat data tim');
         return;
       }
       setTeams(((data.teams || []) as LoTeam[]).filter((t) => t.payment_status === 'verified'));
       setMembers(data.members || []);
       setLoMembers(data.loMembers || []);
     } catch {
-      setError('Gagal menghubungi server');
+      if (!silent) setError('Gagal menghubungi server');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useRealtimeSync(() => load(true), {
+    topic: 'teams',
+    intervalMs: 5000,
+  });
 
   const loMap = useMemo(() => {
     const m = new Map<string, LoMember>();
@@ -183,7 +189,7 @@ export default function LoAnggotaClient() {
         </div>
         <button
           type="button"
-          onClick={load}
+          onClick={() => load(false)}
           className="px-4 py-2 rounded-xl bg-[#04120a]/60 border border-white/20 text-xs font-bold text-[#fde047] cursor-pointer"
         >
           ↻ Refresh

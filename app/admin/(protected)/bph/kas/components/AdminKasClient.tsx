@@ -2,6 +2,7 @@
 
 import { Fragment, useState, useEffect, useCallback } from 'react';
 import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 import {
   KAS_NOMINAL_PER_BULAN,
   calculateKasDendaForMonth,
@@ -156,6 +157,11 @@ export default function AdminKasClient() {
       active = false;
     };
   }, []);
+
+  useRealtimeSync(() => loadData(false), {
+    topic: 'kas',
+    intervalMs: 5000,
+  });
 
   function openVerifyModal(itemOrList: KasPayment | KasPayment[]) {
     const rawList = Array.isArray(itemOrList)

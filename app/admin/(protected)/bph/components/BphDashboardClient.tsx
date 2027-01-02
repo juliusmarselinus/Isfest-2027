@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { broadcastRealtimeUpdate, useRealtimeSync } from '@/lib/useRealtimeSync';
 
 interface DashboardStats {
   total: number;
@@ -14,8 +15,8 @@ export default function BphDashboardClient() {
   const [oprecLoading, setOprecLoading] = useState(true);
   const [oprecSaving, setOprecSaving] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/admin/bph/dashboard')
+  const syncDashboard = useCallback(() => {
+    fetch('/api/admin/bph/dashboard', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d && typeof d.total === 'number') setStats(d);
@@ -30,6 +31,15 @@ export default function BphDashboardClient() {
       .catch(() => {})
       .finally(() => setOprecLoading(false));
   }, []);
+
+  useEffect(() => {
+    syncDashboard();
+  }, [syncDashboard]);
+
+  useRealtimeSync(syncDashboard, {
+    topic: 'oprec',
+    intervalMs: 6000,
+  });
 
   async function toggleOprec() {
     if (oprecLoading || oprecSaving) return;
@@ -47,6 +57,7 @@ export default function BphDashboardClient() {
         return;
       }
       setOprecOpen(Boolean(data.enabled));
+      broadcastRealtimeUpdate('oprec');
     } catch {
       alert('Gagal menghubungi server');
     } finally {

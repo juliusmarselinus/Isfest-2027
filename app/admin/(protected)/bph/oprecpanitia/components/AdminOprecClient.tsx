@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 
 interface OprecApplicant {
   id: string;
@@ -44,28 +45,33 @@ export default function AdminOprecClient() {
   const [filterDivisi, setFilterDivisi] = useState('ALL');
   const [selected, setSelected] = useState<OprecApplicant | null>(null);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError('');
-      const res = await fetch('/api/admin/bph/oprecpanitia');
+      const res = await fetch('/api/admin/bph/oprecpanitia', { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Gagal memuat data oprec');
+        if (!silent) setError(data.error || 'Gagal memuat data oprec');
         return;
       }
       setApplicants(data.applicants || []);
       setDivisions(data.divisions || []);
     } catch {
-      setError('Gagal menghubungi server');
+      if (!silent) setError('Gagal menghubungi server');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useRealtimeSync(() => loadData(true), {
+    topic: 'oprec',
+    intervalMs: 5000,
+  });
 
   const filtered = applicants.filter((a) => {
     const q = search.toLowerCase().trim();

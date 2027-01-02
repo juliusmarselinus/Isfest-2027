@@ -8,6 +8,7 @@ import InfoCard from '@/app/admin/(protected)/loxregis/regis/peserta/[id]/compon
 import MemberList from '@/app/admin/(protected)/loxregis/regis/peserta/[id]/components/MemberList';
 import { ProofPreviewCard } from '@/app/admin/(protected)/loxregis/regis/peserta/[id]/components/SharedUI';
 import type { LoTeam, LoTeamMember } from '@/lib/loxregis-types';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 
 export default function RegisPesertaDetailClient({
   teamId,
@@ -23,21 +24,21 @@ export default function RegisPesertaDetailClient({
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await fetch('/api/admin/loxregis/teams', { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Gagal memuat detail tim');
+        if (!silent) setError(data.error || 'Gagal memuat detail tim');
         return;
       }
       const found = (data.teams || []).find(
         (t: LoTeam) => t.id === teamId && t.category === category
       );
       if (!found) {
-        setError('Data tim tidak ditemukan');
+        if (!silent) setError('Data tim tidak ditemukan');
         return;
       }
       setTeam(found);
@@ -47,15 +48,20 @@ export default function RegisPesertaDetailClient({
         )
       );
     } catch {
-      setError('Gagal menghubungi server');
+      if (!silent) setError('Gagal menghubungi server');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [teamId, category]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useRealtimeSync(() => load(true), {
+    topic: 'teams',
+    intervalMs: 5000,
+  });
 
   async function handlePayment(payment_status: 'verified' | 'rejected' | 'pending') {
     if (!team) return;

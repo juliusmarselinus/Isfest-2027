@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 
 interface NavbarProps {
   onRegisterClick?: () => void;
@@ -75,6 +76,21 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
 
+  useRealtimeSync(
+    () => {
+      fetch('/api/oprecpanitia/status', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data.enabled === 'boolean') {
+            cachedOprecOpen = data.enabled;
+            setOprecOpen(data.enabled);
+          }
+        })
+        .catch(() => {});
+    },
+    { topic: 'oprec', intervalMs: 10000 }
+  );
+
   useEffect(() => {
     let active = true;
     try {
@@ -99,6 +115,21 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
     };
   }, []);
 
+  useRealtimeSync(
+    () => {
+      fetch('/api/oprecpanitia/status', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data.enabled === 'boolean') {
+            cachedOprecOpen = data.enabled;
+            setOprecOpen(data.enabled);
+          }
+        })
+        .catch(() => {});
+    },
+    { topic: 'oprec', intervalMs: 10000 }
+  );
+
   useEffect(() => {
     let active = true;
     fetch('/api/auth/me', { cache: 'no-store' })
@@ -117,6 +148,21 @@ export default function Navbar({ onRegisterClick }: NavbarProps) {
       active = false;
     };
   }, [pathname]);
+
+  useRealtimeSync(
+    () => {
+      fetch('/api/oprecpanitia/status', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data.enabled === 'boolean') {
+            cachedOprecOpen = data.enabled;
+            setOprecOpen(data.enabled);
+          }
+        })
+        .catch(() => {});
+    },
+    { topic: 'oprec', intervalMs: 10000 }
+  );
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {

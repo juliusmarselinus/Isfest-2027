@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 
 interface EditRequestRow {
   id: string;
@@ -34,27 +35,32 @@ export default function LoApprovalClient() {
   const [tab, setTab] = useState<'pending' | 'approved' | 'rejected'>('pending');
   const [savingId, setSavingId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await fetch('/api/admin/loxregis/edit-requests', { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Gagal memuat permintaan edit');
+        if (!silent) setError(data.error || 'Gagal memuat permintaan edit');
         return;
       }
       setRequests(data.requests || []);
     } catch {
-      setError('Gagal menghubungi server');
+      if (!silent) setError('Gagal menghubungi server');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useRealtimeSync(() => load(true), {
+    topic: 'teams',
+    intervalMs: 5000,
+  });
 
   async function handleDecision(id: string, decision: 'approved' | 'rejected') {
     setSavingId(id);
@@ -89,7 +95,7 @@ export default function LoApprovalClient() {
         </div>
         <button
           type="button"
-          onClick={load}
+          onClick={() => load(false)}
           className="px-4 py-2 rounded-xl bg-[#04120a]/60 border border-white/20 text-xs font-bold text-[#fde047] cursor-pointer"
         >
           ↻ Refresh

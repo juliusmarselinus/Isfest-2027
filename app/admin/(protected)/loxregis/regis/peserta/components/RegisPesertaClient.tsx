@@ -5,6 +5,7 @@ import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
 import ExportSection from '@/app/admin/(protected)/loxregis/regis/peserta/components/ExportSection';
 import TeamTable from '@/app/admin/(protected)/loxregis/regis/peserta/components/TeamTable';
 import type { LoTeam, LoTeamMember } from '@/lib/loxregis-types';
+import { broadcastRealtimeUpdate, useRealtimeSync } from '@/lib/useRealtimeSync';
 
 export default function RegisPesertaClient() {
   const [teams, setTeams] = useState<LoTeam[]>([]);
@@ -16,28 +17,33 @@ export default function RegisPesertaClient() {
   const [filterStatus, setFilterStatus] = useState('Semua');
   const [savingId, setSavingId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await fetch('/api/admin/loxregis/teams', { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Gagal memuat data pendaftar');
+        if (!silent) setError(data.error || 'Gagal memuat data pendaftar');
         return;
       }
       setTeams(data.teams || []);
       setMembers(data.members || []);
     } catch {
-      setError('Gagal menghubungi server');
+      if (!silent) setError('Gagal menghubungi server');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useRealtimeSync(() => load(true), {
+    topic: 'teams',
+    intervalMs: 5000,
+  });
 
   const membersByTeam = useMemo(() => {
     const map = new Map<string, LoTeamMember[]>();
@@ -152,7 +158,7 @@ export default function RegisPesertaClient() {
         </div>
         <button
           type="button"
-          onClick={load}
+          onClick={() => load(false)}
           className="px-4 py-2 rounded-xl bg-[#04120a]/60 border border-white/20 hover:border-[#fde047]/60 text-xs font-bold text-[#fde047] cursor-pointer"
         >
           ↻ Refresh

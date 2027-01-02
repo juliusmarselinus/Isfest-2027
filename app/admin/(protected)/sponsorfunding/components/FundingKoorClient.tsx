@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useCallback, FormEvent, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Check, X, ChevronDown, Plus, Trash2, KeyRound, AlertCircle } from 'lucide-react';
+import { Check, X, ChevronDown, ChevronRight, CalendarDays, Tag, Plus, Trash2, KeyRound, AlertCircle } from 'lucide-react';
 import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
+import { broadcastRealtimeUpdate, useRealtimeSync } from '@/lib/useRealtimeSync';
 
 interface Division {
   name: string;
@@ -80,6 +81,9 @@ export default function FundingKoorClient() {
   const [showAllRecap, setShowAllRecap] = useState(false);
   const [memberFilter, setMemberFilter] = useState<'all' | 'lunas' | 'belum'>('all');
   const [recentFilter, setRecentFilter] = useState<'all' | 'lunas' | 'belum'>('all');
+  const [recentDivisiFilter, setRecentDivisiFilter] = useState<string>('ALL');
+  const [recentDivDropdownOpen, setRecentDivDropdownOpen] = useState(false);
+  const recentDivDdRef = useRef<HTMLDivElement>(null);
 
   // Form Input / Edit Denda state
   const [dendaModalOpen, setDendaModalOpen] = useState(false);
@@ -141,10 +145,11 @@ export default function FundingKoorClient() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (panitiaDropdownOpen || jenisDropdownOpen || plotDivTarget) {
+      if (panitiaDropdownOpen || jenisDropdownOpen || plotDivTarget || recentDivDropdownOpen) {
         setPanitiaDropdownOpen(false);
         setJenisDropdownOpen(false);
         setPlotDivTarget(null);
+        setRecentDivDropdownOpen(false);
         return;
       }
       if (confirmDeleteJenis && !savingJenis) {
@@ -174,6 +179,7 @@ export default function FundingKoorClient() {
     panitiaDropdownOpen,
     jenisDropdownOpen,
     plotDivTarget,
+    recentDivDropdownOpen,
     closeDendaModal,
   ]);
 
@@ -185,6 +191,9 @@ export default function FundingKoorClient() {
       if (jenisDdRef.current && !jenisDdRef.current.contains(e.target as Node)) {
         setJenisDropdownOpen(false);
       }
+      if (recentDivDdRef.current && !recentDivDdRef.current.contains(e.target as Node)) {
+        setRecentDivDropdownOpen(false);
+      }
     };
     document.addEventListener('mousedown', onMouseDown);
     return () => document.removeEventListener('mousedown', onMouseDown);
@@ -194,10 +203,10 @@ export default function FundingKoorClient() {
     try {
       if (!silent) setLoading(true);
       setError('');
-      const res = await fetch('/api/admin/sponsorfunding/overview');
+      const res = await fetch('/api/admin/sponsorfunding/overview', { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Gagal memuat data');
+        if (!silent) setError(data.error || 'Gagal memuat data');
         return;
       }
       setDivisions(data.divisions || []);
@@ -220,7 +229,7 @@ export default function FundingKoorClient() {
       }
       setDraftAssignments(map);
     } catch {
-      setError('Gagal menghubungi server');
+      if (!silent) setError('Gagal menghubungi server');
     } finally {
       if (!silent) setLoading(false);
     }
@@ -229,6 +238,12 @@ export default function FundingKoorClient() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useRealtimeSync(() => loadData(true), {
+    topic: 'funding',
+    intervalMs: 4000,
+    tables: ['denda', 'funding_assignments', 'accounts', 'site_settings', 'panitia'],
+  });
 
   // Derived maps
   const panitiaByNim = new Map(panitia.map((p) => [p.nim, p]));
@@ -308,6 +323,7 @@ export default function FundingKoorClient() {
       setDendaModalOpen(false);
       setEditingDenda(null);
       setLockedNim(null);
+      broadcastRealtimeUpdate('funding');
       showToast(isEdit ? 'Catatan denda diperbarui' : 'Denda berhasil ditambahkan');
     } finally {
       setSubmittingDenda(false);
@@ -349,6 +365,7 @@ export default function FundingKoorClient() {
       }
       setConfirmAction(null);
       setConfirmDendaText('');
+      broadcastRealtimeUpdate('funding');
     } finally {
       setProcessingConfirm(false);
     }
@@ -370,6 +387,7 @@ export default function FundingKoorClient() {
       }
       setNewUsername('');
       setNewPassword('');
+      broadcastRealtimeUpdate('funding');
       showToast(`Akun @${data.member.username} berhasil dibuat`);
       await loadData(true);
     } finally {
@@ -411,6 +429,7 @@ export default function FundingKoorClient() {
       }
       setConfirmDeleteMember(null);
       setConfirmMemberText('');
+      broadcastRealtimeUpdate('funding');
       showToast(`Akun @${m.username} dihapus`);
       await loadData(true);
     } finally {
@@ -438,6 +457,7 @@ export default function FundingKoorClient() {
         return;
       }
       setDraftAssignments((prev) => ({ ...prev, [accountId]: nextDivisions }));
+      broadcastRealtimeUpdate('funding');
       showToast(successMsg);
       await loadData(true);
     } finally {
@@ -459,6 +479,7 @@ export default function FundingKoorClient() {
         return false;
       }
       setJenisOptions(data.items || nextItems);
+      broadcastRealtimeUpdate('funding');
       showToast(successMsg);
       return true;
     } finally {
@@ -550,45 +571,53 @@ export default function FundingKoorClient() {
       {/* TAB 1: DIVISI & REKAP KESELURUHAN */}
       {activeTab === 'divisi' && !selectedDivisi && !showAllRecap && (
         <div className="space-y-5">
-          {/* Action bar di atas grid divisi */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0d1117]/80 backdrop-blur-md border border-white/10 rounded-2xl px-5 py-3.5 shadow-xl">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setShowAllRecap(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-xs font-semibold text-white cursor-pointer transition-colors"
-              >
-                <span>Rekapan Denda Keseluruhan</span>
-                <span className="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 font-bold text-[11px]">
-                  {denda.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setJenisModalOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-xs font-semibold text-slate-200 cursor-pointer transition-colors"
-              >
-                <span>Kelola Jenis Denda</span>
-                <span
-                  className={`px-2 py-0.5 rounded-full font-bold text-[11px] ${
-                    jenisOptions.length === 0
-                      ? 'bg-rose-500/20 text-rose-300'
-                      : 'bg-white/10 text-slate-300'
-                  }`}
-                >
-                  {jenisOptions.length}
-                </span>
-              </button>
-            </div>
+          {/* Action bar di atas grid divisi (sesuai referensi, tanpa tombol + Tambah Denda di depan) */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowAllRecap(true)}
+              className="flex-1 text-left group bg-[#0d1117]/85 hover:bg-[#131922]/92 backdrop-blur-md border border-white/10 hover:border-amber-400/40 rounded-2xl px-4 py-3.5 flex items-center justify-between gap-4 transition-all cursor-pointer shadow-xl"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/12 border border-blue-400/20 flex items-center justify-center text-blue-300 shrink-0">
+                  <CalendarDays className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
+                      Lihat Semua Catatan Denda
+                    </p>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 font-bold text-[11px]">
+                      {denda.length}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 truncate mt-0.5">
+                    Rekap keseluruhan per tanggal &amp; divisi, urut dari yang terbaru
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-slate-200 shrink-0 transition-colors" />
+            </button>
 
             <button
               type="button"
-              onClick={() => openDendaModal()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold cursor-pointer shadow-lg transition-colors"
+              onClick={() => setJenisModalOpen(true)}
+              className="group bg-[#0d1117]/85 hover:bg-[#131922]/92 backdrop-blur-md border border-white/10 hover:border-amber-400/40 rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 transition-all cursor-pointer shadow-xl shrink-0"
             >
-              <Plus className="w-4 h-4" />
-              Tambah Denda
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/12 border border-amber-400/20 flex items-center justify-center text-amber-300 shrink-0">
+                  <Tag className="w-4 h-4" />
+                </div>
+                <div className="text-left">
+                  <p className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
+                    Kelola Jenis Denda
+                  </p>
+                  <p className={`text-xs mt-0.5 ${jenisOptions.length === 0 ? 'text-rose-300' : 'text-slate-400'}`}>
+                    {jenisOptions.length === 0 ? 'Belum ada jenis' : `${jenisOptions.length} jenis aktif`}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-slate-200 shrink-0 transition-colors" />
             </button>
           </div>
 
@@ -662,12 +691,16 @@ export default function FundingKoorClient() {
         const sortedRecent = [...denda].sort(
           (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime() || b.id - a.id
         );
+        const byDivisi =
+          recentDivisiFilter === 'ALL'
+            ? sortedRecent
+            : sortedRecent.filter((d) => panitiaByNim.get(d.nim)?.divisi === recentDivisiFilter);
         const filteredRecent =
           recentFilter === 'lunas'
-            ? sortedRecent.filter((d) => d.status_pembayaran === 'Lunas')
+            ? byDivisi.filter((d) => d.status_pembayaran === 'Lunas')
             : recentFilter === 'belum'
-              ? sortedRecent.filter((d) => d.status_pembayaran === 'Belum Lunas')
-              : sortedRecent;
+              ? byDivisi.filter((d) => d.status_pembayaran === 'Belum Lunas')
+              : byDivisi;
 
         return (
           <div className="space-y-5">
@@ -679,52 +712,110 @@ export default function FundingKoorClient() {
               ← Kembali ke Rekap Divisi
             </button>
 
-            <div className="bg-[#06180e]/85 border border-white/20 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl overflow-hidden">
-              <div className="px-6 py-4 border-b border-white/15 flex flex-wrap items-center justify-between gap-3 bg-[#04120a]/60">
-                <div>
-                  <h3 className="font-bold text-[#f5b324] text-base">Rekapan Data Denda Terbaru (Keseluruhan)</h3>
-                  <p className="text-xs text-[#c2dec7]/70 mt-0.5">
-                    Diurutkan dari data yang paling baru diinput di semua divisi
-                  </p>
-                </div>
+            <div className="bg-[#06180e]/85 border border-white/20 ring-1 ring-inset ring-white/10 shadow-xl rounded-2xl">
+              <div className="px-6 py-4 rounded-t-2xl border-b border-white/15 space-y-3 bg-[#04120a]/60">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-bold text-[#f5b324] text-base">Rekapan Data Denda Terbaru (Keseluruhan)</h3>
+                    <p className="text-xs text-[#c2dec7]/70 mt-0.5">
+                      Diurutkan dari data yang paling baru diinput di semua divisi
+                    </p>
+                  </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    onClick={() => setRecentFilter('all')}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
-                      recentFilter === 'all'
-                        ? 'bg-[#164e2d] border-[#f5b324] text-[#fde047]'
-                        : 'bg-[#06180e]/75 border-white/15 text-[#c2dec7] hover:border-white/30'
-                    }`}
-                  >
-                    Semua ({sortedRecent.length})
-                  </button>
-                  <button
-                    onClick={() => setRecentFilter('belum')}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
-                      recentFilter === 'belum'
-                        ? 'bg-red-900/60 border-red-400 text-red-300'
-                        : 'bg-[#06180e]/75 border-white/15 text-[#c2dec7] hover:border-white/30'
-                    }`}
-                  >
-                    Belum Lunas ({belumLunasList.length})
-                  </button>
-                  <button
-                    onClick={() => setRecentFilter('lunas')}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
-                      recentFilter === 'lunas'
-                        ? 'bg-emerald-900/60 border-emerald-400 text-emerald-300'
-                        : 'bg-[#06180e]/75 border-white/15 text-[#c2dec7] hover:border-white/30'
-                    }`}
-                  >
-                    Sudah Lunas ({lunasList.length})
-                  </button>
-                  <button
-                    onClick={() => openDendaModal()}
-                    className="ml-1 px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#d49b28] to-[#f5b324] hover:brightness-110 text-[#081c12] text-xs font-black uppercase tracking-wider cursor-pointer shadow-lg transition-all"
-                  >
-                    + Tambah Denda
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {/* Custom Dropdown Filter Divisi */}
+                    <div ref={recentDivDdRef} className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setRecentDivDropdownOpen((o) => !o)}
+                        className="inline-flex items-center justify-between gap-2 min-w-[165px] px-3.5 py-1.5 rounded-xl bg-[#1a212b] hover:bg-[#1f2733] border border-white/15 text-xs font-semibold text-white cursor-pointer transition-colors"
+                      >
+                        <span className="truncate">
+                          {recentDivisiFilter === 'ALL' ? 'Semua Divisi' : recentDivisiFilter}
+                        </span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${
+                            recentDivDropdownOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+
+                      {recentDivDropdownOpen && (
+                        <div className="absolute right-0 z-30 mt-1.5 w-56 max-h-64 overflow-y-auto rounded-xl bg-[#1a212b] border border-white/15 shadow-2xl py-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRecentDivisiFilter('ALL');
+                              setRecentDivDropdownOpen(false);
+                            }}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between text-xs cursor-pointer transition-colors ${
+                              recentDivisiFilter === 'ALL'
+                                ? 'bg-amber-400/15 text-amber-300 font-semibold'
+                                : 'text-slate-200 hover:bg-white/[0.06]'
+                            }`}
+                          >
+                            <span>Semua Divisi</span>
+                            {recentDivisiFilter === 'ALL' && <Check className="w-3.5 h-3.5 text-amber-300 shrink-0" />}
+                          </button>
+                          {divisions.map((div) => {
+                            const active = recentDivisiFilter === div.name;
+                            return (
+                              <button
+                                key={div.name}
+                                type="button"
+                                onClick={() => {
+                                  setRecentDivisiFilter(div.name);
+                                  setRecentDivDropdownOpen(false);
+                                }}
+                                className={`w-full text-left px-3.5 py-2 flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors ${
+                                  active
+                                    ? 'bg-amber-400/15 text-amber-300 font-semibold'
+                                    : 'text-slate-200 hover:bg-white/[0.06]'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <p className="truncate">{div.name}</p>
+                                  <p className="text-[10px] text-slate-400 truncate">{div.fungsi}</p>
+                                </div>
+                                {active && <Check className="w-3.5 h-3.5 text-amber-300 shrink-0" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      onClick={() => setRecentFilter('all')}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
+                        recentFilter === 'all'
+                          ? 'bg-[#164e2d] border-[#f5b324] text-[#fde047]'
+                          : 'bg-[#06180e]/75 border-white/15 text-[#c2dec7] hover:border-white/30'
+                      }`}
+                    >
+                      Semua ({byDivisi.length})
+                    </button>
+                    <button
+                      onClick={() => setRecentFilter('belum')}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
+                        recentFilter === 'belum'
+                          ? 'bg-red-900/60 border-red-400 text-red-300'
+                          : 'bg-[#06180e]/75 border-white/15 text-[#c2dec7] hover:border-white/30'
+                      }`}
+                    >
+                      Belum Lunas ({byDivisi.filter((d) => d.status_pembayaran === 'Belum Lunas').length})
+                    </button>
+                    <button
+                      onClick={() => setRecentFilter('lunas')}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
+                        recentFilter === 'lunas'
+                          ? 'bg-emerald-900/60 border-emerald-400 text-emerald-300'
+                          : 'bg-[#06180e]/75 border-white/15 text-[#c2dec7] hover:border-white/30'
+                      }`}
+                    >
+                      Sudah Lunas ({byDivisi.filter((d) => d.status_pembayaran === 'Lunas').length})
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -743,7 +834,6 @@ export default function FundingKoorClient() {
                         <th className="px-5 py-3">Jenis &amp; Alasan</th>
                         <th className="px-5 py-3">Nominal</th>
                         <th className="px-5 py-3">Status</th>
-                        <th className="px-5 py-3 text-right">Aksi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/10">
@@ -790,30 +880,6 @@ export default function FundingKoorClient() {
                               >
                                 {item.status_pembayaran}
                               </span>
-                            </td>
-                            <td className="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                              <button
-                                onClick={() => setConfirmAction({ type: 'toggle', item })}
-                                className={`px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
-                                  item.status_pembayaran === 'Lunas'
-                                    ? 'border-white/20 hover:border-[#d49b28] text-[#f4ede0]'
-                                    : 'border-emerald-500/45 bg-emerald-900/35 hover:bg-emerald-900/60 text-emerald-300'
-                                }`}
-                              >
-                                {item.status_pembayaran === 'Lunas' ? 'Set Belum Lunas' : 'Tandai Lunas'}
-                              </button>
-                              <button
-                                onClick={() => openEditDendaModal(item)}
-                                className="px-2.5 py-1 rounded-lg border border-[#d49b28]/40 hover:bg-[#d49b28]/20 text-xs text-[#fde047] cursor-pointer"
-                              >
-                                Edit
-                              </button>
-                              <button
-                                onClick={() => setConfirmAction({ type: 'delete', item })}
-                                className="px-2.5 py-1 rounded-lg border border-red-500/30 hover:bg-red-900/30 text-xs text-red-300 cursor-pointer"
-                              >
-                                Hapus
-                              </button>
                             </td>
                           </tr>
                         );

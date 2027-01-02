@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
 import AkaResourcesManager from '@/app/admin/(protected)/aka/components/AkaResourcesManager';
+import { useRealtimeSync } from '@/lib/useRealtimeSync';
 
 interface Team {
   id: string;
@@ -41,30 +42,35 @@ export default function AdminTeamsClient({
   const [selected, setSelected] = useState<Team | null>(null);
   const [akaTab, setAkaTab] = useState<'teams' | 'resources'>('teams');
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError('');
       const endpoint = category === 'akademik' ? '/api/admin/aka/tim' : '/api/admin/nonaka/tim';
-      const res = await fetch(endpoint);
+      const res = await fetch(endpoint, { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Gagal memuat data tim');
+        if (!silent) setError(data.error || 'Gagal memuat data tim');
         return;
       }
       // Hanya tim yang sudah diverifikasi pembayarannya oleh LO x Regis
       setTeams(((data.teams || []) as Team[]).filter((t) => t.payment_status === 'verified'));
       setMembers(data.members || []);
     } catch {
-      setError('Gagal menghubungi server');
+      if (!silent) setError('Gagal menghubungi server');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [category]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useRealtimeSync(() => loadData(true), {
+    topic: 'teams',
+    intervalMs: 5000,
+  });
 
   const filtered = teams.filter((t) => {
     const q = search.toLowerCase().trim();

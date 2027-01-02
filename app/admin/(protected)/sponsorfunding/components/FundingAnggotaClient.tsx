@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, FormEvent, useRef } from 'react';
 import { ChevronRight, ChevronDown, Plus, X, Check, ArrowLeft, Pencil, Calendar, AlertCircle } from 'lucide-react';
 import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
+import { broadcastRealtimeUpdate, useRealtimeSync } from '@/lib/useRealtimeSync';
 
 interface Division {
   name: string;
@@ -162,14 +163,14 @@ export default function FundingAnggotaClient({ username }: { username: string })
     return () => document.removeEventListener('mousedown', onClick);
   }, []);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError('');
-      const res = await fetch('/api/admin/sponsorfunding/overview');
+      const res = await fetch('/api/admin/sponsorfunding/overview', { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Gagal memuat data');
+        if (!silent) setError(data.error || 'Gagal memuat data');
         return;
       }
       const divs: Division[] = data.divisions || [];
@@ -180,19 +181,27 @@ export default function FundingAnggotaClient({ username }: { username: string })
       if (Array.isArray(data.jenisDenda)) {
         setJenisOptions(data.jenisDenda);
       }
-      if (divs.length === 1) {
-        setSelectedDivisi(divs[0].name);
-      }
+      setSelectedDivisi((prev) => {
+        if (divs.length === 1) return divs[0].name;
+        if (prev && !divs.some((d) => d.name === prev)) return null;
+        return prev;
+      });
     } catch {
-      setError('Gagal menghubungi server');
+      if (!silent) setError('Gagal menghubungi server');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useRealtimeSync(() => loadData(true), {
+    topic: 'funding',
+    intervalMs: 4000,
+    tables: ['denda', 'funding_assignments', 'site_settings', 'panitia'],
+  });
 
   // Open modal for creating a new fine (always starts as 'Belum Lunas')
   const openDendaModal = (presetNim?: string) => {
@@ -267,6 +276,7 @@ export default function FundingAnggotaClient({ username }: { username: string })
       setDendaModalOpen(false);
       setEditingDenda(null);
       setLockedNim(null);
+      broadcastRealtimeUpdate('funding');
       showToast(isEdit ? 'Catatan denda diperbarui' : 'Denda berhasil ditambahkan');
     } finally {
       setSubmittingDenda(false);
@@ -293,6 +303,7 @@ export default function FundingAnggotaClient({ username }: { username: string })
         setDenda((prev) => prev.map((d) => (d.id === data.denda.id ? data.denda : d)));
       }
       setConfirmLunasItem(null);
+      broadcastRealtimeUpdate('funding');
       showToast('Denda berhasil dilunasi');
     } finally {
       setProcessingConfirm(false);
@@ -330,7 +341,7 @@ export default function FundingAnggotaClient({ username }: { username: string })
           </p>
         </div>
         <button
-          onClick={loadData}
+          onClick={() => loadData(false)}
           className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold cursor-pointer transition-colors"
         >
           Refresh Status Plotting

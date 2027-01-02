@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, FormEvent } from 'react';
 import ExpeditionLoader from '@/app/components/layout/ExpeditionLoader';
+import { broadcastRealtimeUpdate, useRealtimeSync } from '@/lib/useRealtimeSync';
 
 interface Division {
   name: string;
@@ -41,14 +42,14 @@ export default function AdminPanitiaClient() {
     setTimeout(() => setToast(''), 3500);
   };
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError('');
-      const res = await fetch('/api/admin/bph/panitia');
+      const res = await fetch('/api/admin/bph/panitia', { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Gagal memuat data panitia');
+        if (!silent) setError(data.error || 'Gagal memuat data panitia');
         return;
       }
       setDivisions(data.divisions || []);
@@ -58,15 +59,21 @@ export default function AdminPanitiaClient() {
         setDivisi(data.divisions[0].name);
       }
     } catch {
-      setError('Gagal menghubungi server');
+      if (!silent) setError('Gagal menghubungi server');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [divisi]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useRealtimeSync(() => loadData(true), {
+    topic: 'funding',
+    intervalMs: 5000,
+    tables: ['panitia', 'divisions'],
+  });
 
   async function handleAdd(e: FormEvent) {
     e.preventDefault();
