@@ -39,10 +39,17 @@ export async function GET() {
     return Response.json({ error: firstErr.message }, { status: 500 });
   }
 
+  const canSeePassword = ADMIN_ROLES.includes(session.role);
+  const sanitizeTeam = <T extends Record<string, unknown>>(t: T, cat: 'akademik' | 'nonakademik') => {
+    if (canSeePassword) return { ...t, category: cat };
+    const { team_password_plain: _omit, ...rest } = t;
+    return { ...rest, category: cat };
+  };
+
   const teams = [
-    ...(akTeamsRes.data || []).map((t) => ({ ...t, category: 'akademik' as const })),
-    ...(nonAkTeamsRes.data || []).map((t) => ({ ...t, category: 'nonakademik' as const })),
-  ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    ...(akTeamsRes.data || []).map((t) => sanitizeTeam(t, 'akademik')),
+    ...(nonAkTeamsRes.data || []).map((t) => sanitizeTeam(t, 'nonakademik')),
+  ].sort((a, b) => new Date(String(b.created_at)).getTime() - new Date(String(a.created_at)).getTime());
 
   const members = [
     ...(akMembersRes.data || []).map((m) => ({ ...m, category: 'akademik' as const })),

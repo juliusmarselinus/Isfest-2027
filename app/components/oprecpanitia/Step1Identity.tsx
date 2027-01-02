@@ -51,7 +51,8 @@ export default function Step1Identity({ values, errorField, onChange }: Step1Ide
                   alt="Kiko"
                   width={56}
                   height={56}
-                  className="w-13 h-13 sm:w-14 sm:h-14 object-contain animate-kiko-float drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)]"
+                  unoptimized
+                  className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 object-contain animate-kiko-float drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)]"
                 />
               </div>
             )}

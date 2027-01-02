@@ -49,6 +49,7 @@ export function Field({
             alt="Kiko Pengingat"
             width={52}
             height={52}
+            unoptimized
             className="w-12 h-12 object-contain shrink-0 animate-kiko-float drop-shadow-[0_6px_14px_rgba(0,0,0,0.8)]"
           />
           <div className="mb-1 relative rounded-xl rounded-bl-sm bg-rose-950/92 border border-rose-400/60 px-3 py-1.5 text-xs font-medium text-rose-100 shadow-lg">
