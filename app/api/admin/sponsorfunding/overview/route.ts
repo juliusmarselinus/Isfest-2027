@@ -1,5 +1,6 @@
 import { getSession } from '@/lib/session';
 import { getSupabaseAdmin } from '@/lib/supabase';
+import { normalizeJenisDenda } from '../jenis-denda/route';
 
 const KOOR_ROLES = ['sponsorfunding', 'bph'];
 const ALLOWED_ROLES = ['sponsorfunding', 'bph', 'funding_anggota'];
@@ -36,9 +37,10 @@ export async function GET() {
       });
     }
 
-    const [divRes, panitiaRes] = await Promise.all([
+    const [divRes, panitiaRes, jenisRes] = await Promise.all([
       admin.from('divisions').select('name, fungsi').in('name', assignedNames).order('name'),
       admin.from('panitia').select('id, nim, nama, divisi, jabatan').in('divisi', assignedNames).order('nama'),
+      admin.from('site_settings').select('value').eq('key', 'funding_jenis_denda').maybeSingle(),
     ]);
 
     if (divRes.error || panitiaRes.error) {
@@ -70,16 +72,18 @@ export async function GET() {
       divisions: divRes.data || [],
       panitia: panitiaList,
       denda: dendaList,
+      jenisDenda: normalizeJenisDenda(jenisRes.data?.value),
     });
   }
 
   // Koor (sponsorfunding / bph): akses semua divisi, anggota, dan plotting
-  const [divRes, panitiaRes, dendaRes, membersRes, assignRes] = await Promise.all([
+  const [divRes, panitiaRes, dendaRes, membersRes, assignRes, jenisRes] = await Promise.all([
     admin.from('divisions').select('name, fungsi').order('name'),
     admin.from('panitia').select('id, nim, nama, divisi, jabatan').order('nama'),
     admin.from('denda').select('*').order('created_at', { ascending: false }),
     admin.from('accounts').select('id, username, role, created_at').eq('role', 'funding_anggota').order('username'),
     admin.from('funding_assignments').select('id, account_id, divisi'),
+    admin.from('site_settings').select('value').eq('key', 'funding_jenis_denda').maybeSingle(),
   ]);
 
   if (divRes.error || panitiaRes.error || dendaRes.error) {
@@ -98,5 +102,6 @@ export async function GET() {
     members: KOOR_ROLES.includes(session.role) ? (membersRes.data || []) : [],
     assignments: migrationMissing ? [] : (assignRes.data || []),
     migrationMissing,
+    jenisDenda: normalizeJenisDenda(jenisRes.data?.value),
   });
 }

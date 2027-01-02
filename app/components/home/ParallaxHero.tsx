@@ -58,7 +58,6 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
 
   useEffect(() => {
     let rafId = 0;
-    let currentP = 0;
     let targetP = 0;
     let totalScrollable = 0;
 
@@ -121,18 +120,20 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
           layer4Ref.current.style.transform = `translate3d(-50%, calc(-50% + ${easeP * 14 - wipeEase * 18}px), 0) scale(${s})`;
         }
 
-        // 1. Hero Title & CTA fade-out + upward drift (stays reachable up to p=0.36 so scroll-up brings Welcome back fast)
+        // 1. Hero Title & CTA fade-out + gentle upward drift (fades before reaching fixed navbar)
         if (contentRef.current) {
-          const textP = Math.min(1, p / 0.36);
+          const textP = Math.min(1, p / 0.32);
           const textEase = textP * textP * (3 - 2 * textP);
-          contentRef.current.style.transform = `translate3d(0, ${textEase * -75}px, 0) scale(${1 - textEase * 0.06})`;
-          contentRef.current.style.opacity = String(Math.max(0, 1 - textEase * 1.15));
+          contentRef.current.style.transform = `translate3d(0, ${textEase * -32}px, 0) scale(${1 - textEase * 0.05})`;
+          contentRef.current.style.opacity = String(Math.max(0, 1 - textEase * 1.25));
         }
+      }
 
-        // 2. Scroll hint fades out quickly
-        if (scrollHintRef.current) {
-          scrollHintRef.current.style.opacity = String(Math.max(0, 1 - p * 8));
-        }
+      // 2. Scroll hint fades out quickly (outside heroVisible guard so instant jumps still hide it)
+      if (scrollHintRef.current) {
+        const hintOpacity = Math.max(0, 1 - p * 8);
+        scrollHintRef.current.style.opacity = String(hintOpacity);
+        scrollHintRef.current.style.visibility = hintOpacity > 0.001 ? 'visible' : 'hidden';
       }
 
       // 4. Smooth 6-Leaf Tropical Wipe: closes 0.30->0.46, holds 100% closed 0.46->0.60, opens 0.60->0.78
@@ -259,39 +260,23 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
       }
     };
 
-    const tick = () => {
-      const diff = targetP - currentP;
-      if (Math.abs(diff) > 0.0004) {
-        // Snappy lerp so fast scrolling stays locked with the leaf wipe
-        const lerpFactor = diff < 0 ? 0.22 : 0.18;
-        currentP += diff * lerpFactor;
-        applyTransforms(currentP);
-        rafId = requestAnimationFrame(tick);
-      } else if (currentP !== targetP) {
-        currentP = targetP;
-        applyTransforms(currentP);
-        rafId = 0;
-      } else {
-        rafId = 0;
-      }
+    const syncToScroll = () => {
+      rafId = 0;
+      updateMetrics();
+      computeTarget();
+      applyTransforms(targetP);
     };
 
     const onScroll = () => {
-      computeTarget();
       if (!rafId) {
-        rafId = requestAnimationFrame(tick);
+        rafId = requestAnimationFrame(syncToScroll);
       }
     };
 
-    updateMetrics();
-    computeTarget();
-    currentP = targetP;
-    applyTransforms(currentP);
+    syncToScroll();
 
     const onResize = () => {
-      updateMetrics();
-      computeTarget();
-      applyTransforms(currentP);
+      syncToScroll();
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -311,7 +296,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
       {/* Sticky Scrollytelling Viewport */}
       <div
         className="sticky top-0 w-full overflow-hidden bg-[#081c12]"
-        style={{ height: '100svh', minHeight: 600 }}
+        style={{ height: '100dvh', minHeight: 600 }}
       >
         {/* Solid hero backdrop */}
         <div ref={heroBgRef} className="absolute inset-0 bg-[#081c12]" />
@@ -489,7 +474,7 @@ export default function ParallaxHero({ onRegisterClick }: ParallaxHeroProps) {
         {/* ── HERO UI & TITLE (z-30: clears quickly on scroll) ── */}
         <div
           ref={contentRef}
-          className="absolute inset-0 flex flex-col items-center justify-start pt-24 sm:pt-28 px-4 will-change-transform z-30"
+          className="absolute inset-0 flex flex-col items-center justify-start pt-28 sm:pt-32 px-4 will-change-transform z-30"
         >
           <div className="flex flex-col items-center text-center max-w-2xl">
             <div className="mb-1.5 drop-shadow-[0_10px_24px_rgba(8,28,18,0.55)]">

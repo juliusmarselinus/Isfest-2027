@@ -7,26 +7,26 @@ export interface ErrorPageMeta {
 export const ERROR_PAGES: Record<'404' | '401' | '403' | '500', ErrorPageMeta> = {
   '404': {
     code: '404',
-    title: 'Jalur Salah Arah',
+    title: 'Kiko Tersesat di Semak-Semak!',
     reason:
-      'Peta yang kamu cari sepertinya tertiup angin hutan ke jalur lain. Tidak ada tujuan di sini, Petualang.',
+      'Meow... Kiko salah baca peta nih, jalurnya malah buntu di rumpun pakis! Halaman yang kamu cari nggak ada di sini, Petualang.',
   },
   '401': {
     code: '401',
-    title: 'Gerbang Masih Terkunci',
+    title: 'Kiko Lupa Bawa Kunci Gerbang!',
     reason:
-      'Mohon maaf, kamu harus masuk dengan akunmu terlebih dahulu sebelum melanjutkan perjalanan di jalur ini, Petualang.',
+      'Psst! Penjaga hutan minta tiket masuk dulu nih. Yuk login dengan akunmu sebelum lanjut petualangan bareng Kiko!',
   },
   '403': {
     code: '403',
-    title: 'Area Terlarang',
+    title: 'Wilayah Rahasia Penjaga Hutan!',
     reason:
-      'Mohon maaf, jalur atau berkas ini dijaga khusus dan akunmu belum memiliki izin untuk memasukinya, Petualang.',
+      'Waduh, Kiko ditahan sama burung hantu penjaga! Jalur atau berkas ini khusus untuk yang punya izin akses aja, Petualang.',
   },
   '500': {
     code: '500',
-    title: 'Jalur Sedang Terganggu',
+    title: 'Kiko Ketemu Hewan Buas!',
     reason:
-      'Kiko menemukan sedikit kendala di tengah petualangan saat memuat halaman ini. Coba muat ulang sebentar lagi, Petualang.',
+      'Grrr! Kiko tiba-tiba ketemu hewan buas yang lagi nongkrong di tengah jalur nih. Coba muat ulang sebentar lagi pas Kiko udah berhasil lewat ya, Petualang!',
   },
 };

@@ -16,7 +16,7 @@ const MASCOT_BY_ID: Record<string, { src: string; tags: [string, string] }> = {
 
 export default function HomeLombaCards() {
   return (
-    <section className="relative pt-24 sm:pt-24 pb-4 sm:pb-3 px-3 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
+    <section className="relative pt-22 sm:pt-24 pb-3 sm:pb-3 px-3 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
       {/* Section Header */}
       <div className="text-center mb-2.5 sm:mb-5">
         <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-[#081c12]/80 backdrop-blur-md border border-[#d49b28]/45 mb-1 sm:mb-1.5 shadow-lg">

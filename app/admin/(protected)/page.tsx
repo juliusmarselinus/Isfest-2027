@@ -25,7 +25,7 @@ export default async function AdminDashboardPage() {
     redirect('/admin/bph/oprecpanitia');
   }
 
-  if (session!.role === 'sponsorfunding') {
+  if (session!.role === 'sponsorfunding' || session!.role === 'funding_anggota') {
     redirect('/admin/sponsorfunding');
   }
 

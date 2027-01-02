@@ -92,7 +92,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="id" className={`${cinzel.variable} ${outfit.variable} h-full antialiased dark`}>
-      <body className="min-h-full flex flex-col text-[#f4ede0] relative overflow-x-hidden selection:bg-[#f5b324] selection:text-[#081c12]">
+      <body className="min-h-full flex flex-col text-[#f4ede0] relative overflow-x-clip selection:bg-[#f5b324] selection:text-[#081c12]">
         {children}
         <Suspense fallback={null}>
           <MascotGuide />

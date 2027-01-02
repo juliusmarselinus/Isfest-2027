@@ -76,25 +76,73 @@ export async function PATCH(req: NextRequest) {
 
   const body = await req.json();
   const id = Number(body.id);
-  const status_pembayaran = body.status_pembayaran === 'Lunas' ? 'Lunas' : 'Belum Lunas';
-
   if (!id) {
     return Response.json({ error: 'ID denda wajib diisi' }, { status: 400 });
   }
 
+  const { data: existing, error: fetchErr } = await admin
+    .from('denda')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (fetchErr || !existing) {
+    return Response.json({ error: 'Catatan denda tidak ditemukan' }, { status: 404 });
+  }
+
+  const targetNim = body.nim !== undefined ? String(body.nim).trim() : existing.nim;
   if (session.role === 'funding_anggota') {
-    const { data: existing } = await admin.from('denda').select('nim').eq('id', id).maybeSingle();
-    if (!existing || !(await canAccessNim(admin, session, existing.nim))) {
+    const canOld = await canAccessNim(admin, session, existing.nim);
+    const canNew = targetNim === existing.nim ? canOld : await canAccessNim(admin, session, targetNim);
+    if (!canOld || !canNew) {
       return Response.json({ error: 'Kamu tidak memiliki akses PJ untuk denda ini' }, { status: 403 });
     }
   }
 
+  const nextStatus =
+    body.status_pembayaran !== undefined
+      ? body.status_pembayaran === 'Lunas'
+        ? 'Lunas'
+        : 'Belum Lunas'
+      : existing.status_pembayaran;
+
+  const updates: Record<string, unknown> = {
+    status_pembayaran: nextStatus,
+    tanggal_pembayaran:
+      nextStatus === 'Lunas'
+        ? body.tanggal_pembayaran || existing.tanggal_pembayaran || new Date().toISOString().slice(0, 10)
+        : null,
+  };
+
+  if (body.nim !== undefined) {
+    if (!targetNim) return Response.json({ error: 'NIM wajib diisi' }, { status: 400 });
+    updates.nim = targetNim;
+  }
+  if (body.jenis_denda !== undefined) {
+    const jenis = String(body.jenis_denda).trim();
+    if (!jenis) return Response.json({ error: 'Jenis denda wajib diisi' }, { status: 400 });
+    updates.jenis_denda = jenis;
+  }
+  if (body.alasan_denda !== undefined) {
+    const alasan = String(body.alasan_denda).trim();
+    if (!alasan) return Response.json({ error: 'Alasan denda wajib diisi' }, { status: 400 });
+    updates.alasan_denda = alasan;
+  }
+  if (body.jumlah_denda !== undefined) {
+    const jumlah = Number(body.jumlah_denda);
+    if (Number.isNaN(jumlah) || jumlah < 0) {
+      return Response.json({ error: 'Nominal denda tidak valid' }, { status: 400 });
+    }
+    updates.jumlah_denda = jumlah;
+  }
+  if (body.tanggal_denda !== undefined) {
+    if (!body.tanggal_denda) return Response.json({ error: 'Tanggal denda wajib diisi' }, { status: 400 });
+    updates.tanggal_denda = body.tanggal_denda;
+  }
+
   const { data, error } = await admin
     .from('denda')
-    .update({
-      status_pembayaran,
-      tanggal_pembayaran: status_pembayaran === 'Lunas' ? new Date().toISOString().slice(0, 10) : null,
-    })
+    .update(updates)
     .eq('id', id)
     .select()
     .single();

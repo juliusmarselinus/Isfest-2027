@@ -23,6 +23,26 @@ export async function PUT(req: NextRequest) {
     return Response.json({ error: 'account_id wajib diisi' }, { status: 400 });
   }
 
+  // Pastikan tidak ada divisi yang sudah di-plot ke akun lain
+  if (divisions.length > 0) {
+    const { data: conflicts, error: conflictErr } = await admin
+      .from('funding_assignments')
+      .select('divisi, account_id')
+      .in('divisi', divisions)
+      .neq('account_id', account_id);
+
+    if (conflictErr) {
+      return Response.json({ error: conflictErr.message }, { status: 400 });
+    }
+    if (conflicts && conflicts.length > 0) {
+      const takenList = conflicts.map((c) => c.divisi).join(', ');
+      return Response.json(
+        { error: `Divisi sudah di-plot ke anggota lain: ${takenList}` },
+        { status: 409 }
+      );
+    }
+  }
+
   // Hapus plotting lama untuk akun ini lalu masukkan yang baru
   const { error: delErr } = await admin
     .from('funding_assignments')

@@ -16,19 +16,21 @@ async function AdminAuthGuard({ children }: { children: React.ReactNode }) {
     redirect('/peserta');
   }
 
-  if (session.role === 'oprec') {
+  if (session.role === 'oprec' || session.role === 'funding_anggota') {
+    const bgImage =
+      session.role === 'oprec' ? '/assets/adventure/oprec-bg.webp' : '/assets/admin/jungle-lanterns.webp';
     return (
       <div className="relative min-h-screen flex flex-col bg-[#081c12] text-[#f4ede0]">
         <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
           <div
             className="absolute inset-0 bg-cover md:bg-[length:100%_100%] bg-center bg-no-repeat"
-            style={{ backgroundImage: 'url(/assets/adventure/oprec-bg.webp)' }}
+            style={{ backgroundImage: `url(${bgImage})` }}
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(4,12,8,0.42) 0%, rgba(4,12,8,0.22) 45%, rgba(4,12,8,0.58) 100%)',
+                'linear-gradient(180deg, rgba(4,12,8,0.52) 0%, rgba(4,12,8,0.34) 45%, rgba(4,12,8,0.68) 100%)',
             }}
           />
         </div>

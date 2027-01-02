@@ -207,11 +207,6 @@ export default function MascotGuide() {
 
   const currentStep = activeSteps[stepIdx];
 
-  // Hide floating mascot on all admin pages
-  if (pathname.startsWith('/admin')) {
-    return null;
-  }
-
   // Measure actual popover card height so it never clips off the bottom/top of the screen
   useEffect(() => {
     if (!isOpen || !cardRef.current) return;
@@ -256,6 +251,11 @@ export default function MascotGuide() {
       width: cardWidth,
     };
   }, [targetRect, viewport, cardHeight]);
+
+  // Hide floating mascot on all admin pages
+  if (pathname.startsWith('/admin')) {
+    return null;
+  }
 
   return (
     <>
